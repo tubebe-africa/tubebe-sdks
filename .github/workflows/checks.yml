@@ -1,0 +1,130 @@
+name: checks
+
+# THE PUBLIC SDK REPOSITORY'S PULL-REQUEST CHECKS. Maintained in the Tubebe platform repository as
+# sdk/release/repo/.github/workflows/checks.yml and copied here by its sdk-sync workflow: change it there.
+#
+# Every pull request and every push to main runs: the Developer Certificate of Origin sign-off (pull requests), a
+# secret scan of the whole history, the dependency licence scan, the licence header check and the SDKs' tests. Branch
+# protection requires the first four (CONTRIBUTING.md; the repository settings are in the platform repository,
+# sdk/release/TUBEBE-SDKS-SETTINGS.md). No secret is read.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: DCO
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Every commit is signed off by its author (tools/dco_check.py)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/dco_check.py "$BASE" "$HEAD"
+      - name: Pushes to main are the sync import or merged pull requests
+        if: github.event_name != 'pull_request'
+        run: echo "Sign-offs are checked on pull requests; main moves only by reviewed merges and the release import."
+
+  secrets:
+    name: Secrets scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks (every commit)
+        run: |
+          docker run --rm -v "$PWD:/repo" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner --exit-code 1 --log-opts=--all
+
+  licences:
+    name: Licence scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.21.0"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Runtime dependencies of both SDKs against the allowed list (tools/licences.py)
+        run: |
+          (cd typescript && npm ci --no-audit --no-fund --loglevel=error)
+          python3 -m venv "$RUNNER_TEMP/runtime"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python
+          python3 tools/licences.py check --python "$RUNNER_TEMP/runtime/bin/python"
+          python3 tools/licences.py report --python "$RUNNER_TEMP/runtime/bin/python" >> "$GITHUB_STEP_SUMMARY"
+
+  headers:
+    name: Licence headers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Every source file carries the licence header (tools/headers.py)
+        run: python3 tools/headers.py check
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.21.0"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: "@tubebe/sdk: type check, unit and webhook tests, build"
+        working-directory: typescript
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          npm run --silent typecheck
+          npm test
+          npm run --silent build
+      - name: "tubebe: mypy --strict, unit and webhook tests"
+        working-directory: python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet --disable-pip-version-check -e ".[test]"
+          "$RUNNER_TEMP/venv/bin/python" -m mypy
+          "$RUNNER_TEMP/venv/bin/python" -m mypy tests examples
+          "$RUNNER_TEMP/venv/bin/python" -m pytest -q
+      - name: Release rules (versions, changelogs, the release workflow stays locked)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --disable-pip-version-check -r tools/requirements-release.txt
+          "$RUNNER_TEMP/tools/bin/python" tools/release_check.py versions
+          "$RUNNER_TEMP/tools/bin/python" tools/release_check.py workflow

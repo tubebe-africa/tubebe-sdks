@@ -1,0 +1,334 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+from __future__ import annotations
+
+import datetime
+from collections.abc import Mapping
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Literal,
+    TypeVar,
+    cast,
+)
+
+from attrs import define as _attrs_define
+from attrs import field as _attrs_field
+from typing_extensions import Self
+
+from ..models.product_item_type import ProductItemType, check_product_item_type
+from ..models.product_status import ProductStatus, check_product_status
+from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.classification import Classification
+    from ..models.custom_fields import CustomFields
+    from ..models.health_product import HealthProduct
+    from ..models.metadata import Metadata
+    from ..models.object_origin import ObjectOrigin
+    from ..models.quantity import Quantity
+
+
+T = TypeVar("T", bound="Product")
+
+
+@_attrs_define
+class Product:
+    id: str
+    object_: Literal["product"]
+    organization_id: str
+    """ The brand owner or supplier that manages this product record. """
+    name: str
+    status: ProductStatus
+    created_at: datetime.datetime
+    gtin: str | Unset = UNSET
+    """ GS1 GTIN-8, 12, 13 or 14. """
+    sku: str | Unset = UNSET
+    """ The organisation's own code. """
+    description: str | Unset = UNSET
+    brand: str | Unset = UNSET
+    base_unit: str | Unset = UNSET
+    """ UN/ECE Rec 20 unit (EA, KGM…). """
+    pack_size: Quantity | Unset = UNSET
+    tax_code: str | Unset = UNSET
+    """ Tax class used for eTIMS invoicing (for example B = 16% VAT). """
+    classification: Classification | Unset = UNSET
+    """ Commodity classification of the product (UBL BT-158; eTIMS itemClsCd). """
+    item_type: ProductItemType | Unset = UNSET
+    """ eTIMS item type (itemTyCd). Default goods. """
+    origin_country: str | Unset = UNSET
+    """ ISO 3166-1 alpha-2 country of origin (UBL BT-159; eTIMS orgnNatCd). """
+    package_unit: str | Unset = UNSET
+    """ UN/ECE Recommendation 21 package code (eTIMS pkgUnitCd), e.g. CT carton, BG bag. """
+    etims_item_code: str | Unset = UNSET
+    """ Item code assigned when the product is registered with eTIMS (itemCd). """
+    health_product: HealthProduct | Unset = UNSET
+    """ PPB product master data of a health product and technology (HPT; PPB CEO/EIU/STD/001 Annex I). A product
+    with it is an HPT: its stock movements (except counts) and despatch lines carry a batch (GS1 AI 10: 1 to 20
+    characters of set 82) and an expiry date, a shipment carrying an open HPT order line declares its lines, and it
+    always has a GTIN. """
+    custom_fields: CustomFields | Unset = UNSET
+    """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's
+    definitions. """
+    metadata: Metadata | Unset = UNSET
+    """ Up to 50 caller-defined string pairs for your own references. Never interpreted by Tubebe. """
+    origin: ObjectOrigin | Unset = UNSET
+    """ Which of your connections created this object (CI-17): set when the write sent the `Tubebe-Connection`
+    header. Shown to the connection's own organisation only (never to a counterparty); absent otherwise. """
+    updated_at: datetime.datetime | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        id = self.id
+
+        object_ = self.object_
+
+        organization_id = self.organization_id
+
+        name = self.name
+
+        status: str = self.status
+
+        created_at = self.created_at.isoformat()
+
+        gtin = self.gtin
+
+        sku = self.sku
+
+        description = self.description
+
+        brand = self.brand
+
+        base_unit = self.base_unit
+
+        pack_size: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.pack_size, Unset):
+            pack_size = self.pack_size.to_dict()
+
+        tax_code = self.tax_code
+
+        classification: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.classification, Unset):
+            classification = self.classification.to_dict()
+
+        item_type: str | Unset = UNSET
+        if not isinstance(self.item_type, Unset):
+            item_type = self.item_type
+
+        origin_country = self.origin_country
+
+        package_unit = self.package_unit
+
+        etims_item_code = self.etims_item_code
+
+        health_product: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.health_product, Unset):
+            health_product = self.health_product.to_dict()
+
+        custom_fields: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.custom_fields, Unset):
+            custom_fields = self.custom_fields.to_dict()
+
+        metadata: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.metadata, Unset):
+            metadata = self.metadata.to_dict()
+
+        origin: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.origin, Unset):
+            origin = self.origin.to_dict()
+
+        updated_at: str | Unset = UNSET
+        if not isinstance(self.updated_at, Unset):
+            updated_at = self.updated_at.isoformat()
+
+        field_dict: dict[str, Any] = {}
+        field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "id": id,
+                "object": object_,
+                "organization_id": organization_id,
+                "name": name,
+                "status": status,
+                "created_at": created_at,
+            }
+        )
+        if gtin is not UNSET:
+            field_dict["gtin"] = gtin
+        if sku is not UNSET:
+            field_dict["sku"] = sku
+        if description is not UNSET:
+            field_dict["description"] = description
+        if brand is not UNSET:
+            field_dict["brand"] = brand
+        if base_unit is not UNSET:
+            field_dict["base_unit"] = base_unit
+        if pack_size is not UNSET:
+            field_dict["pack_size"] = pack_size
+        if tax_code is not UNSET:
+            field_dict["tax_code"] = tax_code
+        if classification is not UNSET:
+            field_dict["classification"] = classification
+        if item_type is not UNSET:
+            field_dict["item_type"] = item_type
+        if origin_country is not UNSET:
+            field_dict["origin_country"] = origin_country
+        if package_unit is not UNSET:
+            field_dict["package_unit"] = package_unit
+        if etims_item_code is not UNSET:
+            field_dict["etims_item_code"] = etims_item_code
+        if health_product is not UNSET:
+            field_dict["health_product"] = health_product
+        if custom_fields is not UNSET:
+            field_dict["custom_fields"] = custom_fields
+        if metadata is not UNSET:
+            field_dict["metadata"] = metadata
+        if origin is not UNSET:
+            field_dict["origin"] = origin
+        if updated_at is not UNSET:
+            field_dict["updated_at"] = updated_at
+
+        return field_dict
+
+    @classmethod
+    def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.classification import Classification
+        from ..models.custom_fields import CustomFields
+        from ..models.health_product import HealthProduct
+        from ..models.metadata import Metadata
+        from ..models.object_origin import ObjectOrigin
+        from ..models.quantity import Quantity
+
+        d = dict(src_dict)
+        id = d.pop("id")
+
+        object_ = cast(Literal["product"], d.pop("object"))
+        if object_ != "product":
+            raise ValueError(f"object must match const 'product', got '{object_}'")
+
+        organization_id = d.pop("organization_id")
+
+        name = d.pop("name")
+
+        status = check_product_status(d.pop("status"))
+
+        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
+
+        gtin = d.pop("gtin", UNSET)
+
+        sku = d.pop("sku", UNSET)
+
+        description = d.pop("description", UNSET)
+
+        brand = d.pop("brand", UNSET)
+
+        base_unit = d.pop("base_unit", UNSET)
+
+        _pack_size = d.pop("pack_size", UNSET)
+        pack_size: Quantity | Unset
+        if isinstance(_pack_size, Unset):
+            pack_size = UNSET
+        else:
+            pack_size = Quantity.from_dict(_pack_size)
+
+        tax_code = d.pop("tax_code", UNSET)
+
+        _classification = d.pop("classification", UNSET)
+        classification: Classification | Unset
+        if isinstance(_classification, Unset):
+            classification = UNSET
+        else:
+            classification = Classification.from_dict(_classification)
+
+        _item_type = d.pop("item_type", UNSET)
+        item_type: ProductItemType | Unset
+        if isinstance(_item_type, Unset):
+            item_type = UNSET
+        else:
+            item_type = check_product_item_type(_item_type)
+
+        origin_country = d.pop("origin_country", UNSET)
+
+        package_unit = d.pop("package_unit", UNSET)
+
+        etims_item_code = d.pop("etims_item_code", UNSET)
+
+        _health_product = d.pop("health_product", UNSET)
+        health_product: HealthProduct | Unset
+        if isinstance(_health_product, Unset):
+            health_product = UNSET
+        else:
+            health_product = HealthProduct.from_dict(_health_product)
+
+        _custom_fields = d.pop("custom_fields", UNSET)
+        custom_fields: CustomFields | Unset
+        if isinstance(_custom_fields, Unset):
+            custom_fields = UNSET
+        else:
+            custom_fields = CustomFields.from_dict(_custom_fields)
+
+        _metadata = d.pop("metadata", UNSET)
+        metadata: Metadata | Unset
+        if isinstance(_metadata, Unset):
+            metadata = UNSET
+        else:
+            metadata = Metadata.from_dict(_metadata)
+
+        _origin = d.pop("origin", UNSET)
+        origin: ObjectOrigin | Unset
+        if isinstance(_origin, Unset):
+            origin = UNSET
+        else:
+            origin = ObjectOrigin.from_dict(_origin)
+
+        _updated_at = d.pop("updated_at", UNSET)
+        updated_at: datetime.datetime | Unset
+        if isinstance(_updated_at, Unset):
+            updated_at = UNSET
+        else:
+            updated_at = datetime.datetime.fromisoformat(_updated_at)
+
+        product = cls(
+            id=id,
+            object_=object_,
+            organization_id=organization_id,
+            name=name,
+            status=status,
+            created_at=created_at,
+            gtin=gtin,
+            sku=sku,
+            description=description,
+            brand=brand,
+            base_unit=base_unit,
+            pack_size=pack_size,
+            tax_code=tax_code,
+            classification=classification,
+            item_type=item_type,
+            origin_country=origin_country,
+            package_unit=package_unit,
+            etims_item_code=etims_item_code,
+            health_product=health_product,
+            custom_fields=custom_fields,
+            metadata=metadata,
+            origin=origin,
+            updated_at=updated_at,
+        )
+
+        product.additional_properties = d
+        return product
+
+    @property
+    def additional_keys(self) -> list[str]:
+        return list(self.additional_properties.keys())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.additional_properties[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.additional_properties[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self.additional_properties[key]
+
+    def __contains__(self, key: str) -> bool:
+        return key in self.additional_properties

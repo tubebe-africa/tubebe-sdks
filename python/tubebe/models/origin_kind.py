@@ -1,0 +1,19 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+from typing import Literal, cast
+
+OriginKind = Literal["collection_centre", "outgrower", "outgrower_group", "own_farm"]
+
+ORIGIN_KIND_VALUES: set[OriginKind] = {
+    "collection_centre",
+    "outgrower",
+    "outgrower_group",
+    "own_farm",
+}
+
+
+def check_origin_kind(value: str) -> OriginKind:
+    if value in ORIGIN_KIND_VALUES:
+        return value
+    # Unknown values are kept: the API may add enum values (style guide, "Data types").
+    return cast(OriginKind, value)

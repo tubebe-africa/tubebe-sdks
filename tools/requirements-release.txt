@@ -1,0 +1,7 @@
+# Pinned tools for the SDK package dry run (CI job sdk-package) and the release workflow (sdk-release.yml).
+# build and twine build and check the Python distributions; cyclonedx-bom writes the Python SBOM (CycloneDX);
+# PyYAML reads the release workflow (sdk/release_check.py workflow).
+build==1.6.1
+twine==7.0.0
+cyclonedx-bom==8.0.1
+PyYAML==6.0.3

@@ -1,0 +1,76 @@
+{
+  "name": "@tubebe/sdk",
+  "version": "0.2.0",
+  "description": "Typed TypeScript client for the Tubebe API, generated from its OpenAPI 3.1 contract: tokens, idempotency, retries, pagination and problem errors handled for you.",
+  "keywords": [
+    "tubebe",
+    "api",
+    "sdk",
+    "client",
+    "openapi",
+    "trade",
+    "logistics",
+    "supply-chain",
+    "b2b",
+    "africa",
+    "kenya",
+    "cloudevents",
+    "webhooks"
+  ],
+  "homepage": "https://developers.tubebe.africa/sdks",
+  "bugs": {
+    "url": "https://developers.tubebe.africa/help",
+    "email": "support@tubebe.africa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tubebe-africa/tubebe-sdks.git",
+    "directory": "typescript"
+  },
+  "author": "Tubebe Developers <support@tubebe.africa> (https://developers.tubebe.africa)",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "engines": {
+    "node": ">=20.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "generate": "openapi-typescript ../../dist/openapi.sdk.json --output src/generated/schema.ts --default-non-nullable false",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0",
+    "openapi-typescript-helpers": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

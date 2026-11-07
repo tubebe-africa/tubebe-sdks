@@ -1,0 +1,17 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+from typing import Literal, cast
+
+ComplianceCredentialStatus = Literal["active", "withdrawn"]
+
+COMPLIANCE_CREDENTIAL_STATUS_VALUES: set[ComplianceCredentialStatus] = {
+    "active",
+    "withdrawn",
+}
+
+
+def check_compliance_credential_status(value: str) -> ComplianceCredentialStatus:
+    if value in COMPLIANCE_CREDENTIAL_STATUS_VALUES:
+        return value
+    # Unknown values are kept: the API may add enum values (style guide, "Data types").
+    return cast(ComplianceCredentialStatus, value)

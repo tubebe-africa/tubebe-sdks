@@ -1,0 +1,2161 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Contains all the data models used in inputs/outputs"""
+
+from .acceptance_evidence import AcceptanceEvidence
+from .access_event import AccessEvent
+from .access_event_list import AccessEventList
+from .access_event_operation import AccessEventOperation
+from .action_class import ActionClass
+from .alert_acknowledge import AlertAcknowledge
+from .api_key import ApiKey
+from .api_key_actor import ApiKeyActor
+from .api_key_actor_kind import ApiKeyActorKind
+from .api_key_create import ApiKeyCreate
+from .api_key_issued import ApiKeyIssued
+from .api_key_list import ApiKeyList
+from .api_key_role import ApiKeyRole
+from .api_key_status import ApiKeyStatus
+from .approval import Approval
+from .approval_action import ApprovalAction
+from .approval_amount_band import ApprovalAmountBand
+from .approval_approve import ApprovalApprove
+from .approval_create import ApprovalCreate
+from .approval_create_payload import ApprovalCreatePayload
+from .approval_decision import ApprovalDecision
+from .approval_decision_outcome import ApprovalDecisionOutcome
+from .approval_evidence_type_0 import ApprovalEvidenceType0
+from .approval_list import ApprovalList
+from .approval_operation import ApprovalOperation
+from .approval_operation_method import ApprovalOperationMethod
+from .approval_payload_type_0 import ApprovalPayloadType0
+from .approval_policy import ApprovalPolicy
+from .approval_policy_action import ApprovalPolicyAction
+from .approval_policy_action_method import ApprovalPolicyActionMethod
+from .approval_policy_update import ApprovalPolicyUpdate
+from .approval_principal import ApprovalPrincipal
+from .approval_reason_code import ApprovalReasonCode
+from .approval_reject import ApprovalReject
+from .approval_rule import ApprovalRule
+from .approval_status import ApprovalStatus
+from .approval_target import ApprovalTarget
+from .approval_target_object import ApprovalTargetObject
+from .approval_vote import ApprovalVote
+from .attempt_outcome import AttemptOutcome
+from .bank_instruction import BankInstruction
+from .batch_record import BatchRecord
+from .batch_record_direction import BatchRecordDirection
+from .batch_record_kind import BatchRecordKind
+from .batch_record_list import BatchRecordList
+from .billing_account import BillingAccount
+from .billing_account_billing_period import BillingAccountBillingPeriod
+from .billing_account_update import BillingAccountUpdate
+from .billing_document import BillingDocument
+from .billing_document_group import BillingDocumentGroup
+from .billing_document_group_tax_mode import BillingDocumentGroupTaxMode
+from .billing_document_kind import BillingDocumentKind
+from .billing_document_line import BillingDocumentLine
+from .billing_document_list import BillingDocumentList
+from .billing_document_status import BillingDocumentStatus
+from .billing_exemption import BillingExemption
+from .billing_exemption_reason import BillingExemptionReason
+from .biz_step import BizStep
+from .business_type import BusinessType
+from .capability import Capability
+from .cash_declaration_create import CashDeclarationCreate
+from .cash_declaration_create_kind import CashDeclarationCreateKind
+from .certificate import Certificate
+from .certificate_list import CertificateList
+from .certificate_mark import CertificateMark
+from .certificate_record import CertificateRecord
+from .certificate_record_env import CertificateRecordEnv
+from .certificate_record_mark import CertificateRecordMark
+from .certificate_record_publisher import CertificateRecordPublisher
+from .certificate_record_status import CertificateRecordStatus
+from .certificate_record_status_reason import CertificateRecordStatusReason
+from .certificate_seal import CertificateSeal
+from .certificate_status import CertificateStatus
+from .certification_evidence import CertificationEvidence
+from .certification_evidence_content_type import CertificationEvidenceContentType
+from .certification_evidence_list import CertificationEvidenceList
+from .certification_evidence_scan_status import CertificationEvidenceScanStatus
+from .certification_key import CertificationKey
+from .certification_keys import CertificationKeys
+from .certification_profile import CertificationProfile
+from .certification_run import CertificationRun
+from .certification_run_create import CertificationRunCreate
+from .certification_run_list import CertificationRunList
+from .certification_run_readiness import CertificationRunReadiness
+from .certification_run_source import CertificationRunSource
+from .certification_run_status import CertificationRunStatus
+from .certification_run_thresholds import CertificationRunThresholds
+from .classification import Classification
+from .classification_scheme import ClassificationScheme
+from .cold_chain_alert import ColdChainAlert
+from .cold_chain_alert_direction_type_1 import ColdChainAlertDirectionType1
+from .cold_chain_alert_direction_type_2_type_1 import ColdChainAlertDirectionType2Type1
+from .cold_chain_alert_direction_type_3_type_1 import ColdChainAlertDirectionType3Type1
+from .cold_chain_alert_kind import ColdChainAlertKind
+from .cold_chain_alert_list import ColdChainAlertList
+from .cold_chain_alert_status import ColdChainAlertStatus
+from .cold_chain_analytics import ColdChainAnalytics
+from .cold_chain_analytics_data_item import ColdChainAnalyticsDataItem
+from .cold_chain_analytics_group_by import ColdChainAnalyticsGroupBy
+from .commissioning import Commissioning
+from .commissioning_create import CommissioningCreate
+from .compatibility import Compatibility
+from .compliance_credential import ComplianceCredential
+from .compliance_credential_create import ComplianceCredentialCreate
+from .compliance_credential_list import ComplianceCredentialList
+from .compliance_credential_status import ComplianceCredentialStatus
+from .compliance_credential_update import ComplianceCredentialUpdate
+from .compliance_credential_validity import ComplianceCredentialValidity
+from .compliance_credential_verification_status import (
+    ComplianceCredentialVerificationStatus,
+)
+from .compliance_credential_verified_by_source_type_1 import (
+    ComplianceCredentialVerifiedBySourceType1,
+)
+from .compliance_credential_verified_by_source_type_2_type_1 import (
+    ComplianceCredentialVerifiedBySourceType2Type1,
+)
+from .compliance_credential_verified_by_source_type_3_type_1 import (
+    ComplianceCredentialVerifiedBySourceType3Type1,
+)
+from .compliance_row import ComplianceRow
+from .compliance_row_deliveries_failed_by_reason import (
+    ComplianceRowDeliveriesFailedByReason,
+)
+from .connection import Connection
+from .connection_certificate import ConnectionCertificate
+from .connection_certificate_status import ConnectionCertificateStatus
+from .connection_create import ConnectionCreate
+from .connection_create_system_type import ConnectionCreateSystemType
+from .connection_disable import ConnectionDisable
+from .connection_last_sync_status_type_1 import ConnectionLastSyncStatusType1
+from .connection_last_sync_status_type_2_type_1 import (
+    ConnectionLastSyncStatusType2Type1,
+)
+from .connection_last_sync_status_type_3_type_1 import (
+    ConnectionLastSyncStatusType3Type1,
+)
+from .connection_list import ConnectionList
+from .connection_status import ConnectionStatus
+from .connection_system_type import ConnectionSystemType
+from .connection_update import ConnectionUpdate
+from .connection_update_last_sync_status import ConnectionUpdateLastSyncStatus
+from .connection_update_status import ConnectionUpdateStatus
+from .consent_grant import ConsentGrant
+from .consent_grant_coverage import ConsentGrantCoverage
+from .consent_grant_create import ConsentGrantCreate
+from .consent_grant_create_coverage import ConsentGrantCreateCoverage
+from .consent_grant_granted_via import ConsentGrantGrantedVia
+from .consent_grant_list import ConsentGrantList
+from .consent_grant_revoke import ConsentGrantRevoke
+from .consent_grant_status import ConsentGrantStatus
+from .consignment import Consignment
+from .consignment_cold_chain import ConsignmentColdChain
+from .consignment_cold_chain_hours_item import ConsignmentColdChainHoursItem
+from .consignment_cold_chain_summary import ConsignmentColdChainSummary
+from .consignment_document_add import ConsignmentDocumentAdd
+from .consignment_documents_item import ConsignmentDocumentsItem
+from .consignment_documents_item_source import ConsignmentDocumentsItemSource
+from .consignment_documents_item_verification_status import (
+    ConsignmentDocumentsItemVerificationStatus,
+)
+from .consignment_event_create import ConsignmentEventCreate
+from .consignment_event_create_action import ConsignmentEventCreateAction
+from .consignment_event_create_biz_step import ConsignmentEventCreateBizStep
+from .consignment_event_create_correction_reason import (
+    ConsignmentEventCreateCorrectionReason,
+)
+from .consignment_event_create_lots_item import ConsignmentEventCreateLotsItem
+from .consignment_input import ConsignmentInput
+from .consignment_input_transport_mode import ConsignmentInputTransportMode
+from .consignment_list import ConsignmentList
+from .consignment_live import ConsignmentLive
+from .consignment_live_devices_item import ConsignmentLiveDevicesItem
+from .consignment_live_open_alerts_item import ConsignmentLiveOpenAlertsItem
+from .consignment_lot_add import ConsignmentLotAdd
+from .consignment_lots_item import ConsignmentLotsItem
+from .consignment_party import ConsignmentParty
+from .consignment_party_input import ConsignmentPartyInput
+from .consignment_share import ConsignmentShare
+from .consignment_share_create import ConsignmentShareCreate
+from .consignment_share_create_position_precision import (
+    ConsignmentShareCreatePositionPrecision,
+)
+from .consignment_share_create_recipient import ConsignmentShareCreateRecipient
+from .consignment_share_created import ConsignmentShareCreated
+from .consignment_share_list import ConsignmentShareList
+from .consignment_share_position_precision import ConsignmentSharePositionPrecision
+from .consignment_share_recipient import ConsignmentShareRecipient
+from .consignment_share_recipient_kind import ConsignmentShareRecipientKind
+from .consignment_share_status import ConsignmentShareStatus
+from .consignment_share_summary import ConsignmentShareSummary
+from .consignment_shipment_add import ConsignmentShipmentAdd
+from .consignment_shipment_add_leg import ConsignmentShipmentAddLeg
+from .consignment_shipments_item import ConsignmentShipmentsItem
+from .consignment_shipments_item_leg import ConsignmentShipmentsItemLeg
+from .consignment_status import ConsignmentStatus
+from .consignment_trace import ConsignmentTrace
+from .consignment_trace_cold_chain import ConsignmentTraceColdChain
+from .consignment_trace_consignment import ConsignmentTraceConsignment
+from .consignment_trace_credentials_item import ConsignmentTraceCredentialsItem
+from .consignment_trace_documents_item import ConsignmentTraceDocumentsItem
+from .consignment_trace_exporter import ConsignmentTraceExporter
+from .consignment_trace_live import ConsignmentTraceLive
+from .consignment_trace_lots_item import ConsignmentTraceLotsItem
+from .consignment_trace_timeline_item import ConsignmentTraceTimelineItem
+from .consignment_trace_transformations_item import ConsignmentTraceTransformationsItem
+from .consignment_transport_mode import ConsignmentTransportMode
+from .contact_ref import ContactRef
+from .contact_ref_type import ContactRefType
+from .control_result import ControlResult
+from .control_result_observed import ControlResultObserved
+from .control_result_result import ControlResultResult
+from .counterparty_summary import CounterpartySummary
+from .counterparty_summary_verification_status import (
+    CounterpartySummaryVerificationStatus,
+)
+from .credential_kind import CredentialKind
+from .credit_reason_code import CreditReasonCode
+from .credit_terms import CreditTerms
+from .custodian import Custodian
+from .custodian_input import CustodianInput
+from .custodian_role import CustodianRole
+from .custom_field_definition import CustomFieldDefinition
+from .custom_field_definition_create import CustomFieldDefinitionCreate
+from .custom_field_definition_create_object import CustomFieldDefinitionCreateObject
+from .custom_field_definition_create_type import CustomFieldDefinitionCreateType
+from .custom_field_definition_list import CustomFieldDefinitionList
+from .custom_field_definition_object import CustomFieldDefinitionObject
+from .custom_field_definition_type import CustomFieldDefinitionType
+from .custom_fields import CustomFields
+from .data_category import DataCategory
+from .decommissioning import Decommissioning
+from .decommissioning_create import DecommissioningCreate
+from .decommissioning_create_reason import DecommissioningCreateReason
+from .decommissioning_reason import DecommissioningReason
+from .delivery import Delivery
+from .delivery_code import DeliveryCode
+from .delivery_create import DeliveryCreate
+from .delivery_create_failure_reason import DeliveryCreateFailureReason
+from .delivery_create_lines_item import DeliveryCreateLinesItem
+from .delivery_create_lines_item_rejection_reason import (
+    DeliveryCreateLinesItemRejectionReason,
+)
+from .delivery_create_status import DeliveryCreateStatus
+from .delivery_failure_reason import DeliveryFailureReason
+from .delivery_lines_item import DeliveryLinesItem
+from .delivery_lines_item_rejection_reason import DeliveryLinesItemRejectionReason
+from .delivery_list import DeliveryList
+from .delivery_status import DeliveryStatus
+from .destination_identifiers import DestinationIdentifiers
+from .destination_ref import DestinationRef
+from .device import Device
+from .device_assign import DeviceAssign
+from .device_assignment_type_0 import DeviceAssignmentType0
+from .device_calibration import DeviceCalibration
+from .device_calibration_status import DeviceCalibrationStatus
+from .device_input import DeviceInput
+from .device_input_status import DeviceInputStatus
+from .device_key import DeviceKey
+from .device_key_create import DeviceKeyCreate
+from .device_key_created import DeviceKeyCreated
+from .device_key_list import DeviceKeyList
+from .device_key_scope import DeviceKeyScope
+from .device_key_status import DeviceKeyStatus
+from .device_kind import DeviceKind
+from .device_last_reading_type_0 import DeviceLastReadingType0
+from .device_list import DeviceList
+from .device_readings_type_0 import DeviceReadingsType0
+from .device_status import DeviceStatus
+from .device_unassign import DeviceUnassign
+from .directory_compatibility import DirectoryCompatibility
+from .directory_listing import DirectoryListing
+from .directory_listing_certification import DirectoryListingCertification
+from .directory_listing_certification_status import DirectoryListingCertificationStatus
+from .directory_listing_hosting import DirectoryListingHosting
+from .directory_listing_list import DirectoryListingList
+from .directory_listing_listing_basis import DirectoryListingListingBasis
+from .directory_listing_marks import DirectoryListingMarks
+from .directory_listing_marks_built_on_tubebe import DirectoryListingMarksBuiltOnTubebe
+from .directory_listing_pricing import DirectoryListingPricing
+from .directory_listing_publisher import DirectoryListingPublisher
+from .directory_listing_support import DirectoryListingSupport
+from .directory_party import DirectoryParty
+from .disposition import Disposition
+from .document_kind import DocumentKind
+from .driver import Driver
+from .driver_list import DriverList
+from .e_invoice import EInvoice
+from .e_invoice_kind import EInvoiceKind
+from .e_invoice_list import EInvoiceList
+from .e_invoice_next_action import EInvoiceNextAction
+from .e_invoice_state import EInvoiceState
+from .e_tims import ETims
+from .e_tims_fiscal_state import ETimsFiscalState
+from .e_tims_status import ETimsStatus
+from .eligible_grantee import EligibleGrantee
+from .eligible_grantee_list import EligibleGranteeList
+from .eligible_grantee_purposes_item import EligibleGranteePurposesItem
+from .entitlements import Entitlements
+from .entitlements_allowances import EntitlementsAllowances
+from .entitlements_areas_item import EntitlementsAreasItem
+from .entitlements_capabilities_item import EntitlementsCapabilitiesItem
+from .entitlements_plan import EntitlementsPlan
+from .entitlements_products import EntitlementsProducts
+from .entitlements_state import EntitlementsState
+from .epcis_document import EPCISDocument
+from .epcis_document_epcis_body import EPCISDocumentEpcisBody
+from .epcis_document_epcis_body_event_list_item import (
+    EPCISDocumentEpcisBodyEventListItem,
+)
+from .epcis_document_epcis_header import EPCISDocumentEpcisHeader
+from .epcis_document_tubebeconsignment import EPCISDocumentTubebeconsignment
+from .error_dictionary import ErrorDictionary
+from .error_dictionary_entry import ErrorDictionaryEntry
+from .error_dictionary_entry_error_source import ErrorDictionaryEntryErrorSource
+from .error_dictionary_error_sources_item import ErrorDictionaryErrorSourcesItem
+from .error_dictionary_error_sources_item_value import (
+    ErrorDictionaryErrorSourcesItemValue,
+)
+from .event import Event
+from .event_data import EventData
+from .event_data_epcis import EventDataEpcis
+from .event_data_object import EventDataObject
+from .event_data_previous_attributes import EventDataPreviousAttributes
+from .event_list import EventList
+from .event_tubebeenv import EventTubebeenv
+from .evidence_kind import EvidenceKind
+from .evidence_tier import EvidenceTier
+from .fee_invoice_payment import FeeInvoicePayment
+from .fee_invoice_payment_channel import FeeInvoicePaymentChannel
+from .fee_invoice_payment_create import FeeInvoicePaymentCreate
+from .fee_invoice_payment_create_channel import FeeInvoicePaymentCreateChannel
+from .fiscal_data import FiscalData
+from .fiscal_rejection import FiscalRejection
+from .fiscal_rejection_source import FiscalRejectionSource
+from .fiscal_route import FiscalRoute
+from .funding_method import FundingMethod
+from .funnel_event import FunnelEvent
+from .funnel_event_device_class import FunnelEventDeviceClass
+from .funnel_event_event import FunnelEventEvent
+from .funnel_event_form import FunnelEventForm
+from .geo_point import GeoPoint
+from .get_cold_chain_analytics_group_by import GetColdChainAnalyticsGroupBy
+from .get_lot_genealogy_direction import GetLotGenealogyDirection
+from .grant_summary import GrantSummary
+from .grant_trade import GrantTrade
+from .grantee_kind import GranteeKind
+from .handling_unit import HandlingUnit
+from .handover_reading import HandoverReading
+from .handover_reading_result import HandoverReadingResult
+from .health_product import HealthProduct
+from .health_product_category import HealthProductCategory
+from .health_product_input import HealthProductInput
+from .health_product_input_category import HealthProductInputCategory
+from .incoterm import Incoterm
+from .incoterm_rule import IncotermRule
+from .indicative_exchange_rate import IndicativeExchangeRate
+from .industry import Industry
+from .integration_exception import IntegrationException
+from .integration_exception_code import IntegrationExceptionCode
+from .integration_exception_direction import IntegrationExceptionDirection
+from .integration_exception_document_type_type_1 import (
+    IntegrationExceptionDocumentTypeType1,
+)
+from .integration_exception_document_type_type_2_type_1 import (
+    IntegrationExceptionDocumentTypeType2Type1,
+)
+from .integration_exception_document_type_type_3_type_1 import (
+    IntegrationExceptionDocumentTypeType3Type1,
+)
+from .integration_exception_list import IntegrationExceptionList
+from .integration_exception_report import IntegrationExceptionReport
+from .integration_exception_report_code import IntegrationExceptionReportCode
+from .integration_exception_report_direction import IntegrationExceptionReportDirection
+from .integration_exception_report_document_type import (
+    IntegrationExceptionReportDocumentType,
+)
+from .integration_exception_report_source import IntegrationExceptionReportSource
+from .integration_exception_report_stage import IntegrationExceptionReportStage
+from .integration_exception_resolve import IntegrationExceptionResolve
+from .integration_exception_resolve_outcome import IntegrationExceptionResolveOutcome
+from .integration_exception_source import IntegrationExceptionSource
+from .integration_exception_stage import IntegrationExceptionStage
+from .integration_exception_status import IntegrationExceptionStatus
+from .integration_message_ref import IntegrationMessageRef
+from .integrator_of_record import IntegratorOfRecord
+from .inventory_authorization import InventoryAuthorization
+from .inventory_authorization_create import InventoryAuthorizationCreate
+from .inventory_authorization_create_scopes_item import (
+    InventoryAuthorizationCreateScopesItem,
+)
+from .inventory_authorization_list import InventoryAuthorizationList
+from .inventory_authorization_revoke import InventoryAuthorizationRevoke
+from .inventory_authorization_scopes_item import InventoryAuthorizationScopesItem
+from .inventory_authorization_status import InventoryAuthorizationStatus
+from .inventory_exception import InventoryException
+from .inventory_exception_details import InventoryExceptionDetails
+from .inventory_exception_kind import InventoryExceptionKind
+from .inventory_exception_list import InventoryExceptionList
+from .inventory_exception_resolve import InventoryExceptionResolve
+from .inventory_exception_status import InventoryExceptionStatus
+from .invitation import Invitation
+from .invitation_accept import InvitationAccept
+from .invitation_acceptance import InvitationAcceptance
+from .invitation_acceptance_next_step import InvitationAcceptanceNextStep
+from .invitation_create import InvitationCreate
+from .invitation_delivery import InvitationDelivery
+from .invitation_email_delivery import InvitationEmailDelivery
+from .invitation_email_delivery_status import InvitationEmailDeliveryStatus
+from .invitation_invited_by import InvitationInvitedBy
+from .invitation_list import InvitationList
+from .invitation_status import InvitationStatus
+from .invoice import Invoice
+from .invoice_allowances_charges_item import InvoiceAllowancesChargesItem
+from .invoice_allowances_charges_item_kind import InvoiceAllowancesChargesItemKind
+from .invoice_create import InvoiceCreate
+from .invoice_create_allowances_charges_item import InvoiceCreateAllowancesChargesItem
+from .invoice_create_allowances_charges_item_kind import (
+    InvoiceCreateAllowancesChargesItemKind,
+)
+from .invoice_create_lines_item import InvoiceCreateLinesItem
+from .invoice_create_lines_item_discount import InvoiceCreateLinesItemDiscount
+from .invoice_create_lines_item_tax_exemption import InvoiceCreateLinesItemTaxExemption
+from .invoice_create_payment_means import InvoiceCreatePaymentMeans
+from .invoice_create_payment_means_channel import InvoiceCreatePaymentMeansChannel
+from .invoice_create_type import InvoiceCreateType
+from .invoice_line import InvoiceLine
+from .invoice_line_discount import InvoiceLineDiscount
+from .invoice_line_tax_exemption import InvoiceLineTaxExemption
+from .invoice_list import InvoiceList
+from .invoice_paid_basis_type_1 import InvoicePaidBasisType1
+from .invoice_paid_basis_type_2_type_1 import InvoicePaidBasisType2Type1
+from .invoice_paid_basis_type_3_type_1 import InvoicePaidBasisType3Type1
+from .invoice_payment_means import InvoicePaymentMeans
+from .invoice_payment_means_channel import InvoicePaymentMeansChannel
+from .invoice_payment_status import InvoicePaymentStatus
+from .invoice_status import InvoiceStatus
+from .invoice_tax_breakdown_item import InvoiceTaxBreakdownItem
+from .invoice_tax_breakdown_item_tax_exemption import (
+    InvoiceTaxBreakdownItemTaxExemption,
+)
+from .invoice_type import InvoiceType
+from .invoice_void import InvoiceVoid
+from .label import Label
+from .list_approvals_status import ListApprovalsStatus
+from .list_billing_documents_kind import ListBillingDocumentsKind
+from .list_billing_documents_status import ListBillingDocumentsStatus
+from .list_cold_chain_alerts_kind import ListColdChainAlertsKind
+from .list_cold_chain_alerts_status import ListColdChainAlertsStatus
+from .list_connections_status import ListConnectionsStatus
+from .list_connections_system_type import ListConnectionsSystemType
+from .list_consent_grants_status import ListConsentGrantsStatus
+from .list_consignments_status import ListConsignmentsStatus
+from .list_custom_fields_object import ListCustomFieldsObject
+from .list_integration_exceptions_status import ListIntegrationExceptionsStatus
+from .list_inventory_authorizations_role import ListInventoryAuthorizationsRole
+from .list_inventory_authorizations_status import ListInventoryAuthorizationsStatus
+from .list_inventory_exceptions_status import ListInventoryExceptionsStatus
+from .list_invitations_status import ListInvitationsStatus
+from .list_invoices_role import ListInvoicesRole
+from .list_invoices_sort import ListInvoicesSort
+from .list_invoices_status import ListInvoicesStatus
+from .list_invoices_status_in_item import ListInvoicesStatusInItem
+from .list_invoices_type import ListInvoicesType
+from .list_orders_role import ListOrdersRole
+from .list_orders_sort import ListOrdersSort
+from .list_orders_status import ListOrdersStatus
+from .list_orders_status_in_item import ListOrdersStatusInItem
+from .list_payment_destinations_status import ListPaymentDestinationsStatus
+from .list_payments_role import ListPaymentsRole
+from .list_people_status import ListPeopleStatus
+from .list_recalls_status import ListRecallsStatus
+from .list_serial_pool_serials_state import ListSerialPoolSerialsState
+from .list_serial_pools_status import ListSerialPoolsStatus
+from .list_shipments_role import ListShipmentsRole
+from .list_shipments_sort import ListShipmentsSort
+from .list_shipments_status import ListShipmentsStatus
+from .list_shipments_status_in_item import ListShipmentsStatusInItem
+from .list_stock_movements_type import ListStockMovementsType
+from .list_stock_reservations_status import ListStockReservationsStatus
+from .list_trades_status import ListTradesStatus
+from .list_trading_terms_role import ListTradingTermsRole
+from .list_trading_terms_status import ListTradingTermsStatus
+from .list_verifications_role import ListVerificationsRole
+from .list_webhook_deliveries_status import ListWebhookDeliveriesStatus
+from .listing import Listing
+from .listing_action import ListingAction
+from .listing_content import ListingContent
+from .listing_content_hosting import ListingContentHosting
+from .listing_content_pricing import ListingContentPricing
+from .listing_create import ListingCreate
+from .listing_delist import ListingDelist
+from .listing_event import ListingEvent
+from .listing_event_actor_type import ListingEventActorType
+from .listing_event_kind import ListingEventKind
+from .listing_event_list import ListingEventList
+from .listing_list import ListingList
+from .listing_publish import ListingPublish
+from .listing_revision import ListingRevision
+from .listing_revision_create import ListingRevisionCreate
+from .listing_revision_list import ListingRevisionList
+from .listing_suspension_reason_code import ListingSuspensionReasonCode
+from .listing_type import ListingType
+from .listing_visibility import ListingVisibility
+from .location import Location
+from .location_create import LocationCreate
+from .location_create_kind import LocationCreateKind
+from .location_kind import LocationKind
+from .location_list import LocationList
+from .location_update import LocationUpdate
+from .lot import Lot
+from .lot_create import LotCreate
+from .lot_create_kind import LotCreateKind
+from .lot_genealogy import LotGenealogy
+from .lot_genealogy_direction import LotGenealogyDirection
+from .lot_genealogy_links_item import LotGenealogyLinksItem
+from .lot_genealogy_lots_item import LotGenealogyLotsItem
+from .lot_inventory_item import LotInventoryItem
+from .lot_inventory_item_on_hand import LotInventoryItemOnHand
+from .lot_kind import LotKind
+from .lot_list import LotList
+from .lot_quantity import LotQuantity
+from .lot_status import LotStatus
+from .lot_transformation import LotTransformation
+from .lot_transformation_create import LotTransformationCreate
+from .lot_transformation_create_inputs_item import LotTransformationCreateInputsItem
+from .lot_transformation_create_kind import LotTransformationCreateKind
+from .lot_transformation_kind import LotTransformationKind
+from .member import Member
+from .member_context import MemberContext
+from .member_identity_sync import MemberIdentitySync
+from .member_list import MemberList
+from .member_status import MemberStatus
+from .member_update import MemberUpdate
+from .metadata import Metadata
+from .method_option import MethodOption
+from .method_total import MethodTotal
+from .money import Money
+from .monthly_orders_band import MonthlyOrdersBand
+from .named_party import NamedParty
+from .network_assistance_mode import NetworkAssistanceMode
+from .network_channel import NetworkChannel
+from .network_contact_channel import NetworkContactChannel
+from .network_export_source import NetworkExportSource
+from .network_goal import NetworkGoal
+from .network_handoff import NetworkHandoff
+from .network_industry import NetworkIndustry
+from .network_integration_method import NetworkIntegrationMethod
+from .network_it_support import NetworkITSupport
+from .network_journey import NetworkJourney
+from .network_journey_option import NetworkJourneyOption
+from .network_jurisdiction_level import NetworkJurisdictionLevel
+from .network_mandate_area import NetworkMandateArea
+from .network_manual_gap import NetworkManualGap
+from .network_maturity import NetworkMaturity
+from .network_metric import NetworkMetric
+from .network_metric_band import NetworkMetricBand
+from .network_metric_direction import NetworkMetricDirection
+from .network_metric_name import NetworkMetricName
+from .network_metric_period import NetworkMetricPeriod
+from .network_product import NetworkProduct
+from .network_profile import NetworkProfile
+from .network_reason import NetworkReason
+from .network_recommendation import NetworkRecommendation
+from .network_regulated_service import NetworkRegulatedService
+from .network_request_create import NetworkRequestCreate
+from .network_request_create_source import NetworkRequestCreateSource
+from .network_request_receipt import NetworkRequestReceipt
+from .network_request_status import NetworkRequestStatus
+from .network_request_status_link_accepted import NetworkRequestStatusLinkAccepted
+from .network_request_status_link_create import NetworkRequestStatusLinkCreate
+from .network_request_status_next_step import NetworkRequestStatusNextStep
+from .network_request_status_status import NetworkRequestStatusStatus
+from .network_sells import NetworkSells
+from .network_size_band import NetworkSizeBand
+from .network_sources_from_kenyan_exporters import NetworkSourcesFromKenyanExporters
+from .network_stakeholder_role import NetworkStakeholderRole
+from .network_system_type import NetworkSystemType
+from .network_timeline import NetworkTimeline
+from .object_origin import ObjectOrigin
+from .object_origin_system_type import ObjectOriginSystemType
+from .offer import Offer
+from .offer_batch import OfferBatch
+from .offer_batch_item import OfferBatchItem
+from .offer_batch_result import OfferBatchResult
+from .offer_batch_result_results_item import OfferBatchResultResultsItem
+from .offer_batch_result_results_item_status import OfferBatchResultResultsItemStatus
+from .offer_create import OfferCreate
+from .offer_list import OfferList
+from .offer_status import OfferStatus
+from .offer_update import OfferUpdate
+from .offer_withdraw import OfferWithdraw
+from .open_order_line import OpenOrderLine
+from .order import Order
+from .order_accept import OrderAccept
+from .order_accept_lines_item import OrderAcceptLinesItem
+from .order_accept_lines_item_reason import OrderAcceptLinesItemReason
+from .order_auto_acceptance import OrderAutoAcceptance
+from .order_auto_acceptance_status import OrderAutoAcceptanceStatus
+from .order_cancel import OrderCancel
+from .order_cancelled_by import OrderCancelledBy
+from .order_channel import OrderChannel
+from .order_close_remainder import OrderCloseRemainder
+from .order_close_remainder_reason import OrderCloseRemainderReason
+from .order_create import OrderCreate
+from .order_create_lines_item import OrderCreateLinesItem
+from .order_invoice_basis import OrderInvoiceBasis
+from .order_line import OrderLine
+from .order_line_acceptance_reason import OrderLineAcceptanceReason
+from .order_list import OrderList
+from .order_promise_revision import OrderPromiseRevision
+from .order_promise_revision_by import OrderPromiseRevisionBy
+from .order_promise_revision_reason import OrderPromiseRevisionReason
+from .order_promised_dates import OrderPromisedDates
+from .order_promised_dates_lines_item import OrderPromisedDatesLinesItem
+from .order_promised_dates_reason import OrderPromisedDatesReason
+from .order_reference import OrderReference
+from .order_reject import OrderReject
+from .order_remainder_closure import OrderRemainderClosure
+from .order_remainder_closure_closed_by import OrderRemainderClosureClosedBy
+from .order_remainder_closure_reason import OrderRemainderClosureReason
+from .order_status import OrderStatus
+from .organization import Organization
+from .organization_access_tier import OrganizationAccessTier
+from .organization_contact import OrganizationContact
+from .organization_endpoints_item import OrganizationEndpointsItem
+from .organization_endpoints_item_scheme import OrganizationEndpointsItemScheme
+from .organization_membership import OrganizationMembership
+from .organization_membership_list import OrganizationMembershipList
+from .organization_membership_verification_status import (
+    OrganizationMembershipVerificationStatus,
+)
+from .organization_verification_status import OrganizationVerificationStatus
+from .origin import Origin
+from .origin_geo_type_0 import OriginGeoType0
+from .origin_ggn_share_consent_type_0 import OriginGgnShareConsentType0
+from .origin_input import OriginInput
+from .origin_input_geo import OriginInputGeo
+from .origin_input_kind import OriginInputKind
+from .origin_input_producer_type import OriginInputProducerType
+from .origin_input_status import OriginInputStatus
+from .origin_kind import OriginKind
+from .origin_list import OriginList
+from .origin_producer_type import OriginProducerType
+from .origin_status import OriginStatus
+from .own_recipient import OwnRecipient
+from .own_recipient_status import OwnRecipientStatus
+from .package import Package
+from .partner_application_create import PartnerApplicationCreate
+from .partner_application_create_commercial_interest_item import (
+    PartnerApplicationCreateCommercialInterestItem,
+)
+from .partner_application_create_listing_interest import (
+    PartnerApplicationCreateListingInterest,
+)
+from .partner_application_create_onboarding_capacity_band import (
+    PartnerApplicationCreateOnboardingCapacityBand,
+)
+from .partner_application_create_preferred_channel import (
+    PartnerApplicationCreatePreferredChannel,
+)
+from .partner_application_create_size_band import PartnerApplicationCreateSizeBand
+from .partner_application_create_source import PartnerApplicationCreateSource
+from .partner_application_create_technical_readiness import (
+    PartnerApplicationCreateTechnicalReadiness,
+)
+from .partner_application_create_timeline import PartnerApplicationCreateTimeline
+from .partner_application_create_tubebe_objects_item import (
+    PartnerApplicationCreateTubebeObjectsItem,
+)
+from .partner_application_create_years_operating_band import (
+    PartnerApplicationCreateYearsOperatingBand,
+)
+from .partner_application_receipt import PartnerApplicationReceipt
+from .partner_capabilities_by_track import PartnerCapabilitiesByTrack
+from .partner_category import PartnerCategory
+from .partner_channel_capabilities import PartnerChannelCapabilities
+from .partner_channel_capabilities_pipeline_band import (
+    PartnerChannelCapabilitiesPipelineBand,
+)
+from .partner_channel_capabilities_reach_band import PartnerChannelCapabilitiesReachBand
+from .partner_customer_segment import PartnerCustomerSegment
+from .partner_finance_capabilities import PartnerFinanceCapabilities
+from .partner_finance_capabilities_product_types_item import (
+    PartnerFinanceCapabilitiesProductTypesItem,
+)
+from .partner_hardware_capabilities import PartnerHardwareCapabilities
+from .partner_hardware_capabilities_device_types_item import (
+    PartnerHardwareCapabilitiesDeviceTypesItem,
+)
+from .partner_hardware_capabilities_integration_options_item import (
+    PartnerHardwareCapabilitiesIntegrationOptionsItem,
+)
+from .partner_integration_capabilities import PartnerIntegrationCapabilities
+from .partner_integration_capabilities_engineers_band import (
+    PartnerIntegrationCapabilitiesEngineersBand,
+)
+from .partner_integration_capabilities_implementation_capacity_band import (
+    PartnerIntegrationCapabilitiesImplementationCapacityBand,
+)
+from .partner_logistics_capabilities import PartnerLogisticsCapabilities
+from .partner_logistics_capabilities_software_types_item import (
+    PartnerLogisticsCapabilitiesSoftwareTypesItem,
+)
+from .partner_logistics_capabilities_transaction_capacity_band import (
+    PartnerLogisticsCapabilitiesTransactionCapacityBand,
+)
+from .partner_payments_capabilities import PartnerPaymentsCapabilities
+from .partner_payments_capabilities_payment_methods_item import (
+    PartnerPaymentsCapabilitiesPaymentMethodsItem,
+)
+from .partner_profile import PartnerProfile
+from .partner_profile_status import PartnerProfileStatus
+from .partner_proposed_offer import PartnerProposedOffer
+from .partner_proposed_offer_delivery_model import PartnerProposedOfferDeliveryModel
+from .partner_proposed_offer_type import PartnerProposedOfferType
+from .partner_proposition import PartnerProposition
+from .partner_role import PartnerRole
+from .partner_security_self_assessment import PartnerSecuritySelfAssessment
+from .partner_security_self_assessment_support_hours import (
+    PartnerSecuritySelfAssessmentSupportHours,
+)
+from .partner_software_capabilities import PartnerSoftwareCapabilities
+from .partner_software_capabilities_active_customers_band import (
+    PartnerSoftwareCapabilitiesActiveCustomersBand,
+)
+from .partner_software_capabilities_deployment_models_item import (
+    PartnerSoftwareCapabilitiesDeploymentModelsItem,
+)
+from .partner_software_capabilities_product_categories_item import (
+    PartnerSoftwareCapabilitiesProductCategoriesItem,
+)
+from .partner_track import PartnerTrack
+from .payee_account import PayeeAccount
+from .payee_account_scheme import PayeeAccountScheme
+from .payment import Payment
+from .payment_create import PaymentCreate
+from .payment_destination import PaymentDestination
+from .payment_destination_create import PaymentDestinationCreate
+from .payment_destination_create_purposes_item import (
+    PaymentDestinationCreatePurposesItem,
+)
+from .payment_destination_create_scheme import PaymentDestinationCreateScheme
+from .payment_destination_list import PaymentDestinationList
+from .payment_destination_purposes_item import PaymentDestinationPurposesItem
+from .payment_destination_scheme import PaymentDestinationScheme
+from .payment_destination_status import PaymentDestinationStatus
+from .payment_destination_version import PaymentDestinationVersion
+from .payment_destination_version_list import PaymentDestinationVersionList
+from .payment_destination_version_risk_tier_type_1 import (
+    PaymentDestinationVersionRiskTierType1,
+)
+from .payment_destination_version_risk_tier_type_2_type_1 import (
+    PaymentDestinationVersionRiskTierType2Type1,
+)
+from .payment_destination_version_risk_tier_type_3_type_1 import (
+    PaymentDestinationVersionRiskTierType3Type1,
+)
+from .payment_destination_version_verification_method_type_1 import (
+    PaymentDestinationVersionVerificationMethodType1,
+)
+from .payment_destination_version_verification_method_type_2_type_1 import (
+    PaymentDestinationVersionVerificationMethodType2Type1,
+)
+from .payment_destination_version_verification_method_type_3_type_1 import (
+    PaymentDestinationVersionVerificationMethodType3Type1,
+)
+from .payment_destination_version_verification_status import (
+    PaymentDestinationVersionVerificationStatus,
+)
+from .payment_evidence import PaymentEvidence
+from .payment_evidence_create import PaymentEvidenceCreate
+from .payment_evidence_create_kind import PaymentEvidenceCreateKind
+from .payment_evidence_kind import PaymentEvidenceKind
+from .payment_evidence_list import PaymentEvidenceList
+from .payment_evidence_provider_type_1 import PaymentEvidenceProviderType1
+from .payment_evidence_provider_type_2_type_1 import PaymentEvidenceProviderType2Type1
+from .payment_evidence_provider_type_3_type_1 import PaymentEvidenceProviderType3Type1
+from .payment_evidence_source import PaymentEvidenceSource
+from .payment_evidence_status import PaymentEvidenceStatus
+from .payment_initiation import PaymentInitiation
+from .payment_initiation_channel import PaymentInitiationChannel
+from .payment_initiation_provider import PaymentInitiationProvider
+from .payment_initiation_status import PaymentInitiationStatus
+from .payment_initiation_terminal_type_1 import PaymentInitiationTerminalType1
+from .payment_initiation_terminal_type_1_basis import (
+    PaymentInitiationTerminalType1Basis,
+)
+from .payment_instruction import PaymentInstruction
+from .payment_instruction_channel import PaymentInstructionChannel
+from .payment_instruction_create import PaymentInstructionCreate
+from .payment_instruction_create_channel import PaymentInstructionCreateChannel
+from .payment_instruction_create_language import PaymentInstructionCreateLanguage
+from .payment_instruction_status import PaymentInstructionStatus
+from .payment_list import PaymentList
+from .payment_mode import PaymentMode
+from .payment_purpose import PaymentPurpose
+from .payment_review import PaymentReview
+from .payment_review_reason import PaymentReviewReason
+from .payment_status import PaymentStatus
+from .payment_terms import PaymentTerms
+from .payment_timeline import PaymentTimeline
+from .payment_timeline_entry import PaymentTimelineEntry
+from .payment_timeline_entry_kind import PaymentTimelineEntryKind
+from .postal_address import PostalAddress
+from .pricing_basis import PricingBasis
+from .problem import Problem
+from .problem_error_source import ProblemErrorSource
+from .problem_errors_item import ProblemErrorsItem
+from .product import Product
+from .product_batch import ProductBatch
+from .product_batch_mode import ProductBatchMode
+from .product_batch_result import ProductBatchResult
+from .product_batch_result_results_item import ProductBatchResultResultsItem
+from .product_batch_result_results_item_status import (
+    ProductBatchResultResultsItemStatus,
+)
+from .product_create import ProductCreate
+from .product_create_item_type import ProductCreateItemType
+from .product_item_type import ProductItemType
+from .product_list import ProductList
+from .product_status import ProductStatus
+from .product_update import ProductUpdate
+from .product_update_item_type import ProductUpdateItemType
+from .product_update_status import ProductUpdateStatus
+from .proof_of_delivery import ProofOfDelivery
+from .publication_eligibility import PublicationEligibility
+from .purpose import Purpose
+from .quantity import Quantity
+from .quote_acceptance_create import QuoteAcceptanceCreate
+from .quote_decline_create import QuoteDeclineCreate
+from .quote_link import QuoteLink
+from .quote_link_accepted_type_0 import QuoteLinkAcceptedType0
+from .quote_link_declined_type_0 import QuoteLinkDeclinedType0
+from .quote_link_funding_method import QuoteLinkFundingMethod
+from .quote_link_line import QuoteLinkLine
+from .quote_link_line_kind import QuoteLinkLineKind
+from .quote_link_month import QuoteLinkMonth
+from .quote_link_organization import QuoteLinkOrganization
+from .quote_link_plan import QuoteLinkPlan
+from .quote_link_separately_priced_item import QuoteLinkSeparatelyPricedItem
+from .quote_link_status import QuoteLinkStatus
+from .reading import Reading
+from .reading_batch import ReadingBatch
+from .reading_batch_create import ReadingBatchCreate
+from .reading_batch_create_source import ReadingBatchCreateSource
+from .reading_batch_rejected_item import ReadingBatchRejectedItem
+from .reading_batch_source import ReadingBatchSource
+from .reading_link import ReadingLink
+from .reading_position import ReadingPosition
+from .recall import Recall
+from .recall_create import RecallCreate
+from .recall_create_reason import RecallCreateReason
+from .recall_list import RecallList
+from .recall_reason import RecallReason
+from .recall_status import RecallStatus
+from .recall_withdraw import RecallWithdraw
+from .receipt_confirmation import ReceiptConfirmation
+from .rejection import Rejection
+from .revision_decision import RevisionDecision
+from .revision_state import RevisionState
+from .rfi_amount import RfiAmount
+from .rfi_answers import RfiAnswers
+from .rfi_answers_etims_registered import RfiAnswersEtimsRegistered
+from .rfi_answers_payment_preference import RfiAnswersPaymentPreference
+from .rfi_answers_roles import RfiAnswersRoles
+from .rfi_answers_save import RfiAnswersSave
+from .rfi_common_question import RfiCommonQuestion
+from .rfi_common_question_kind import RfiCommonQuestionKind
+from .rfi_count import RfiCount
+from .rfi_draft import RfiDraft
+from .rfi_feature_question import RfiFeatureQuestion
+from .rfi_form import RfiForm
+from .rfi_form_definition import RfiFormDefinition
+from .rfi_form_notice import RfiFormNotice
+from .rfi_number_question import RfiNumberQuestion
+from .rfi_number_question_kind import RfiNumberQuestionKind
+from .rfi_option import RfiOption
+from .rfi_prefill import RfiPrefill
+from .rfi_prefill_count import RfiPrefillCount
+from .rfi_prefill_numbers import RfiPrefillNumbers
+from .rfi_prefill_numbers_additional_property import RfiPrefillNumbersAdditionalProperty
+from .rfi_prefill_organization import RfiPrefillOrganization
+from .rfi_role import RfiRole
+from .rfi_role_answers import RfiRoleAnswers
+from .rfi_role_answers_amounts import RfiRoleAnswersAmounts
+from .rfi_role_answers_features import RfiRoleAnswersFeatures
+from .rfi_role_answers_features_additional_property import (
+    RfiRoleAnswersFeaturesAdditionalProperty,
+)
+from .rfi_role_answers_numbers import RfiRoleAnswersNumbers
+from .rfi_section import RfiSection
+from .rfi_section_subtype import RfiSectionSubtype
+from .rfi_status import RfiStatus
+from .rfi_status_view import RfiStatusView
+from .rfi_submission import RfiSubmission
+from .rfi_submission_create import RfiSubmissionCreate
+from .risk_transfer import RiskTransfer
+from .risk_transfer_at import RiskTransferAt
+from .risk_transfer_rule import RiskTransferRule
+from .risk_transfer_status import RiskTransferStatus
+from .role import Role
+from .route_mode import RouteMode
+from .serial import Serial
+from .serial_list import SerialList
+from .serial_pool import SerialPool
+from .serial_pool_close import SerialPoolClose
+from .serial_pool_counts import SerialPoolCounts
+from .serial_pool_create import SerialPoolCreate
+from .serial_pool_create_serial_format import SerialPoolCreateSerialFormat
+from .serial_pool_list import SerialPoolList
+from .serial_pool_serial_format import SerialPoolSerialFormat
+from .serial_pool_status import SerialPoolStatus
+from .serial_state import SerialState
+from .share_package import SharePackage
+from .shared_compliance import SharedCompliance
+from .shared_compliance_total_suppressed_reason_type_1 import (
+    SharedComplianceTotalSuppressedReasonType1,
+)
+from .shared_compliance_total_suppressed_reason_type_2_type_1 import (
+    SharedComplianceTotalSuppressedReasonType2Type1,
+)
+from .shared_compliance_total_suppressed_reason_type_3_type_1 import (
+    SharedComplianceTotalSuppressedReasonType3Type1,
+)
+from .shared_compliance_total_type_1 import SharedComplianceTotalType1
+from .shared_consignment import SharedConsignment
+from .shared_consignment_cold_chain import SharedConsignmentColdChain
+from .shared_consignment_cold_chain_profile import SharedConsignmentColdChainProfile
+from .shared_consignment_cold_chain_status import SharedConsignmentColdChainStatus
+from .shared_consignment_consignment import SharedConsignmentConsignment
+from .shared_consignment_consignment_buyer import SharedConsignmentConsignmentBuyer
+from .shared_consignment_credentials_item import SharedConsignmentCredentialsItem
+from .shared_consignment_documents_item import SharedConsignmentDocumentsItem
+from .shared_consignment_list import SharedConsignmentList
+from .shared_consignment_list_data_item import SharedConsignmentListDataItem
+from .shared_consignment_live import SharedConsignmentLive
+from .shared_consignment_live_devices_item import SharedConsignmentLiveDevicesItem
+from .shared_consignment_live_devices_item_position import (
+    SharedConsignmentLiveDevicesItemPosition,
+)
+from .shared_consignment_live_open_alerts_item import (
+    SharedConsignmentLiveOpenAlertsItem,
+)
+from .shared_consignment_transformations_item import (
+    SharedConsignmentTransformationsItem,
+)
+from .shared_credit_note import SharedCreditNote
+from .shared_custodian import SharedCustodian
+from .shared_delivery import SharedDelivery
+from .shared_delivery_summary import SharedDeliverySummary
+from .shared_delivery_summary_lines_item import SharedDeliverySummaryLinesItem
+from .shared_delivery_summary_status import SharedDeliverySummaryStatus
+from .shared_grant import SharedGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from .shared_grant_list import SharedGrantList
+from .shared_grant_status import SharedGrantStatus
+from .shared_invoice import SharedInvoice
+from .shared_invoice_line import SharedInvoiceLine
+from .shared_invoice_summary import SharedInvoiceSummary
+from .shared_invoice_summary_grantor_role import SharedInvoiceSummaryGrantorRole
+from .shared_lot import SharedLot
+from .shared_lot_product import SharedLotProduct
+from .shared_lot_ref import SharedLotRef
+from .shared_payment_status import SharedPaymentStatus
+from .shared_place import SharedPlace
+from .shared_place_kind import SharedPlaceKind
+from .shared_quantity import SharedQuantity
+from .shared_stock import SharedStock
+from .shared_stock_list import SharedStockList
+from .shared_timeline_entry import SharedTimelineEntry
+from .shared_timeline_entry_alert import SharedTimelineEntryAlert
+from .shared_timeline_entry_source import SharedTimelineEntrySource
+from .shared_trade import SharedTrade
+from .shared_trade_list import SharedTradeList
+from .shared_trade_summary import SharedTradeSummary
+from .shared_trade_summary_grantor_role import SharedTradeSummaryGrantorRole
+from .shared_trade_summary_status import SharedTradeSummaryStatus
+from .shared_under import SharedUnder
+from .shared_under_2 import SharedUnder2
+from .shared_under_2_position_precision import SharedUnder2PositionPrecision
+from .shared_under_2_recipient import SharedUnder2Recipient
+from .shipment import Shipment
+from .shipment_assign_driver import ShipmentAssignDriver
+from .shipment_cancel import ShipmentCancel
+from .shipment_create import ShipmentCreate
+from .shipment_create_handling_units_item import ShipmentCreateHandlingUnitsItem
+from .shipment_create_lines_item import ShipmentCreateLinesItem
+from .shipment_delivery_outcome_type_1 import ShipmentDeliveryOutcomeType1
+from .shipment_delivery_outcome_type_2_type_1 import ShipmentDeliveryOutcomeType2Type1
+from .shipment_delivery_outcome_type_3_type_1 import ShipmentDeliveryOutcomeType3Type1
+from .shipment_dispatch import ShipmentDispatch
+from .shipment_driver import ShipmentDriver
+from .shipment_line import ShipmentLine
+from .shipment_list import ShipmentList
+from .shipment_status import ShipmentStatus
+from .solution import Solution
+from .solution_create import SolutionCreate
+from .solution_list import SolutionList
+from .solution_status import SolutionStatus
+from .stock_import_create import StockImportCreate
+from .stock_import_result import StockImportResult
+from .stock_import_result_results_item import StockImportResultResultsItem
+from .stock_import_result_results_item_status import StockImportResultResultsItemStatus
+from .stock_item import StockItem
+from .stock_item_create import StockItemCreate
+from .stock_item_list import StockItemList
+from .stock_item_update import StockItemUpdate
+from .stock_movement import StockMovement
+from .stock_movement_batch import StockMovementBatch
+from .stock_movement_batch_result import StockMovementBatchResult
+from .stock_movement_batch_result_results_item import (
+    StockMovementBatchResultResultsItem,
+)
+from .stock_movement_batch_result_results_item_status import (
+    StockMovementBatchResultResultsItemStatus,
+)
+from .stock_movement_create import StockMovementCreate
+from .stock_movement_create_direction import StockMovementCreateDirection
+from .stock_movement_create_reason import StockMovementCreateReason
+from .stock_movement_create_source import StockMovementCreateSource
+from .stock_movement_create_type import StockMovementCreateType
+from .stock_movement_list import StockMovementList
+from .stock_movement_reason_type_1 import StockMovementReasonType1
+from .stock_movement_reason_type_2_type_1 import StockMovementReasonType2Type1
+from .stock_movement_reason_type_3_type_1 import StockMovementReasonType3Type1
+from .stock_movement_source import StockMovementSource
+from .stock_movement_type import StockMovementType
+from .stock_reservation import StockReservation
+from .stock_reservation_channel import StockReservationChannel
+from .stock_reservation_create import StockReservationCreate
+from .stock_reservation_create_channel import StockReservationCreateChannel
+from .stock_reservation_fulfil import StockReservationFulfil
+from .stock_reservation_list import StockReservationList
+from .stock_reservation_release import StockReservationRelease
+from .stock_reservation_status import StockReservationStatus
+from .stock_transfer import StockTransfer
+from .stock_transfer_create import StockTransferCreate
+from .stored_file import StoredFile
+from .stored_file_content_type import StoredFileContentType
+from .stored_file_purpose import StoredFilePurpose
+from .submission_attempt import SubmissionAttempt
+from .submission_attempt_kind import SubmissionAttemptKind
+from .submission_attempt_list import SubmissionAttemptList
+from .temperature_profile import TemperatureProfile
+from .temperature_profile_basis import TemperatureProfileBasis
+from .temperature_profile_input import TemperatureProfileInput
+from .temperature_profile_input_basis import TemperatureProfileInputBasis
+from .temperature_profile_input_status import TemperatureProfileInputStatus
+from .temperature_profile_list import TemperatureProfileList
+from .temperature_profile_status import TemperatureProfileStatus
+from .temperature_profile_template_list import TemperatureProfileTemplateList
+from .temperature_profile_template_list_data_item import (
+    TemperatureProfileTemplateListDataItem,
+)
+from .trace_event import TraceEvent
+from .trace_event_action import TraceEventAction
+from .trace_event_correction_reason_type_1 import TraceEventCorrectionReasonType1
+from .trace_event_correction_reason_type_2_type_1 import (
+    TraceEventCorrectionReasonType2Type1,
+)
+from .trace_event_correction_reason_type_3_type_1 import (
+    TraceEventCorrectionReasonType3Type1,
+)
+from .trace_event_create import TraceEventCreate
+from .trace_event_create_action import TraceEventCreateAction
+from .trace_event_create_correction_reason import TraceEventCreateCorrectionReason
+from .trace_event_create_lots_item import TraceEventCreateLotsItem
+from .trace_event_event_type import TraceEventEventType
+from .trace_event_list import TraceEventList
+from .trace_event_source import TraceEventSource
+from .traceability_profile import TraceabilityProfile
+from .traceability_profile_input import TraceabilityProfileInput
+from .traceability_profile_input_roles_item import TraceabilityProfileInputRolesItem
+from .traceability_profile_input_sectors_item import TraceabilityProfileInputSectorsItem
+from .traceability_profile_roles_item import TraceabilityProfileRolesItem
+from .traceability_profile_sectors_item import TraceabilityProfileSectorsItem
+from .tracking_event import TrackingEvent
+from .tracking_event_create import TrackingEventCreate
+from .tracking_event_create_reason import TrackingEventCreateReason
+from .tracking_event_create_type import TrackingEventCreateType
+from .tracking_event_list import TrackingEventList
+from .tracking_event_reason import TrackingEventReason
+from .tracking_event_type import TrackingEventType
+from .trade import Trade
+from .trade_address_resolution import TradeAddressResolution
+from .trade_address_resolution_function import TradeAddressResolutionFunction
+from .trade_address_resolution_kind import TradeAddressResolutionKind
+from .trade_address_resolution_status import TradeAddressResolutionStatus
+from .trade_channel import TradeChannel
+from .trade_list import TradeList
+from .trade_sharing import TradeSharing
+from .trade_sharing_data_item import TradeSharingDataItem
+from .trade_sharing_data_item_access_log_item import TradeSharingDataItemAccessLogItem
+from .trade_sharing_data_item_grantee import TradeSharingDataItemGrantee
+from .trade_sharing_data_item_shared_by import TradeSharingDataItemSharedBy
+from .trade_sharing_data_item_status import TradeSharingDataItemStatus
+from .trade_status import TradeStatus
+from .trading_terms import TradingTerms
+from .trading_terms_auto_accept import TradingTermsAutoAccept
+from .trading_terms_create import TradingTermsCreate
+from .trading_terms_create_invoice_basis import TradingTermsCreateInvoiceBasis
+from .trading_terms_create_ordering import TradingTermsCreateOrdering
+from .trading_terms_end import TradingTermsEnd
+from .trading_terms_invoice_basis import TradingTermsInvoiceBasis
+from .trading_terms_list import TradingTermsList
+from .trading_terms_ordering import TradingTermsOrdering
+from .trading_terms_status import TradingTermsStatus
+from .trading_terms_update import TradingTermsUpdate
+from .trading_terms_update_invoice_basis import TradingTermsUpdateInvoiceBasis
+from .trading_terms_update_ordering import TradingTermsUpdateOrdering
+from .unit_content import UnitContent
+from .upload_certification_evidence_json_body import UploadCertificationEvidenceJsonBody
+from .upload_file_purpose import UploadFilePurpose
+from .usage_record import UsageRecord
+from .usage_record_list import UsageRecordList
+from .usage_summary import UsageSummary
+from .usage_summary_active_outlets_item import UsageSummaryActiveOutletsItem
+from .usage_summary_environment import UsageSummaryEnvironment
+from .usage_summary_meters_item import UsageSummaryMetersItem
+from .usage_summary_meters_item_status import UsageSummaryMetersItemStatus
+from .verification import Verification
+from .verification_create import VerificationCreate
+from .verification_create_purpose import VerificationCreatePurpose
+from .verification_list import VerificationList
+from .verification_purpose import VerificationPurpose
+from .verification_result import VerificationResult
+from .verification_verdict import VerificationVerdict
+from .webhook_attempt import WebhookAttempt
+from .webhook_delivery import WebhookDelivery
+from .webhook_delivery_list import WebhookDeliveryList
+from .webhook_delivery_status import WebhookDeliveryStatus
+from .webhook_endpoint import WebhookEndpoint
+from .webhook_endpoint_create import WebhookEndpointCreate
+from .webhook_endpoint_list import WebhookEndpointList
+from .webhook_endpoint_status import WebhookEndpointStatus
+from .webhook_endpoint_update import WebhookEndpointUpdate
+from .webhook_endpoint_update_status import WebhookEndpointUpdateStatus
+from .webhook_redrive import WebhookRedrive
+from .webhook_redrive_result import WebhookRedriveResult
+from .withdrawal import Withdrawal
+
+__all__ = (
+    "AcceptanceEvidence",
+    "AccessEvent",
+    "AccessEventList",
+    "AccessEventOperation",
+    "ActionClass",
+    "AlertAcknowledge",
+    "ApiKey",
+    "ApiKeyActor",
+    "ApiKeyActorKind",
+    "ApiKeyCreate",
+    "ApiKeyIssued",
+    "ApiKeyList",
+    "ApiKeyRole",
+    "ApiKeyStatus",
+    "Approval",
+    "ApprovalAction",
+    "ApprovalAmountBand",
+    "ApprovalApprove",
+    "ApprovalCreate",
+    "ApprovalCreatePayload",
+    "ApprovalDecision",
+    "ApprovalDecisionOutcome",
+    "ApprovalEvidenceType0",
+    "ApprovalList",
+    "ApprovalOperation",
+    "ApprovalOperationMethod",
+    "ApprovalPayloadType0",
+    "ApprovalPolicy",
+    "ApprovalPolicyAction",
+    "ApprovalPolicyActionMethod",
+    "ApprovalPolicyUpdate",
+    "ApprovalPrincipal",
+    "ApprovalReasonCode",
+    "ApprovalReject",
+    "ApprovalRule",
+    "ApprovalStatus",
+    "ApprovalTarget",
+    "ApprovalTargetObject",
+    "ApprovalVote",
+    "AttemptOutcome",
+    "BankInstruction",
+    "BatchRecord",
+    "BatchRecordDirection",
+    "BatchRecordKind",
+    "BatchRecordList",
+    "BillingAccount",
+    "BillingAccountBillingPeriod",
+    "BillingAccountUpdate",
+    "BillingDocument",
+    "BillingDocumentGroup",
+    "BillingDocumentGroupTaxMode",
+    "BillingDocumentKind",
+    "BillingDocumentLine",
+    "BillingDocumentList",
+    "BillingDocumentStatus",
+    "BillingExemption",
+    "BillingExemptionReason",
+    "BizStep",
+    "BusinessType",
+    "Capability",
+    "CashDeclarationCreate",
+    "CashDeclarationCreateKind",
+    "Certificate",
+    "CertificateList",
+    "CertificateMark",
+    "CertificateRecord",
+    "CertificateRecordEnv",
+    "CertificateRecordMark",
+    "CertificateRecordPublisher",
+    "CertificateRecordStatus",
+    "CertificateRecordStatusReason",
+    "CertificateSeal",
+    "CertificateStatus",
+    "CertificationEvidence",
+    "CertificationEvidenceContentType",
+    "CertificationEvidenceList",
+    "CertificationEvidenceScanStatus",
+    "CertificationKey",
+    "CertificationKeys",
+    "CertificationProfile",
+    "CertificationRun",
+    "CertificationRunCreate",
+    "CertificationRunList",
+    "CertificationRunReadiness",
+    "CertificationRunSource",
+    "CertificationRunStatus",
+    "CertificationRunThresholds",
+    "Classification",
+    "ClassificationScheme",
+    "ColdChainAlert",
+    "ColdChainAlertDirectionType1",
+    "ColdChainAlertDirectionType2Type1",
+    "ColdChainAlertDirectionType3Type1",
+    "ColdChainAlertKind",
+    "ColdChainAlertList",
+    "ColdChainAlertStatus",
+    "ColdChainAnalytics",
+    "ColdChainAnalyticsDataItem",
+    "ColdChainAnalyticsGroupBy",
+    "Commissioning",
+    "CommissioningCreate",
+    "Compatibility",
+    "ComplianceCredential",
+    "ComplianceCredentialCreate",
+    "ComplianceCredentialList",
+    "ComplianceCredentialStatus",
+    "ComplianceCredentialUpdate",
+    "ComplianceCredentialValidity",
+    "ComplianceCredentialVerificationStatus",
+    "ComplianceCredentialVerifiedBySourceType1",
+    "ComplianceCredentialVerifiedBySourceType2Type1",
+    "ComplianceCredentialVerifiedBySourceType3Type1",
+    "ComplianceRow",
+    "ComplianceRowDeliveriesFailedByReason",
+    "Connection",
+    "ConnectionCertificate",
+    "ConnectionCertificateStatus",
+    "ConnectionCreate",
+    "ConnectionCreateSystemType",
+    "ConnectionDisable",
+    "ConnectionLastSyncStatusType1",
+    "ConnectionLastSyncStatusType2Type1",
+    "ConnectionLastSyncStatusType3Type1",
+    "ConnectionList",
+    "ConnectionStatus",
+    "ConnectionSystemType",
+    "ConnectionUpdate",
+    "ConnectionUpdateLastSyncStatus",
+    "ConnectionUpdateStatus",
+    "ConsentGrant",
+    "ConsentGrantCoverage",
+    "ConsentGrantCreate",
+    "ConsentGrantCreateCoverage",
+    "ConsentGrantGrantedVia",
+    "ConsentGrantList",
+    "ConsentGrantRevoke",
+    "ConsentGrantStatus",
+    "Consignment",
+    "ConsignmentColdChain",
+    "ConsignmentColdChainHoursItem",
+    "ConsignmentColdChainSummary",
+    "ConsignmentDocumentAdd",
+    "ConsignmentDocumentsItem",
+    "ConsignmentDocumentsItemSource",
+    "ConsignmentDocumentsItemVerificationStatus",
+    "ConsignmentEventCreate",
+    "ConsignmentEventCreateAction",
+    "ConsignmentEventCreateBizStep",
+    "ConsignmentEventCreateCorrectionReason",
+    "ConsignmentEventCreateLotsItem",
+    "ConsignmentInput",
+    "ConsignmentInputTransportMode",
+    "ConsignmentList",
+    "ConsignmentLive",
+    "ConsignmentLiveDevicesItem",
+    "ConsignmentLiveOpenAlertsItem",
+    "ConsignmentLotAdd",
+    "ConsignmentLotsItem",
+    "ConsignmentParty",
+    "ConsignmentPartyInput",
+    "ConsignmentShare",
+    "ConsignmentShareCreate",
+    "ConsignmentShareCreatePositionPrecision",
+    "ConsignmentShareCreateRecipient",
+    "ConsignmentShareCreated",
+    "ConsignmentShareList",
+    "ConsignmentSharePositionPrecision",
+    "ConsignmentShareRecipient",
+    "ConsignmentShareRecipientKind",
+    "ConsignmentShareStatus",
+    "ConsignmentShareSummary",
+    "ConsignmentShipmentAdd",
+    "ConsignmentShipmentAddLeg",
+    "ConsignmentShipmentsItem",
+    "ConsignmentShipmentsItemLeg",
+    "ConsignmentStatus",
+    "ConsignmentTrace",
+    "ConsignmentTraceColdChain",
+    "ConsignmentTraceConsignment",
+    "ConsignmentTraceCredentialsItem",
+    "ConsignmentTraceDocumentsItem",
+    "ConsignmentTraceExporter",
+    "ConsignmentTraceLive",
+    "ConsignmentTraceLotsItem",
+    "ConsignmentTraceTimelineItem",
+    "ConsignmentTraceTransformationsItem",
+    "ConsignmentTransportMode",
+    "ContactRef",
+    "ContactRefType",
+    "ControlResult",
+    "ControlResultObserved",
+    "ControlResultResult",
+    "CounterpartySummary",
+    "CounterpartySummaryVerificationStatus",
+    "CredentialKind",
+    "CreditReasonCode",
+    "CreditTerms",
+    "Custodian",
+    "CustodianInput",
+    "CustodianRole",
+    "CustomFieldDefinition",
+    "CustomFieldDefinitionCreate",
+    "CustomFieldDefinitionCreateObject",
+    "CustomFieldDefinitionCreateType",
+    "CustomFieldDefinitionList",
+    "CustomFieldDefinitionObject",
+    "CustomFieldDefinitionType",
+    "CustomFields",
+    "DataCategory",
+    "Decommissioning",
+    "DecommissioningCreate",
+    "DecommissioningCreateReason",
+    "DecommissioningReason",
+    "Delivery",
+    "DeliveryCode",
+    "DeliveryCreate",
+    "DeliveryCreateFailureReason",
+    "DeliveryCreateLinesItem",
+    "DeliveryCreateLinesItemRejectionReason",
+    "DeliveryCreateStatus",
+    "DeliveryFailureReason",
+    "DeliveryLinesItem",
+    "DeliveryLinesItemRejectionReason",
+    "DeliveryList",
+    "DeliveryStatus",
+    "DestinationIdentifiers",
+    "DestinationRef",
+    "Device",
+    "DeviceAssign",
+    "DeviceAssignmentType0",
+    "DeviceCalibration",
+    "DeviceCalibrationStatus",
+    "DeviceInput",
+    "DeviceInputStatus",
+    "DeviceKey",
+    "DeviceKeyCreate",
+    "DeviceKeyCreated",
+    "DeviceKeyList",
+    "DeviceKeyScope",
+    "DeviceKeyStatus",
+    "DeviceKind",
+    "DeviceLastReadingType0",
+    "DeviceList",
+    "DeviceReadingsType0",
+    "DeviceStatus",
+    "DeviceUnassign",
+    "DirectoryCompatibility",
+    "DirectoryListing",
+    "DirectoryListingCertification",
+    "DirectoryListingCertificationStatus",
+    "DirectoryListingHosting",
+    "DirectoryListingList",
+    "DirectoryListingListingBasis",
+    "DirectoryListingMarks",
+    "DirectoryListingMarksBuiltOnTubebe",
+    "DirectoryListingPricing",
+    "DirectoryListingPublisher",
+    "DirectoryListingSupport",
+    "DirectoryParty",
+    "Disposition",
+    "DocumentKind",
+    "Driver",
+    "DriverList",
+    "EInvoice",
+    "EInvoiceKind",
+    "EInvoiceList",
+    "EInvoiceNextAction",
+    "EInvoiceState",
+    "EPCISDocument",
+    "EPCISDocumentEpcisBody",
+    "EPCISDocumentEpcisBodyEventListItem",
+    "EPCISDocumentEpcisHeader",
+    "EPCISDocumentTubebeconsignment",
+    "ETims",
+    "ETimsFiscalState",
+    "ETimsStatus",
+    "EligibleGrantee",
+    "EligibleGranteeList",
+    "EligibleGranteePurposesItem",
+    "Entitlements",
+    "EntitlementsAllowances",
+    "EntitlementsAreasItem",
+    "EntitlementsCapabilitiesItem",
+    "EntitlementsPlan",
+    "EntitlementsProducts",
+    "EntitlementsState",
+    "ErrorDictionary",
+    "ErrorDictionaryEntry",
+    "ErrorDictionaryEntryErrorSource",
+    "ErrorDictionaryErrorSourcesItem",
+    "ErrorDictionaryErrorSourcesItemValue",
+    "Event",
+    "EventData",
+    "EventDataEpcis",
+    "EventDataObject",
+    "EventDataPreviousAttributes",
+    "EventList",
+    "EventTubebeenv",
+    "EvidenceKind",
+    "EvidenceTier",
+    "FeeInvoicePayment",
+    "FeeInvoicePaymentChannel",
+    "FeeInvoicePaymentCreate",
+    "FeeInvoicePaymentCreateChannel",
+    "FiscalData",
+    "FiscalRejection",
+    "FiscalRejectionSource",
+    "FiscalRoute",
+    "FundingMethod",
+    "FunnelEvent",
+    "FunnelEventDeviceClass",
+    "FunnelEventEvent",
+    "FunnelEventForm",
+    "GeoPoint",
+    "GetColdChainAnalyticsGroupBy",
+    "GetLotGenealogyDirection",
+    "GrantSummary",
+    "GrantTrade",
+    "GranteeKind",
+    "HandlingUnit",
+    "HandoverReading",
+    "HandoverReadingResult",
+    "HealthProduct",
+    "HealthProductCategory",
+    "HealthProductInput",
+    "HealthProductInputCategory",
+    "Incoterm",
+    "IncotermRule",
+    "IndicativeExchangeRate",
+    "Industry",
+    "IntegrationException",
+    "IntegrationExceptionCode",
+    "IntegrationExceptionDirection",
+    "IntegrationExceptionDocumentTypeType1",
+    "IntegrationExceptionDocumentTypeType2Type1",
+    "IntegrationExceptionDocumentTypeType3Type1",
+    "IntegrationExceptionList",
+    "IntegrationExceptionReport",
+    "IntegrationExceptionReportCode",
+    "IntegrationExceptionReportDirection",
+    "IntegrationExceptionReportDocumentType",
+    "IntegrationExceptionReportSource",
+    "IntegrationExceptionReportStage",
+    "IntegrationExceptionResolve",
+    "IntegrationExceptionResolveOutcome",
+    "IntegrationExceptionSource",
+    "IntegrationExceptionStage",
+    "IntegrationExceptionStatus",
+    "IntegrationMessageRef",
+    "IntegratorOfRecord",
+    "InventoryAuthorization",
+    "InventoryAuthorizationCreate",
+    "InventoryAuthorizationCreateScopesItem",
+    "InventoryAuthorizationList",
+    "InventoryAuthorizationRevoke",
+    "InventoryAuthorizationScopesItem",
+    "InventoryAuthorizationStatus",
+    "InventoryException",
+    "InventoryExceptionDetails",
+    "InventoryExceptionKind",
+    "InventoryExceptionList",
+    "InventoryExceptionResolve",
+    "InventoryExceptionStatus",
+    "Invitation",
+    "InvitationAccept",
+    "InvitationAcceptance",
+    "InvitationAcceptanceNextStep",
+    "InvitationCreate",
+    "InvitationDelivery",
+    "InvitationEmailDelivery",
+    "InvitationEmailDeliveryStatus",
+    "InvitationInvitedBy",
+    "InvitationList",
+    "InvitationStatus",
+    "Invoice",
+    "InvoiceAllowancesChargesItem",
+    "InvoiceAllowancesChargesItemKind",
+    "InvoiceCreate",
+    "InvoiceCreateAllowancesChargesItem",
+    "InvoiceCreateAllowancesChargesItemKind",
+    "InvoiceCreateLinesItem",
+    "InvoiceCreateLinesItemDiscount",
+    "InvoiceCreateLinesItemTaxExemption",
+    "InvoiceCreatePaymentMeans",
+    "InvoiceCreatePaymentMeansChannel",
+    "InvoiceCreateType",
+    "InvoiceLine",
+    "InvoiceLineDiscount",
+    "InvoiceLineTaxExemption",
+    "InvoiceList",
+    "InvoicePaidBasisType1",
+    "InvoicePaidBasisType2Type1",
+    "InvoicePaidBasisType3Type1",
+    "InvoicePaymentMeans",
+    "InvoicePaymentMeansChannel",
+    "InvoicePaymentStatus",
+    "InvoiceStatus",
+    "InvoiceTaxBreakdownItem",
+    "InvoiceTaxBreakdownItemTaxExemption",
+    "InvoiceType",
+    "InvoiceVoid",
+    "Label",
+    "ListApprovalsStatus",
+    "ListBillingDocumentsKind",
+    "ListBillingDocumentsStatus",
+    "ListColdChainAlertsKind",
+    "ListColdChainAlertsStatus",
+    "ListConnectionsStatus",
+    "ListConnectionsSystemType",
+    "ListConsentGrantsStatus",
+    "ListConsignmentsStatus",
+    "ListCustomFieldsObject",
+    "ListIntegrationExceptionsStatus",
+    "ListInventoryAuthorizationsRole",
+    "ListInventoryAuthorizationsStatus",
+    "ListInventoryExceptionsStatus",
+    "ListInvitationsStatus",
+    "ListInvoicesRole",
+    "ListInvoicesSort",
+    "ListInvoicesStatus",
+    "ListInvoicesStatusInItem",
+    "ListInvoicesType",
+    "ListOrdersRole",
+    "ListOrdersSort",
+    "ListOrdersStatus",
+    "ListOrdersStatusInItem",
+    "ListPaymentDestinationsStatus",
+    "ListPaymentsRole",
+    "ListPeopleStatus",
+    "ListRecallsStatus",
+    "ListSerialPoolSerialsState",
+    "ListSerialPoolsStatus",
+    "ListShipmentsRole",
+    "ListShipmentsSort",
+    "ListShipmentsStatus",
+    "ListShipmentsStatusInItem",
+    "ListStockMovementsType",
+    "ListStockReservationsStatus",
+    "ListTradesStatus",
+    "ListTradingTermsRole",
+    "ListTradingTermsStatus",
+    "ListVerificationsRole",
+    "ListWebhookDeliveriesStatus",
+    "Listing",
+    "ListingAction",
+    "ListingContent",
+    "ListingContentHosting",
+    "ListingContentPricing",
+    "ListingCreate",
+    "ListingDelist",
+    "ListingEvent",
+    "ListingEventActorType",
+    "ListingEventKind",
+    "ListingEventList",
+    "ListingList",
+    "ListingPublish",
+    "ListingRevision",
+    "ListingRevisionCreate",
+    "ListingRevisionList",
+    "ListingSuspensionReasonCode",
+    "ListingType",
+    "ListingVisibility",
+    "Location",
+    "LocationCreate",
+    "LocationCreateKind",
+    "LocationKind",
+    "LocationList",
+    "LocationUpdate",
+    "Lot",
+    "LotCreate",
+    "LotCreateKind",
+    "LotGenealogy",
+    "LotGenealogyDirection",
+    "LotGenealogyLinksItem",
+    "LotGenealogyLotsItem",
+    "LotInventoryItem",
+    "LotInventoryItemOnHand",
+    "LotKind",
+    "LotList",
+    "LotQuantity",
+    "LotStatus",
+    "LotTransformation",
+    "LotTransformationCreate",
+    "LotTransformationCreateInputsItem",
+    "LotTransformationCreateKind",
+    "LotTransformationKind",
+    "Member",
+    "MemberContext",
+    "MemberIdentitySync",
+    "MemberList",
+    "MemberStatus",
+    "MemberUpdate",
+    "Metadata",
+    "MethodOption",
+    "MethodTotal",
+    "Money",
+    "MonthlyOrdersBand",
+    "NamedParty",
+    "NetworkAssistanceMode",
+    "NetworkChannel",
+    "NetworkContactChannel",
+    "NetworkExportSource",
+    "NetworkGoal",
+    "NetworkHandoff",
+    "NetworkITSupport",
+    "NetworkIndustry",
+    "NetworkIntegrationMethod",
+    "NetworkJourney",
+    "NetworkJourneyOption",
+    "NetworkJurisdictionLevel",
+    "NetworkMandateArea",
+    "NetworkManualGap",
+    "NetworkMaturity",
+    "NetworkMetric",
+    "NetworkMetricBand",
+    "NetworkMetricDirection",
+    "NetworkMetricName",
+    "NetworkMetricPeriod",
+    "NetworkProduct",
+    "NetworkProfile",
+    "NetworkReason",
+    "NetworkRecommendation",
+    "NetworkRegulatedService",
+    "NetworkRequestCreate",
+    "NetworkRequestCreateSource",
+    "NetworkRequestReceipt",
+    "NetworkRequestStatus",
+    "NetworkRequestStatusLinkAccepted",
+    "NetworkRequestStatusLinkCreate",
+    "NetworkRequestStatusNextStep",
+    "NetworkRequestStatusStatus",
+    "NetworkSells",
+    "NetworkSizeBand",
+    "NetworkSourcesFromKenyanExporters",
+    "NetworkStakeholderRole",
+    "NetworkSystemType",
+    "NetworkTimeline",
+    "ObjectOrigin",
+    "ObjectOriginSystemType",
+    "Offer",
+    "OfferBatch",
+    "OfferBatchItem",
+    "OfferBatchResult",
+    "OfferBatchResultResultsItem",
+    "OfferBatchResultResultsItemStatus",
+    "OfferCreate",
+    "OfferList",
+    "OfferStatus",
+    "OfferUpdate",
+    "OfferWithdraw",
+    "OpenOrderLine",
+    "Order",
+    "OrderAccept",
+    "OrderAcceptLinesItem",
+    "OrderAcceptLinesItemReason",
+    "OrderAutoAcceptance",
+    "OrderAutoAcceptanceStatus",
+    "OrderCancel",
+    "OrderCancelledBy",
+    "OrderChannel",
+    "OrderCloseRemainder",
+    "OrderCloseRemainderReason",
+    "OrderCreate",
+    "OrderCreateLinesItem",
+    "OrderInvoiceBasis",
+    "OrderLine",
+    "OrderLineAcceptanceReason",
+    "OrderList",
+    "OrderPromiseRevision",
+    "OrderPromiseRevisionBy",
+    "OrderPromiseRevisionReason",
+    "OrderPromisedDates",
+    "OrderPromisedDatesLinesItem",
+    "OrderPromisedDatesReason",
+    "OrderReference",
+    "OrderReject",
+    "OrderRemainderClosure",
+    "OrderRemainderClosureClosedBy",
+    "OrderRemainderClosureReason",
+    "OrderStatus",
+    "Organization",
+    "OrganizationAccessTier",
+    "OrganizationContact",
+    "OrganizationEndpointsItem",
+    "OrganizationEndpointsItemScheme",
+    "OrganizationMembership",
+    "OrganizationMembershipList",
+    "OrganizationMembershipVerificationStatus",
+    "OrganizationVerificationStatus",
+    "Origin",
+    "OriginGeoType0",
+    "OriginGgnShareConsentType0",
+    "OriginInput",
+    "OriginInputGeo",
+    "OriginInputKind",
+    "OriginInputProducerType",
+    "OriginInputStatus",
+    "OriginKind",
+    "OriginList",
+    "OriginProducerType",
+    "OriginStatus",
+    "OwnRecipient",
+    "OwnRecipientStatus",
+    "Package",
+    "PartnerApplicationCreate",
+    "PartnerApplicationCreateCommercialInterestItem",
+    "PartnerApplicationCreateListingInterest",
+    "PartnerApplicationCreateOnboardingCapacityBand",
+    "PartnerApplicationCreatePreferredChannel",
+    "PartnerApplicationCreateSizeBand",
+    "PartnerApplicationCreateSource",
+    "PartnerApplicationCreateTechnicalReadiness",
+    "PartnerApplicationCreateTimeline",
+    "PartnerApplicationCreateTubebeObjectsItem",
+    "PartnerApplicationCreateYearsOperatingBand",
+    "PartnerApplicationReceipt",
+    "PartnerCapabilitiesByTrack",
+    "PartnerCategory",
+    "PartnerChannelCapabilities",
+    "PartnerChannelCapabilitiesPipelineBand",
+    "PartnerChannelCapabilitiesReachBand",
+    "PartnerCustomerSegment",
+    "PartnerFinanceCapabilities",
+    "PartnerFinanceCapabilitiesProductTypesItem",
+    "PartnerHardwareCapabilities",
+    "PartnerHardwareCapabilitiesDeviceTypesItem",
+    "PartnerHardwareCapabilitiesIntegrationOptionsItem",
+    "PartnerIntegrationCapabilities",
+    "PartnerIntegrationCapabilitiesEngineersBand",
+    "PartnerIntegrationCapabilitiesImplementationCapacityBand",
+    "PartnerLogisticsCapabilities",
+    "PartnerLogisticsCapabilitiesSoftwareTypesItem",
+    "PartnerLogisticsCapabilitiesTransactionCapacityBand",
+    "PartnerPaymentsCapabilities",
+    "PartnerPaymentsCapabilitiesPaymentMethodsItem",
+    "PartnerProfile",
+    "PartnerProfileStatus",
+    "PartnerProposedOffer",
+    "PartnerProposedOfferDeliveryModel",
+    "PartnerProposedOfferType",
+    "PartnerProposition",
+    "PartnerRole",
+    "PartnerSecuritySelfAssessment",
+    "PartnerSecuritySelfAssessmentSupportHours",
+    "PartnerSoftwareCapabilities",
+    "PartnerSoftwareCapabilitiesActiveCustomersBand",
+    "PartnerSoftwareCapabilitiesDeploymentModelsItem",
+    "PartnerSoftwareCapabilitiesProductCategoriesItem",
+    "PartnerTrack",
+    "PayeeAccount",
+    "PayeeAccountScheme",
+    "Payment",
+    "PaymentCreate",
+    "PaymentDestination",
+    "PaymentDestinationCreate",
+    "PaymentDestinationCreatePurposesItem",
+    "PaymentDestinationCreateScheme",
+    "PaymentDestinationList",
+    "PaymentDestinationPurposesItem",
+    "PaymentDestinationScheme",
+    "PaymentDestinationStatus",
+    "PaymentDestinationVersion",
+    "PaymentDestinationVersionList",
+    "PaymentDestinationVersionRiskTierType1",
+    "PaymentDestinationVersionRiskTierType2Type1",
+    "PaymentDestinationVersionRiskTierType3Type1",
+    "PaymentDestinationVersionVerificationMethodType1",
+    "PaymentDestinationVersionVerificationMethodType2Type1",
+    "PaymentDestinationVersionVerificationMethodType3Type1",
+    "PaymentDestinationVersionVerificationStatus",
+    "PaymentEvidence",
+    "PaymentEvidenceCreate",
+    "PaymentEvidenceCreateKind",
+    "PaymentEvidenceKind",
+    "PaymentEvidenceList",
+    "PaymentEvidenceProviderType1",
+    "PaymentEvidenceProviderType2Type1",
+    "PaymentEvidenceProviderType3Type1",
+    "PaymentEvidenceSource",
+    "PaymentEvidenceStatus",
+    "PaymentInitiation",
+    "PaymentInitiationChannel",
+    "PaymentInitiationProvider",
+    "PaymentInitiationStatus",
+    "PaymentInitiationTerminalType1",
+    "PaymentInitiationTerminalType1Basis",
+    "PaymentInstruction",
+    "PaymentInstructionChannel",
+    "PaymentInstructionCreate",
+    "PaymentInstructionCreateChannel",
+    "PaymentInstructionCreateLanguage",
+    "PaymentInstructionStatus",
+    "PaymentList",
+    "PaymentMode",
+    "PaymentPurpose",
+    "PaymentReview",
+    "PaymentReviewReason",
+    "PaymentStatus",
+    "PaymentTerms",
+    "PaymentTimeline",
+    "PaymentTimelineEntry",
+    "PaymentTimelineEntryKind",
+    "PostalAddress",
+    "PricingBasis",
+    "Problem",
+    "ProblemErrorSource",
+    "ProblemErrorsItem",
+    "Product",
+    "ProductBatch",
+    "ProductBatchMode",
+    "ProductBatchResult",
+    "ProductBatchResultResultsItem",
+    "ProductBatchResultResultsItemStatus",
+    "ProductCreate",
+    "ProductCreateItemType",
+    "ProductItemType",
+    "ProductList",
+    "ProductStatus",
+    "ProductUpdate",
+    "ProductUpdateItemType",
+    "ProductUpdateStatus",
+    "ProofOfDelivery",
+    "PublicationEligibility",
+    "Purpose",
+    "Quantity",
+    "QuoteAcceptanceCreate",
+    "QuoteDeclineCreate",
+    "QuoteLink",
+    "QuoteLinkAcceptedType0",
+    "QuoteLinkDeclinedType0",
+    "QuoteLinkFundingMethod",
+    "QuoteLinkLine",
+    "QuoteLinkLineKind",
+    "QuoteLinkMonth",
+    "QuoteLinkOrganization",
+    "QuoteLinkPlan",
+    "QuoteLinkSeparatelyPricedItem",
+    "QuoteLinkStatus",
+    "Reading",
+    "ReadingBatch",
+    "ReadingBatchCreate",
+    "ReadingBatchCreateSource",
+    "ReadingBatchRejectedItem",
+    "ReadingBatchSource",
+    "ReadingLink",
+    "ReadingPosition",
+    "Recall",
+    "RecallCreate",
+    "RecallCreateReason",
+    "RecallList",
+    "RecallReason",
+    "RecallStatus",
+    "RecallWithdraw",
+    "ReceiptConfirmation",
+    "Rejection",
+    "RevisionDecision",
+    "RevisionState",
+    "RfiAmount",
+    "RfiAnswers",
+    "RfiAnswersEtimsRegistered",
+    "RfiAnswersPaymentPreference",
+    "RfiAnswersRoles",
+    "RfiAnswersSave",
+    "RfiCommonQuestion",
+    "RfiCommonQuestionKind",
+    "RfiCount",
+    "RfiDraft",
+    "RfiFeatureQuestion",
+    "RfiForm",
+    "RfiFormDefinition",
+    "RfiFormNotice",
+    "RfiNumberQuestion",
+    "RfiNumberQuestionKind",
+    "RfiOption",
+    "RfiPrefill",
+    "RfiPrefillCount",
+    "RfiPrefillNumbers",
+    "RfiPrefillNumbersAdditionalProperty",
+    "RfiPrefillOrganization",
+    "RfiRole",
+    "RfiRoleAnswers",
+    "RfiRoleAnswersAmounts",
+    "RfiRoleAnswersFeatures",
+    "RfiRoleAnswersFeaturesAdditionalProperty",
+    "RfiRoleAnswersNumbers",
+    "RfiSection",
+    "RfiSectionSubtype",
+    "RfiStatus",
+    "RfiStatusView",
+    "RfiSubmission",
+    "RfiSubmissionCreate",
+    "RiskTransfer",
+    "RiskTransferAt",
+    "RiskTransferRule",
+    "RiskTransferStatus",
+    "Role",
+    "RouteMode",
+    "Serial",
+    "SerialList",
+    "SerialPool",
+    "SerialPoolClose",
+    "SerialPoolCounts",
+    "SerialPoolCreate",
+    "SerialPoolCreateSerialFormat",
+    "SerialPoolList",
+    "SerialPoolSerialFormat",
+    "SerialPoolStatus",
+    "SerialState",
+    "SharePackage",
+    "SharedCompliance",
+    "SharedComplianceTotalSuppressedReasonType1",
+    "SharedComplianceTotalSuppressedReasonType2Type1",
+    "SharedComplianceTotalSuppressedReasonType3Type1",
+    "SharedComplianceTotalType1",
+    "SharedConsignment",
+    "SharedConsignmentColdChain",
+    "SharedConsignmentColdChainProfile",
+    "SharedConsignmentColdChainStatus",
+    "SharedConsignmentConsignment",
+    "SharedConsignmentConsignmentBuyer",
+    "SharedConsignmentCredentialsItem",
+    "SharedConsignmentDocumentsItem",
+    "SharedConsignmentList",
+    "SharedConsignmentListDataItem",
+    "SharedConsignmentLive",
+    "SharedConsignmentLiveDevicesItem",
+    "SharedConsignmentLiveDevicesItemPosition",
+    "SharedConsignmentLiveOpenAlertsItem",
+    "SharedConsignmentTransformationsItem",
+    "SharedCreditNote",
+    "SharedCustodian",
+    "SharedDelivery",
+    "SharedDeliverySummary",
+    "SharedDeliverySummaryLinesItem",
+    "SharedDeliverySummaryStatus",
+    "SharedGrant",
+    "SharedGrantCoverage",
+    "SharedGrantList",
+    "SharedGrantStatus",
+    "SharedInvoice",
+    "SharedInvoiceLine",
+    "SharedInvoiceSummary",
+    "SharedInvoiceSummaryGrantorRole",
+    "SharedLot",
+    "SharedLotProduct",
+    "SharedLotRef",
+    "SharedPaymentStatus",
+    "SharedPlace",
+    "SharedPlaceKind",
+    "SharedQuantity",
+    "SharedStock",
+    "SharedStockList",
+    "SharedTimelineEntry",
+    "SharedTimelineEntryAlert",
+    "SharedTimelineEntrySource",
+    "SharedTrade",
+    "SharedTradeList",
+    "SharedTradeSummary",
+    "SharedTradeSummaryGrantorRole",
+    "SharedTradeSummaryStatus",
+    "SharedUnder",
+    "SharedUnder2",
+    "SharedUnder2PositionPrecision",
+    "SharedUnder2Recipient",
+    "Shipment",
+    "ShipmentAssignDriver",
+    "ShipmentCancel",
+    "ShipmentCreate",
+    "ShipmentCreateHandlingUnitsItem",
+    "ShipmentCreateLinesItem",
+    "ShipmentDeliveryOutcomeType1",
+    "ShipmentDeliveryOutcomeType2Type1",
+    "ShipmentDeliveryOutcomeType3Type1",
+    "ShipmentDispatch",
+    "ShipmentDriver",
+    "ShipmentLine",
+    "ShipmentList",
+    "ShipmentStatus",
+    "Solution",
+    "SolutionCreate",
+    "SolutionList",
+    "SolutionStatus",
+    "StockImportCreate",
+    "StockImportResult",
+    "StockImportResultResultsItem",
+    "StockImportResultResultsItemStatus",
+    "StockItem",
+    "StockItemCreate",
+    "StockItemList",
+    "StockItemUpdate",
+    "StockMovement",
+    "StockMovementBatch",
+    "StockMovementBatchResult",
+    "StockMovementBatchResultResultsItem",
+    "StockMovementBatchResultResultsItemStatus",
+    "StockMovementCreate",
+    "StockMovementCreateDirection",
+    "StockMovementCreateReason",
+    "StockMovementCreateSource",
+    "StockMovementCreateType",
+    "StockMovementList",
+    "StockMovementReasonType1",
+    "StockMovementReasonType2Type1",
+    "StockMovementReasonType3Type1",
+    "StockMovementSource",
+    "StockMovementType",
+    "StockReservation",
+    "StockReservationChannel",
+    "StockReservationCreate",
+    "StockReservationCreateChannel",
+    "StockReservationFulfil",
+    "StockReservationList",
+    "StockReservationRelease",
+    "StockReservationStatus",
+    "StockTransfer",
+    "StockTransferCreate",
+    "StoredFile",
+    "StoredFileContentType",
+    "StoredFilePurpose",
+    "SubmissionAttempt",
+    "SubmissionAttemptKind",
+    "SubmissionAttemptList",
+    "TemperatureProfile",
+    "TemperatureProfileBasis",
+    "TemperatureProfileInput",
+    "TemperatureProfileInputBasis",
+    "TemperatureProfileInputStatus",
+    "TemperatureProfileList",
+    "TemperatureProfileStatus",
+    "TemperatureProfileTemplateList",
+    "TemperatureProfileTemplateListDataItem",
+    "TraceEvent",
+    "TraceEventAction",
+    "TraceEventCorrectionReasonType1",
+    "TraceEventCorrectionReasonType2Type1",
+    "TraceEventCorrectionReasonType3Type1",
+    "TraceEventCreate",
+    "TraceEventCreateAction",
+    "TraceEventCreateCorrectionReason",
+    "TraceEventCreateLotsItem",
+    "TraceEventEventType",
+    "TraceEventList",
+    "TraceEventSource",
+    "TraceabilityProfile",
+    "TraceabilityProfileInput",
+    "TraceabilityProfileInputRolesItem",
+    "TraceabilityProfileInputSectorsItem",
+    "TraceabilityProfileRolesItem",
+    "TraceabilityProfileSectorsItem",
+    "TrackingEvent",
+    "TrackingEventCreate",
+    "TrackingEventCreateReason",
+    "TrackingEventCreateType",
+    "TrackingEventList",
+    "TrackingEventReason",
+    "TrackingEventType",
+    "Trade",
+    "TradeAddressResolution",
+    "TradeAddressResolutionFunction",
+    "TradeAddressResolutionKind",
+    "TradeAddressResolutionStatus",
+    "TradeChannel",
+    "TradeList",
+    "TradeSharing",
+    "TradeSharingDataItem",
+    "TradeSharingDataItemAccessLogItem",
+    "TradeSharingDataItemGrantee",
+    "TradeSharingDataItemSharedBy",
+    "TradeSharingDataItemStatus",
+    "TradeStatus",
+    "TradingTerms",
+    "TradingTermsAutoAccept",
+    "TradingTermsCreate",
+    "TradingTermsCreateInvoiceBasis",
+    "TradingTermsCreateOrdering",
+    "TradingTermsEnd",
+    "TradingTermsInvoiceBasis",
+    "TradingTermsList",
+    "TradingTermsOrdering",
+    "TradingTermsStatus",
+    "TradingTermsUpdate",
+    "TradingTermsUpdateInvoiceBasis",
+    "TradingTermsUpdateOrdering",
+    "UnitContent",
+    "UploadCertificationEvidenceJsonBody",
+    "UploadFilePurpose",
+    "UsageRecord",
+    "UsageRecordList",
+    "UsageSummary",
+    "UsageSummaryActiveOutletsItem",
+    "UsageSummaryEnvironment",
+    "UsageSummaryMetersItem",
+    "UsageSummaryMetersItemStatus",
+    "Verification",
+    "VerificationCreate",
+    "VerificationCreatePurpose",
+    "VerificationList",
+    "VerificationPurpose",
+    "VerificationResult",
+    "VerificationVerdict",
+    "WebhookAttempt",
+    "WebhookDelivery",
+    "WebhookDeliveryList",
+    "WebhookDeliveryStatus",
+    "WebhookEndpoint",
+    "WebhookEndpointCreate",
+    "WebhookEndpointList",
+    "WebhookEndpointStatus",
+    "WebhookEndpointUpdate",
+    "WebhookEndpointUpdateStatus",
+    "WebhookRedrive",
+    "WebhookRedriveResult",
+    "Withdrawal",
+)

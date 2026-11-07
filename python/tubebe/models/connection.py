@@ -1,0 +1,321 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+from __future__ import annotations
+
+import datetime
+from collections.abc import Mapping
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Literal,
+    TypeVar,
+    cast,
+)
+
+from attrs import define as _attrs_define
+from attrs import field as _attrs_field
+from typing_extensions import Self
+
+from ..models.connection_last_sync_status_type_1 import (
+    ConnectionLastSyncStatusType1,
+    check_connection_last_sync_status_type_1,
+)
+from ..models.connection_last_sync_status_type_2_type_1 import (
+    ConnectionLastSyncStatusType2Type1,
+    check_connection_last_sync_status_type_2_type_1,
+)
+from ..models.connection_last_sync_status_type_3_type_1 import (
+    ConnectionLastSyncStatusType3Type1,
+    check_connection_last_sync_status_type_3_type_1,
+)
+from ..models.connection_status import ConnectionStatus, check_connection_status
+from ..models.connection_system_type import (
+    ConnectionSystemType,
+    check_connection_system_type,
+)
+from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.connection_certificate import ConnectionCertificate
+
+
+T = TypeVar("T", bound="Connection")
+
+
+@_attrs_define
+class Connection:
+    """One external system your organisation connected to Tubebe: an ERP, WMS, POS, e-commerce store or carrier TMS. Its ID
+    (`con_…`) is what every later write names in the `Tubebe-Connection` header (origin), and what every integration
+    exception names. A connection holds no credential of the external system. Payment, banking, wallet and lending
+    systems are not connections (API exposure policy, layer 1). Disabling is final; a disabled connection is kept, with
+    its exceptions and the origin of what it created.
+
+    """
+
+    id: str
+    object_: Literal["connection"]
+    system_type: ConnectionSystemType
+    """ erp (orders, invoices, products), wms (stock of a warehouse), pos (sales at an outlet), ecommerce (an online
+    store), tms (a carrier's transport system), other (another trade system). Never a payment, banking, wallet or
+    lending system. """
+    vendor: str
+    """ The product, for example Odoo, SAP Business One, Sage 200 Evolution or Shopify. """
+    display_name: str
+    """ Your name for it, unique among your connections that are not disabled. """
+    status: ConnectionStatus
+    """ active: writes may name it. paused: kept, and writes may still name it (pause your sync). disabled: final;
+    writes and exceptions may no longer name it. """
+    last_sync_at: datetime.datetime | None
+    """ When the connector last reported a sync (PATCH); null until it does. """
+    last_sync_status: (
+        ConnectionLastSyncStatusType1
+        | ConnectionLastSyncStatusType2Type1
+        | ConnectionLastSyncStatusType3Type1
+        | None
+    )
+    """ How that sync ended, as the connector reported it. """
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    disabled_reason: str | Unset = UNSET
+    """ Why it was disabled. Present once disabled. """
+    disabled_at: datetime.datetime | Unset = UNSET
+    """ Present once disabled. """
+    partner_listing_id: None | str | Unset = UNSET
+    """ The certified partner app's listing (`lst_…`) this connection came from, or null. Linking records which
+    partner app you connected; it grants the partner no access to the connection or to anything of yours. """
+    certificate: ConnectionCertificate | Unset = UNSET
+    """ The certificate of the partner listing a connection names (`partner_listing_id`), as anyone can check it on
+    the developer portal: read live on every request (a suspension or revocation shows on the next read), never
+    cached. Only the public certificate record's fields, never review notes, evidence or anything else of the
+    partner's. Present only while `certificate_verification_enabled` is on for your organisation and the connection
+    names a listing; absent otherwise. The current certificate is the one in force (certified or suspended), else
+    the latest one issued. `status: none` (every other field null): the listing has no certificate in force and none
+    was ever issued. """
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        id = self.id
+
+        object_ = self.object_
+
+        system_type: str = self.system_type
+
+        vendor = self.vendor
+
+        display_name = self.display_name
+
+        status: str = self.status
+
+        last_sync_at: None | str
+        if isinstance(self.last_sync_at, datetime.datetime):
+            last_sync_at = self.last_sync_at.isoformat()
+        else:
+            last_sync_at = self.last_sync_at
+
+        last_sync_status: None | str
+        if (
+            isinstance(self.last_sync_status, str)
+            or isinstance(self.last_sync_status, str)
+            or isinstance(self.last_sync_status, str)
+        ):
+            last_sync_status = self.last_sync_status
+        else:
+            last_sync_status = self.last_sync_status
+
+        created_at = self.created_at.isoformat()
+
+        updated_at = self.updated_at.isoformat()
+
+        disabled_reason = self.disabled_reason
+
+        disabled_at: str | Unset = UNSET
+        if not isinstance(self.disabled_at, Unset):
+            disabled_at = self.disabled_at.isoformat()
+
+        partner_listing_id: None | str | Unset
+        if isinstance(self.partner_listing_id, Unset):
+            partner_listing_id = UNSET
+        else:
+            partner_listing_id = self.partner_listing_id
+
+        certificate: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.certificate, Unset):
+            certificate = self.certificate.to_dict()
+
+        field_dict: dict[str, Any] = {}
+        field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "id": id,
+                "object": object_,
+                "system_type": system_type,
+                "vendor": vendor,
+                "display_name": display_name,
+                "status": status,
+                "last_sync_at": last_sync_at,
+                "last_sync_status": last_sync_status,
+                "created_at": created_at,
+                "updated_at": updated_at,
+            }
+        )
+        if disabled_reason is not UNSET:
+            field_dict["disabled_reason"] = disabled_reason
+        if disabled_at is not UNSET:
+            field_dict["disabled_at"] = disabled_at
+        if partner_listing_id is not UNSET:
+            field_dict["partner_listing_id"] = partner_listing_id
+        if certificate is not UNSET:
+            field_dict["certificate"] = certificate
+
+        return field_dict
+
+    @classmethod
+    def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.connection_certificate import (
+            ConnectionCertificate,
+        )
+
+        d = dict(src_dict)
+        id = d.pop("id")
+
+        object_ = cast(Literal["connection"], d.pop("object"))
+        if object_ != "connection":
+            raise ValueError(f"object must match const 'connection', got '{object_}'")
+
+        system_type = check_connection_system_type(d.pop("system_type"))
+
+        vendor = d.pop("vendor")
+
+        display_name = d.pop("display_name")
+
+        status = check_connection_status(d.pop("status"))
+
+        def _parse_last_sync_at(data: object) -> datetime.datetime | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                last_sync_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return last_sync_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None, data)
+
+        last_sync_at = _parse_last_sync_at(d.pop("last_sync_at"))
+
+        def _parse_last_sync_status(
+            data: object,
+        ) -> (
+            ConnectionLastSyncStatusType1
+            | ConnectionLastSyncStatusType2Type1
+            | ConnectionLastSyncStatusType3Type1
+            | None
+        ):
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                last_sync_status_type_1 = check_connection_last_sync_status_type_1(data)
+
+                return last_sync_status_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                last_sync_status_type_2_type_1 = (
+                    check_connection_last_sync_status_type_2_type_1(data)
+                )
+
+                return last_sync_status_type_2_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                last_sync_status_type_3_type_1 = (
+                    check_connection_last_sync_status_type_3_type_1(data)
+                )
+
+                return last_sync_status_type_3_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(
+                ConnectionLastSyncStatusType1
+                | ConnectionLastSyncStatusType2Type1
+                | ConnectionLastSyncStatusType3Type1
+                | None,
+                data,
+            )
+
+        last_sync_status = _parse_last_sync_status(d.pop("last_sync_status"))
+
+        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
+
+        updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
+
+        disabled_reason = d.pop("disabled_reason", UNSET)
+
+        _disabled_at = d.pop("disabled_at", UNSET)
+        disabled_at: datetime.datetime | Unset
+        if isinstance(_disabled_at, Unset):
+            disabled_at = UNSET
+        else:
+            disabled_at = datetime.datetime.fromisoformat(_disabled_at)
+
+        def _parse_partner_listing_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        partner_listing_id = _parse_partner_listing_id(
+            d.pop("partner_listing_id", UNSET)
+        )
+
+        _certificate = d.pop("certificate", UNSET)
+        certificate: ConnectionCertificate | Unset
+        if isinstance(_certificate, Unset):
+            certificate = UNSET
+        else:
+            certificate = ConnectionCertificate.from_dict(_certificate)
+
+        connection = cls(
+            id=id,
+            object_=object_,
+            system_type=system_type,
+            vendor=vendor,
+            display_name=display_name,
+            status=status,
+            last_sync_at=last_sync_at,
+            last_sync_status=last_sync_status,
+            created_at=created_at,
+            updated_at=updated_at,
+            disabled_reason=disabled_reason,
+            disabled_at=disabled_at,
+            partner_listing_id=partner_listing_id,
+            certificate=certificate,
+        )
+
+        connection.additional_properties = d
+        return connection
+
+    @property
+    def additional_keys(self) -> list[str]:
+        return list(self.additional_properties.keys())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.additional_properties[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.additional_properties[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self.additional_properties[key]
+
+    def __contains__(self, key: str) -> bool:
+        return key in self.additional_properties

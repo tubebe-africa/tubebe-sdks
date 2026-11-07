@@ -1,0 +1,421 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Release checks for the TypeScript, Python and Go SDKs (roadmap 10.4; sdk/VERSIONING.md, docs/developers/sdk-release.md).
+
+  python3 sdk/release_check.py versions                       versions agree; a version that does not fit the
+                                                              contract is a warning
+  python3 sdk/release_check.py npm-pack <npm pack --json>     the npm package holds what it should and nothing else
+  python3 sdk/release_check.py python-dist <dir>              the wheel and sdist in <dir> hold what they should
+  python3 sdk/release_check.py workflow [<file>]              sdk-release.yml (or <file>) stays locked, and
+                                                              sdk-sync.yml is gated the same way (needs PyYAML)
+  python3 sdk/release_check.py release --tag sdk-ts-v0.2.0    everything a release needs (the release workflow)
+  python3 sdk/release_check.py release --tag go/v0.2.0        the same for the Go SDK (tagged in the public repository)
+
+`npm-pack` and `python-dist` take `--release` to apply the release rules as well (no private marker, no licence
+placeholder). Standard library only (Python 3.11 or later), except `workflow`. Nothing here talks to a registry or
+reads a secret.
+
+It runs here as sdk/release_check.py and, copied by sdk/release/assemble.py, as tools/release_check.py in the public
+SDK repository, where the packages are at typescript/ and python/ and the contract is contract/openapi.yaml.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tarfile
+import tomllib
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if Path(__file__).resolve().parent.name == 'tools':   # the public SDK repository (sdk/release/assemble.py)
+    TS, PY, GO = ROOT / 'typescript', ROOT / 'python', ROOT / 'go'
+    CONTRACT = ROOT / 'contract' / 'openapi.yaml'
+else:
+    TS, PY, GO = ROOT / 'sdk' / 'typescript', ROOT / 'sdk' / 'python', ROOT / 'sdk' / 'go'
+    CONTRACT = ROOT / 'api' / 'openapi.yaml'
+# The first public release (0.2.0) has no Go SDK in the public repository: there the Go checks apply once go/ is
+# part of the release tree. Here sdk/go must exist.
+HAS_GO = GO.is_dir() or Path(__file__).resolve().parent.name != 'tools'
+
+LICENCE_PLACEHOLDER = 'TUBEBE-LICENCE-PLACEHOLDER'
+PY_LICENCE_PLACEHOLDER = 'LicenseRef-Tubebe-Licence-Placeholder'
+PRIVATE_CLASSIFIER = 'Private :: Do Not Upload'
+# The Go module is released from the public SDK repository, where it lives in go/: Go requires the tag go/vX.Y.Z.
+TAG_PREFIX = {'ts': 'sdk-ts-v', 'py': 'sdk-py-v', 'go': 'go/v'}
+
+errors: list[str] = []
+warnings: list[str] = []
+
+
+def error(msg: str) -> None:
+    errors.append(msg)
+
+
+def warn(msg: str) -> None:
+    warnings.append(msg)
+
+
+def finish() -> None:
+    for w in warnings:
+        print(f'::warning::{w}')
+    for e in errors:
+        print(f'::error::{e}')
+    if errors:
+        raise SystemExit(f'release_check: {len(errors)} problem(s)')
+    print('release_check: OK')
+
+
+# --- versions -----------------------------------------------------------------------------------------------------
+
+def contract_version() -> str:
+    text = CONTRACT.read_text(encoding='utf-8')
+    m = re.search(r'^info:\s*\n(?:^[ \t].*\n)*?^  version:\s*[\'"]?([^\'"\s#]+)', text, re.M)
+    if not m:
+        raise SystemExit(f'release_check: info.version not found in {CONTRACT.relative_to(ROOT).as_posix()}')
+    return m.group(1)
+
+
+def ts_versions() -> tuple[str, str | None]:
+    pkg = json.loads((TS / 'package.json').read_text(encoding='utf-8'))
+    m = re.search(r'^export const SDK_VERSION = "([^"]+)";', (TS / 'src' / 'client.ts').read_text(encoding='utf-8'), re.M)
+    return pkg['version'], (m.group(1) if m else None)
+
+
+def py_versions() -> tuple[str, str | None]:
+    project = tomllib.loads((PY / 'pyproject.toml').read_text(encoding='utf-8'))['project']
+    m = re.search(r'^__version__ = "([^"]+)"', (PY / 'tubebe' / '_connect.py').read_text(encoding='utf-8'), re.M)
+    return project['version'], (m.group(1) if m else None)
+
+
+def go_version() -> str | None:
+    """The Go SDK has no package metadata: its version is the Version constant (sdk/go/version.go)."""
+    m = re.search(r'^const Version = "([^"]+)"', (GO / 'version.go').read_text(encoding='utf-8'), re.M)
+    return m.group(1) if m else None
+
+
+SEMVER = re.compile(r'^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$')   # npm (SemVer 2.0.0)
+PEP440 = re.compile(r'^(\d+)\.(\d+)\.(\d+)(?:(?:a|b|rc)\d+)?$')                          # PyPI (release or pre-release)
+
+
+def fits_contract(sdk: str, contract: str, pattern: re.Pattern[str]) -> str | None:
+    """None when the SDK version fits the contract version (sdk/VERSIONING.md), else why not."""
+    s, c = pattern.match(sdk), SEMVER.match(contract)
+    if not s:
+        return f'{sdk} is not a valid version'
+    if not c:
+        return f'contract version {contract} is not MAJOR.MINOR.PATCH'
+    if s.group(1, 2) != c.group(1, 2):
+        return f'{sdk} does not share MAJOR.MINOR with contract {contract}'
+    if int(s.group(3)) < int(c.group(3)):
+        return f'{sdk} has a lower patch than contract {contract}'
+    return None
+
+
+def check_versions(strict: bool) -> dict[str, str]:
+    contract = contract_version()
+    ts, ts_const = ts_versions()
+    py, py_const = py_versions()
+    go = go_version() if HAS_GO else 'not released'
+    if go is None:
+        error('sdk/go/version.go: no `const Version = "X.Y.Z"`')
+        go = ''
+    if ts_const != ts:
+        error(f'sdk/typescript: package.json version {ts} but SDK_VERSION in src/client.ts is {ts_const}')
+    if py_const != py:
+        error(f'sdk/python: pyproject.toml version {py} but __version__ in tubebe/_connect.py is {py_const}')
+    for name, version, pattern in (('@tubebe/sdk', ts, SEMVER), ('tubebe (Python)', py, PEP440),
+                                   ('developers.tubebe.africa/sdk/go', go, SEMVER))[:3 if HAS_GO else 2]:
+        why = fits_contract(version, contract, pattern)
+        if why:
+            (error if strict else warn)(f'{name}: {why} (sdk/VERSIONING.md: bump the SDK version with the contract)')
+    for sdk, path in (('ts', TS), ('py', PY), ('go', GO))[:3 if HAS_GO else 2]:
+        check_changelog(path / 'CHANGELOG.md', None)
+    print(f'contract {contract}; @tubebe/sdk {ts}; tubebe {py}; Go {go}')
+    return {'contract': contract, 'ts': ts, 'py': py, 'go': go}
+
+
+HEADING = re.compile(r'^## \[(Unreleased|[0-9][0-9A-Za-z.\-]*)\](?: - (\d{4}-\d{2}-\d{2}))?\s*$')
+
+
+def check_changelog(path: Path, release: str | None) -> None:
+    """Keep a Changelog: `## [Unreleased]` first, then `## [X.Y.Z] - YYYY-MM-DD`, newest first."""
+    rel = path.relative_to(ROOT).as_posix()
+    if not path.is_file():
+        error(f'{rel} is missing')
+        return
+    headings = [line for line in path.read_text(encoding='utf-8').splitlines() if line.startswith('## ')]
+    if not headings or headings[0].strip() != '## [Unreleased]':
+        error(f'{rel}: the first section must be "## [Unreleased]" (Keep a Changelog)')
+    seen = []
+    for h in headings:
+        m = HEADING.match(h)
+        if not m:
+            error(f'{rel}: "{h}" is not "## [Unreleased]" or "## [X.Y.Z] - YYYY-MM-DD"')
+            continue
+        if m.group(1) != 'Unreleased':
+            if not m.group(2):
+                error(f'{rel}: "{h}" has no release date')
+            seen.append(m.group(1))
+    if release is not None and release not in seen:
+        error(f'{rel}: no "## [{release}] - YYYY-MM-DD" section for the version being released')
+
+
+# --- package contents ---------------------------------------------------------------------------------------------
+
+FORBIDDEN = re.compile(r'(^|/)(\.env(\..*)?|.*\.pem|.*\.key|.*\.tgz|.*\.whl|node_modules|__pycache__|\.pytest_cache|'
+                       r'\.mypy_cache|\.venv|tests?|examples|.*\.pyc|\.secrets?)(/|$)')
+
+
+def check_licence_file(text: str, where: str, release: bool) -> None:
+    if LICENCE_PLACEHOLDER in text:
+        msg = f'{where}: LICENSE is the placeholder; the founder chooses the licence (docs/developers/sdk-release.md)'
+        (error if release else warn)(msg)
+
+
+def check_npm_pack(pack_json: Path, release: bool) -> None:
+    info = json.loads(pack_json.read_text(encoding='utf-8'))
+    info = info[0] if isinstance(info, list) else info
+    files = sorted(f['path'] for f in info['files'])
+    pkg = json.loads((TS / 'package.json').read_text(encoding='utf-8'))
+    if info.get('version') != pkg['version'] or info.get('name') != pkg['name']:
+        error(f"npm pack: {info.get('name')}@{info.get('version')} is not {pkg['name']}@{pkg['version']}")
+    allowed_root = {'package.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES'}
+    for f in files:
+        if FORBIDDEN.search(f):
+            error(f'npm pack: {f} must not be in the package')
+        elif f not in allowed_root and not f.startswith('dist/'):
+            error(f'npm pack: unexpected file {f} (only dist/ and {", ".join(sorted(allowed_root))})')
+    required = allowed_root | {'dist/index.js', 'dist/index.d.ts', 'dist/generated/schema.d.ts'}
+    for f in sorted(required - set(files)):
+        error(f'npm pack: {f} is missing')
+    for f in files:
+        if f.endswith('.js') and f[:-3] + '.d.ts' not in files:
+            error(f'npm pack: {f} has no type declarations ({f[:-3]}.d.ts)')
+    # Every target of the exports map and the top-level entry points is in the package.
+    targets = {pkg.get('main'), pkg.get('types')}
+
+    def walk(node: object) -> None:
+        if isinstance(node, str):
+            targets.add(node)
+        elif isinstance(node, dict):
+            for v in node.values():
+                walk(v)
+    walk(pkg.get('exports'))
+    for t in sorted(x for x in targets if x):
+        if t.removeprefix('./') not in files:
+            error(f'npm pack: package.json points at {t}, which is not in the package')
+    if not isinstance(pkg.get('exports'), dict) or 'types' not in pkg['exports'].get('.', {}):
+        error('package.json: exports["."] must name its "types"')
+    for key in ('repository', 'homepage', 'keywords', 'license', 'engines'):
+        if not pkg.get(key):
+            error(f'package.json: "{key}" is missing')
+    check_licence_file((TS / 'LICENSE').read_text(encoding='utf-8'), 'sdk/typescript', release)
+    if release:
+        if pkg.get('private'):
+            error('package.json: "private": true is still set; the release PR removes it (docs/developers/sdk-release.md)')
+        if pkg.get('license') in (None, 'UNLICENSED', 'SEE LICENSE IN LICENSE'):
+            error(f'package.json: "license" is {pkg.get("license")!r}; set the chosen SPDX identifier')
+    elif pkg.get('private') is not True:
+        warn('package.json: "private" is not true (expected until the founder-approved release PR)')
+    print(f'npm pack: {len(files)} files, {sum(f["size"] for f in info["files"])} bytes unpacked')
+
+
+def metadata_fields(text: str) -> dict[str, list[str]]:
+    fields: dict[str, list[str]] = {}
+    for line in text.split('\n\n', 1)[0].splitlines():
+        if ': ' in line and not line.startswith(' '):
+            k, v = line.split(': ', 1)
+            fields.setdefault(k, []).append(v)
+    return fields
+
+
+def check_python_dist(dist: Path, release: bool) -> None:
+    version = py_versions()[0]
+    wheels, sdists = sorted(dist.glob('*.whl')), sorted(dist.glob('*.tar.gz'))
+    if len(wheels) != 1 or len(sdists) != 1:
+        error(f'python dist: expected one wheel and one sdist in {dist}, found {[p.name for p in wheels + sdists]}')
+        return
+    wheel, sdist = wheels[0], sdists[0]
+    if wheel.name != f'tubebe-{version}-py3-none-any.whl':
+        error(f'python dist: wheel {wheel.name} is not tubebe-{version}-py3-none-any.whl')
+    if sdist.name != f'tubebe-{version}.tar.gz':
+        error(f'python dist: sdist {sdist.name} is not tubebe-{version}.tar.gz')
+
+    info = f'tubebe-{version}.dist-info/'
+    with zipfile.ZipFile(wheel) as z:
+        names = z.namelist()
+        metadata = z.read(info + 'METADATA').decode('utf-8') if info + 'METADATA' in names else ''
+        licence = z.read(info + 'licenses/LICENSE').decode('utf-8') if info + 'licenses/LICENSE' in names else ''
+    for n in names:
+        if FORBIDDEN.search(n):
+            error(f'wheel: {n} must not be in the wheel')
+        elif not (n.startswith('tubebe/') or n.startswith(info)):
+            error(f'wheel: unexpected file {n}')
+    for req in ('tubebe/__init__.py', 'tubebe/py.typed', 'tubebe/models/__init__.py', 'tubebe/api/__init__.py',
+                info + 'METADATA', info + 'licenses/LICENSE', info + 'licenses/NOTICE',
+                info + 'licenses/THIRD_PARTY_NOTICES'):
+        if req not in names:
+            error(f'wheel: {req} is missing')
+
+    fields = metadata_fields(metadata)
+    for key in ('License-Expression', 'Requires-Python', 'Project-URL', 'Keywords', 'Summary'):
+        if key not in fields:
+            error(f'wheel METADATA: {key} is missing')
+    if 'Typing :: Typed' not in fields.get('Classifier', []):
+        error('wheel METADATA: classifier "Typing :: Typed" is missing')
+    check_licence_file(licence, 'wheel', release)
+    private = PRIVATE_CLASSIFIER in fields.get('Classifier', [])
+    if release:
+        if private:
+            error(f'pyproject.toml: classifier "{PRIVATE_CLASSIFIER}" is still set; the release PR removes it')
+        if fields.get('License-Expression', [''])[0] == PY_LICENCE_PLACEHOLDER:
+            error(f'pyproject.toml: license is {PY_LICENCE_PLACEHOLDER}; set the chosen SPDX identifier')
+    elif not private:
+        warn(f'pyproject.toml: classifier "{PRIVATE_CLASSIFIER}" is not set (expected until the release PR)')
+
+    prefix = f'tubebe-{version}/'
+    allowed_root = {'pyproject.toml', 'PKG-INFO', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE',
+                    'THIRD_PARTY_NOTICES', '.gitignore'}
+    with tarfile.open(sdist) as t:
+        members = [m.name for m in t.getmembers() if m.isfile()]
+    for n in members:
+        rel = n.removeprefix(prefix)
+        if not n.startswith(prefix):
+            error(f'sdist: {n} is outside {prefix}')
+        elif FORBIDDEN.search(rel):
+            error(f'sdist: {rel} must not be in the sdist')
+        elif rel not in allowed_root and not rel.startswith('tubebe/'):
+            error(f'sdist: unexpected file {rel}')
+    for req in ('pyproject.toml', 'PKG-INFO', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES',
+                'tubebe/py.typed'):
+        if prefix + req not in members:
+            error(f'sdist: {req} is missing')
+    print(f'python dist: wheel {len(names)} files, sdist {len(members)} files')
+
+
+# --- the release workflow stays locked ----------------------------------------------------------------------------
+
+GATE = "vars.SDK_PUBLISH_ENABLED == 'true'"
+PUBLISH_ENVIRONMENT = 'sdk-release'
+
+
+def check_workflow(path: Path | None = None) -> None:
+    """sdk-release.yml runs only on release tags, every job is gated on SDK_PUBLISH_ENABLED, every job that can reach
+    a registry runs in the sdk-release environment, and no job reads a repository secret."""
+    import yaml  # PyYAML (sdk/requirements-release.txt)
+
+    path = path or ROOT / '.github' / 'workflows' / 'sdk-release.yml'
+    text = path.read_text(encoding='utf-8')
+    wf = yaml.safe_load(text)
+    on = wf.get(True, wf.get('on'))  # YAML 1.1 reads the key `on` as True
+    if not isinstance(on, dict) or set(on) != {'push'} or set(on['push']) != {'tags'} or \
+            sorted(on['push']['tags']) != ['sdk-py-v*', 'sdk-ts-v*']:
+        error(f'{path.name}: must run only on push of the tags sdk-ts-v* and sdk-py-v*')
+    if wf.get('permissions') != {}:
+        error(f'{path.name}: top-level permissions must be {{}} (each job asks for what it needs)')
+    for name, job in wf.get('jobs', {}).items():
+        if GATE not in str(job.get('if', '')):
+            error(f'{path.name}: job {name} is not gated on {GATE}')
+        steps = json.dumps(job.get('steps', []))
+        publishes = 'npm publish' in steps or 'gh-action-pypi-publish' in steps
+        env = job.get('environment')
+        env_name = env.get('name') if isinstance(env, dict) else env
+        if publishes and env_name != PUBLISH_ENVIRONMENT:
+            error(f'{path.name}: job {name} publishes outside the {PUBLISH_ENVIRONMENT} environment')
+        if 'id-token' in (job.get('permissions') or {}) and not publishes and 'cosign' not in steps:
+            error(f'{path.name}: job {name} asks for id-token without signing or publishing')
+    for m in re.finditer(r'secrets\.([A-Za-z_]+)', text):
+        if m.group(1) != 'NPM_BOOTSTRAP_TOKEN':
+            error(f'{path.name}: reads secrets.{m.group(1)}; the release uses trusted publishing, not stored tokens')
+    print(f'{path.name}: {len(wf.get("jobs", {}))} jobs, all gated on {GATE}')
+
+
+SYNC_SECRET = 'TUBEBE_SDKS_DEPLOY_KEY'
+
+
+def check_sync_workflow(path: Path) -> None:
+    """sdk-sync.yml (the release import into the public SDK repository) runs only by hand, every job is gated on
+    SDK_PUBLISH_ENABLED and runs in the sdk-release environment (an approval each time), and it reads no secret but
+    the deploy key."""
+    import yaml  # PyYAML (sdk/requirements-release.txt)
+
+    text = path.read_text(encoding='utf-8')
+    wf = yaml.safe_load(text)
+    on = wf.get(True, wf.get('on'))
+    if not isinstance(on, dict) or set(on) != {'workflow_dispatch'}:
+        error(f'{path.name}: must run only on workflow_dispatch (by hand)')
+    if wf.get('permissions') != {}:
+        error(f'{path.name}: top-level permissions must be {{}}')
+    for name, job in wf.get('jobs', {}).items():
+        if GATE not in str(job.get('if', '')):
+            error(f'{path.name}: job {name} is not gated on {GATE}')
+        env = job.get('environment')
+        if (env.get('name') if isinstance(env, dict) else env) != PUBLISH_ENVIRONMENT:
+            error(f'{path.name}: job {name} does not run in the {PUBLISH_ENVIRONMENT} environment')
+        if set(job.get('permissions') or {}) - {'contents'} or (job.get('permissions') or {}).get('contents') not in (None, 'read'):
+            error(f'{path.name}: job {name} asks for more than contents: read (it pushes with the deploy key only)')
+    for m in re.finditer(r'secrets\.([A-Za-z_]+)', text):
+        if m.group(1) != SYNC_SECRET:
+            error(f'{path.name}: reads secrets.{m.group(1)}; only {SYNC_SECRET} is allowed')
+    print(f'{path.name}: {len(wf.get("jobs", {}))} jobs, by hand only, gated on {GATE} in {PUBLISH_ENVIRONMENT}')
+
+
+# --- release ------------------------------------------------------------------------------------------------------
+
+def check_release(tag: str) -> None:
+    sdk = next((k for k, p in TAG_PREFIX.items() if tag.startswith(p)), None)
+    if sdk is None:
+        error(f'tag {tag} is none of {TAG_PREFIX["ts"]}<version>, {TAG_PREFIX["py"]}<version>, {TAG_PREFIX["go"]}<version>')
+        return
+    versions = check_versions(strict=True)
+    version = versions[sdk]
+    if tag != TAG_PREFIX[sdk] + version:
+        error(f'tag {tag} does not name the package version {version} (expected {TAG_PREFIX[sdk] + version})')
+    path = {'ts': TS, 'py': PY, 'go': GO}[sdk]
+    check_changelog(path / 'CHANGELOG.md', version)
+    check_licence_file((path / 'LICENSE').read_text(encoding='utf-8'), path.relative_to(ROOT).as_posix(), True)
+    if sdk == 'ts':
+        pkg = json.loads((TS / 'package.json').read_text(encoding='utf-8'))
+        if pkg.get('private'):
+            error('sdk/typescript/package.json: "private": true is still set; the release PR removes it')
+        if pkg.get('license') in (None, 'UNLICENSED', 'SEE LICENSE IN LICENSE'):
+            error(f'sdk/typescript/package.json: "license" is {pkg.get("license")!r}; set the chosen SPDX identifier')
+    elif sdk == 'py':
+        project = tomllib.loads((PY / 'pyproject.toml').read_text(encoding='utf-8'))['project']
+        if PRIVATE_CLASSIFIER in project.get('classifiers', []):
+            error(f'sdk/python/pyproject.toml: classifier "{PRIVATE_CLASSIFIER}" is still set; the release PR removes it')
+        if project.get('license') == PY_LICENCE_PLACEHOLDER:
+            error(f'sdk/python/pyproject.toml: license is {PY_LICENCE_PLACEHOLDER}; set the chosen SPDX identifier')
+    else:
+        mod = re.search(r'^module (\S+)', (GO / 'go.mod').read_text(encoding='utf-8'), re.M)
+        if not mod or mod.group(1) != 'developers.tubebe.africa/sdk/go':
+            error('sdk/go/go.mod: the module path must be developers.tubebe.africa/sdk/go (the vanity import path)')
+    package = {'ts': '@tubebe/sdk', 'py': 'tubebe', 'go': 'developers.tubebe.africa/sdk/go'}[sdk]
+    print(f'release {tag}: {package} {version} from contract {versions["contract"]}')
+
+
+def main(argv: list[str]) -> None:
+    release = '--release' in argv
+    args = [a for a in argv if a != '--release']
+    if args[:1] == ['versions'] and len(args) == 1:
+        check_versions(strict=release)
+    elif args[:1] == ['npm-pack'] and len(args) == 2:
+        check_npm_pack(Path(args[1]), release)
+    elif args[:1] == ['python-dist'] and len(args) == 2:
+        check_python_dist(Path(args[1]), release)
+    elif args[:1] == ['workflow'] and len(args) in (1, 2):
+        check_workflow(Path(args[1]) if len(args) == 2 else None)
+        sync = ROOT / '.github' / 'workflows' / 'sdk-sync.yml'
+        if len(args) == 1 and sync.is_file():
+            check_sync_workflow(sync)
+    elif args[:2] == ['release', '--tag'] and len(args) == 3:
+        check_release(args[2])
+    else:
+        raise SystemExit(__doc__)
+    finish()
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

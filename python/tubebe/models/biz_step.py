@@ -1,0 +1,50 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+from typing import Literal, cast
+
+BizStep = Literal[
+    "accepting",
+    "arriving",
+    "departing",
+    "holding",
+    "inspecting",
+    "loading",
+    "other",
+    "packing",
+    "receiving",
+    "sampling",
+    "sensor_reporting",
+    "shipping",
+    "staging_outbound",
+    "stocking",
+    "storing",
+    "transporting",
+    "unloading",
+]
+
+BIZ_STEP_VALUES: set[BizStep] = {
+    "accepting",
+    "arriving",
+    "departing",
+    "holding",
+    "inspecting",
+    "loading",
+    "other",
+    "packing",
+    "receiving",
+    "sampling",
+    "sensor_reporting",
+    "shipping",
+    "staging_outbound",
+    "stocking",
+    "storing",
+    "transporting",
+    "unloading",
+}
+
+
+def check_biz_step(value: str) -> BizStep:
+    if value in BIZ_STEP_VALUES:
+        return value
+    # Unknown values are kept: the API may add enum values (style guide, "Data types").
+    return cast(BizStep, value)

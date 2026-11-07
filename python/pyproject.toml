@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tubebe"
+version = "0.2.0"
+description = "Typed Python client for the Tubebe API, generated from its OpenAPI 3.1 contract: tokens, idempotency, retries, pagination and problem errors handled for you."
+readme = "README.md"
+requires-python = ">=3.11"
+# Apache-2.0 for the SDK client code only (Legal Framework F46). The release checks still refuse the old placeholder.
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
+authors = [{ name = "Tubebe Developers", email = "support@tubebe.africa" }]
+keywords = ["tubebe", "api", "sdk", "client", "openapi", "trade", "logistics", "supply-chain", "b2b", "africa", "kenya", "cloudevents", "webhooks"]
+# Not published yet (roadmap 10.4): install from source (README). "Private :: Do Not Upload" makes PyPI refuse any
+# upload; the founder-approved release PR deletes that one line (docs/developers/sdk-release.md).
+classifiers = [
+    "Private :: Do Not Upload",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Office/Business",
+    "Typing :: Typed",
+]
+dependencies = [
+    "httpx>=0.27,<0.29",
+    "attrs>=22.2.0",
+    "typing-extensions>=4.7",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1", "mypy==2.3.1"]
+
+[project.urls]
+Homepage = "https://developers.tubebe.africa/sdks"
+Documentation = "https://developers.tubebe.africa/sdks"
+Changelog = "https://github.com/tubebe-africa/tubebe-sdks/blob/main/python/CHANGELOG.md"
+Source = "https://github.com/tubebe-africa/tubebe-sdks/tree/main/python"
+Issues = "https://developers.tubebe.africa/help"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tubebe"]
+
+[tool.hatch.build.targets.sdist]
+include = ["tubebe", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["tubebe"]
+# The generated code is checked too, with the strictness it was written for.
+[[tool.mypy.overrides]]
+module = ["tubebe.api.*", "tubebe.models.*", "tubebe.client", "tubebe.types", "tubebe.errors"]
+disallow_any_generics = false
+warn_return_any = false
+[[tool.mypy.overrides]]
+# Generated: __exit__(*args: object) forwarded to httpx (openapi-python-client 0.29.1).
+module = ["tubebe.client"]
+disable_error_code = ["arg-type"]
