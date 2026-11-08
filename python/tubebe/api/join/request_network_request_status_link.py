@@ -69,13 +69,13 @@ def sync_detailed(
 ) -> Response[NetworkRequestStatusLinkAccepted]:
     """Ask for a link to see where your request stands (by reference)
 
-     Public and unauthenticated (DS-320, G-04). Send the reference from your confirmation e-mail and the
-    contact e-mail you gave. When both match a request, Tubebe e-mails a one-time link to the request's
-    status to the e-mail on record (never to an address sent here): it works for 24 hours, and for 30
-    minutes once opened. The answer is the same 202 whether or not they matched, and is sent before any
-    e-mail. At most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per
-    reference (429 with Retry-After). Audited (the network range, never the address or the e-mail).
-    While network_join_enabled is off this operation answers 404 exactly as an unknown path.
+     Public and unauthenticated. Send the reference from your confirmation e-mail and the contact e-mail
+    you gave. When both match a request, Tubebe e-mails a one-time link to the request's status to the
+    e-mail on record (never to an address sent here): it works for 24 hours, and for 30 minutes once
+    opened. The answer is the same 202 whether or not they matched, and is sent before any e-mail. At
+    most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per reference (429
+    with Retry-After). Audited (the network range, never the address or the e-mail). While
+    network_join_enabled is off this operation answers 404 exactly as an unknown path.
 
     Args:
         tubebe_version (str | Unset):
@@ -109,13 +109,13 @@ def sync(
 ) -> NetworkRequestStatusLinkAccepted | None:
     """Ask for a link to see where your request stands (by reference)
 
-     Public and unauthenticated (DS-320, G-04). Send the reference from your confirmation e-mail and the
-    contact e-mail you gave. When both match a request, Tubebe e-mails a one-time link to the request's
-    status to the e-mail on record (never to an address sent here): it works for 24 hours, and for 30
-    minutes once opened. The answer is the same 202 whether or not they matched, and is sent before any
-    e-mail. At most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per
-    reference (429 with Retry-After). Audited (the network range, never the address or the e-mail).
-    While network_join_enabled is off this operation answers 404 exactly as an unknown path.
+     Public and unauthenticated. Send the reference from your confirmation e-mail and the contact e-mail
+    you gave. When both match a request, Tubebe e-mails a one-time link to the request's status to the
+    e-mail on record (never to an address sent here): it works for 24 hours, and for 30 minutes once
+    opened. The answer is the same 202 whether or not they matched, and is sent before any e-mail. At
+    most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per reference (429
+    with Retry-After). Audited (the network range, never the address or the e-mail). While
+    network_join_enabled is off this operation answers 404 exactly as an unknown path.
 
     Args:
         tubebe_version (str | Unset):
@@ -144,13 +144,13 @@ async def asyncio_detailed(
 ) -> Response[NetworkRequestStatusLinkAccepted]:
     """Ask for a link to see where your request stands (by reference)
 
-     Public and unauthenticated (DS-320, G-04). Send the reference from your confirmation e-mail and the
-    contact e-mail you gave. When both match a request, Tubebe e-mails a one-time link to the request's
-    status to the e-mail on record (never to an address sent here): it works for 24 hours, and for 30
-    minutes once opened. The answer is the same 202 whether or not they matched, and is sent before any
-    e-mail. At most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per
-    reference (429 with Retry-After). Audited (the network range, never the address or the e-mail).
-    While network_join_enabled is off this operation answers 404 exactly as an unknown path.
+     Public and unauthenticated. Send the reference from your confirmation e-mail and the contact e-mail
+    you gave. When both match a request, Tubebe e-mails a one-time link to the request's status to the
+    e-mail on record (never to an address sent here): it works for 24 hours, and for 30 minutes once
+    opened. The answer is the same 202 whether or not they matched, and is sent before any e-mail. At
+    most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per reference (429
+    with Retry-After). Audited (the network range, never the address or the e-mail). While
+    network_join_enabled is off this operation answers 404 exactly as an unknown path.
 
     Args:
         tubebe_version (str | Unset):
@@ -182,13 +182,13 @@ async def asyncio(
 ) -> NetworkRequestStatusLinkAccepted | None:
     """Ask for a link to see where your request stands (by reference)
 
-     Public and unauthenticated (DS-320, G-04). Send the reference from your confirmation e-mail and the
-    contact e-mail you gave. When both match a request, Tubebe e-mails a one-time link to the request's
-    status to the e-mail on record (never to an address sent here): it works for 24 hours, and for 30
-    minutes once opened. The answer is the same 202 whether or not they matched, and is sent before any
-    e-mail. At most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per
-    reference (429 with Retry-After). Audited (the network range, never the address or the e-mail).
-    While network_join_enabled is off this operation answers 404 exactly as an unknown path.
+     Public and unauthenticated. Send the reference from your confirmation e-mail and the contact e-mail
+    you gave. When both match a request, Tubebe e-mails a one-time link to the request's status to the
+    e-mail on record (never to an address sent here): it works for 24 hours, and for 30 minutes once
+    opened. The answer is the same 202 whether or not they matched, and is sent before any e-mail. At
+    most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per reference (429
+    with Retry-After). Audited (the network range, never the address or the e-mail). While
+    network_join_enabled is off this operation answers 404 exactly as an unknown path.
 
     Args:
         tubebe_version (str | Unset):

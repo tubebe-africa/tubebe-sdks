@@ -31,8 +31,8 @@ T = TypeVar("T", bound="InventoryAuthorization")
 @_attrs_define
 class InventoryAuthorization:
     """A retailer's explicit, scoped, revocable permission for one supplier to see the stock of that supplier's own
-    products at chosen outlets (DS-152). Sales, movements, reservations, prices, customers and other suppliers' products
-    are never shared. Only the retailer (grantor) grants and revokes; the supplier (grantee) can read it.
+    products at chosen outlets. Sales, movements, reservations, prices, customers and other suppliers' products are
+    never shared. Only the retailer (grantor) grants and revokes; the supplier (grantee) can read it.
 
     """
 

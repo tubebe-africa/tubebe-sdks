@@ -33,9 +33,8 @@ T = TypeVar("T", bound="Certificate")
 @_attrs_define
 class Certificate:
     """An "Integration Certified" certificate of one listing revision, its solution version and its declared scopes. Issued
-    by Tubebe with four-eyes, signed (ADR-P6), valid 12 months (DS-112), with a 30-day probation (DS-230). Suspension
-    and revocation take effect at once. mark is the only certification mark: built_on_tubebe, while the certificate is
-    in force (DS-327).
+    by Tubebe with four-eyes, signed, valid 12 months, with a 30-day probation. Suspension and revocation take effect at
+    once. mark is the only certification mark: built_on_tubebe, while the certificate is in force.
 
     """
 
@@ -67,8 +66,8 @@ class Certificate:
     revoked_at: datetime.datetime | Unset = UNSET
     mark: CertificateMark | Unset = UNSET
     seal: CertificateSeal | Unset = UNSET
-    """ A detached JWS (ADR-P6): verify jws over the claims bytes (claims is their base64url) with the key named kid
-    from GET /directory/certification-keys. """
+    """ A detached JWS: verify jws over the claims bytes (claims is their base64url) with the key named kid from GET
+    /directory/certification-keys. """
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id

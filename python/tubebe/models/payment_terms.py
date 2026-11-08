@@ -16,7 +16,7 @@ T = TypeVar("T", bound="PaymentTerms")
 
 @_attrs_define
 class PaymentTerms:
-    """Payment terms (G7; UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not given."""
+    """Payment terms (UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not given."""
 
     note: str | Unset = UNSET
     net_days: int | Unset = UNSET

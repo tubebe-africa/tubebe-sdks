@@ -47,8 +47,8 @@ T = TypeVar("T", bound="CertificateRecord")
 
 @_attrs_define
 class CertificateRecord:
-    """The public verification record of an issued certificate (ADR-P4 section 5): the source of truth for its status. A
-    signature says only what was true when it was made: check status here. Never evidence, reviewers or requesters.
+    """The public verification record of an issued certificate: the source of truth for its status. A signature says only
+    what was true when it was made: check status here. Never evidence, reviewers or requesters.
 
     """
 
@@ -68,8 +68,8 @@ class CertificateRecord:
     probation: bool
     probation_until: datetime.datetime
     seal: CertificateSeal
-    """ A detached JWS (ADR-P6): verify jws over the claims bytes (claims is their base64url) with the key named kid
-    from GET /directory/certification-keys. """
+    """ A detached JWS: verify jws over the claims bytes (claims is their base64url) with the key named kid from GET
+    /directory/certification-keys. """
     verify: str
     publisher: CertificateRecordPublisher | Unset = UNSET
     revoked_at: datetime.datetime | Unset = UNSET

@@ -77,6 +77,9 @@ def sync_detailed(
 ) -> Response[Connection]:
     """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
 
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
+
     Args:
         connection_id (str):
         if_match (str | Unset):
@@ -117,6 +120,9 @@ def sync(
 ) -> Connection | None:
     """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
 
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
+
     Args:
         connection_id (str):
         if_match (str | Unset):
@@ -151,6 +157,9 @@ async def asyncio_detailed(
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Connection]:
     """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         connection_id (str):
@@ -189,6 +198,9 @@ async def asyncio(
     tubebe_version: str | Unset = UNSET,
 ) -> Connection | None:
     """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         connection_id (str):

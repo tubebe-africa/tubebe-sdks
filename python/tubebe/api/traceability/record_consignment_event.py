@@ -105,12 +105,11 @@ def sync_detailed(
         body (ConsignmentEventCreate): A port, airline or buyer step. departing moves a ready
             consignment in transit, arriving to arrived, receiving (the buyer's receipt) closes it.
             Without lots, the event is about every lot on the consignment. While
-            trace_onward_legs_enabled is on (ADR-EXP-02), a closed consignment takes onward events
-            (the importer's onward shipping, a distribution centre's or store's receiving, storing,
-            stocking: on shelf), which change no status and are shown to the owner only; shipping,
-            stocking, sellable_not_accessible and the custodians importer, distributor and retailer
-            are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before
-            the receipt).
+            trace_onward_legs_enabled is on, a closed consignment takes onward events (the importer's
+            onward shipping, a distribution centre's or store's receiving, storing, stocking: on
+            shelf), which change no status and are shown to the owner only; shipping, stocking,
+            sellable_not_accessible and the custodians importer, distributor and retailer are accepted
+            only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -151,12 +150,11 @@ def sync(
         body (ConsignmentEventCreate): A port, airline or buyer step. departing moves a ready
             consignment in transit, arriving to arrived, receiving (the buyer's receipt) closes it.
             Without lots, the event is about every lot on the consignment. While
-            trace_onward_legs_enabled is on (ADR-EXP-02), a closed consignment takes onward events
-            (the importer's onward shipping, a distribution centre's or store's receiving, storing,
-            stocking: on shelf), which change no status and are shown to the owner only; shipping,
-            stocking, sellable_not_accessible and the custodians importer, distributor and retailer
-            are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before
-            the receipt).
+            trace_onward_legs_enabled is on, a closed consignment takes onward events (the importer's
+            onward shipping, a distribution centre's or store's receiving, storing, stocking: on
+            shelf), which change no status and are shown to the owner only; shipping, stocking,
+            sellable_not_accessible and the custodians importer, distributor and retailer are accepted
+            only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -192,12 +190,11 @@ async def asyncio_detailed(
         body (ConsignmentEventCreate): A port, airline or buyer step. departing moves a ready
             consignment in transit, arriving to arrived, receiving (the buyer's receipt) closes it.
             Without lots, the event is about every lot on the consignment. While
-            trace_onward_legs_enabled is on (ADR-EXP-02), a closed consignment takes onward events
-            (the importer's onward shipping, a distribution centre's or store's receiving, storing,
-            stocking: on shelf), which change no status and are shown to the owner only; shipping,
-            stocking, sellable_not_accessible and the custodians importer, distributor and retailer
-            are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before
-            the receipt).
+            trace_onward_legs_enabled is on, a closed consignment takes onward events (the importer's
+            onward shipping, a distribution centre's or store's receiving, storing, stocking: on
+            shelf), which change no status and are shown to the owner only; shipping, stocking,
+            sellable_not_accessible and the custodians importer, distributor and retailer are accepted
+            only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -236,12 +233,11 @@ async def asyncio(
         body (ConsignmentEventCreate): A port, airline or buyer step. departing moves a ready
             consignment in transit, arriving to arrived, receiving (the buyer's receipt) closes it.
             Without lots, the event is about every lot on the consignment. While
-            trace_onward_legs_enabled is on (ADR-EXP-02), a closed consignment takes onward events
-            (the importer's onward shipping, a distribution centre's or store's receiving, storing,
-            stocking: on shelf), which change no status and are shown to the owner only; shipping,
-            stocking, sellable_not_accessible and the custodians importer, distributor and retailer
-            are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before
-            the receipt).
+            trace_onward_legs_enabled is on, a closed consignment takes onward events (the importer's
+            onward shipping, a distribution centre's or store's receiving, storing, stocking: on
+            shelf), which change no status and are shown to the owner only; shipping, stocking,
+            sellable_not_accessible and the custodians importer, distributor and retailer are accepted
+            only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

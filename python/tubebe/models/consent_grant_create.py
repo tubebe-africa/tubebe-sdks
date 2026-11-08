@@ -40,7 +40,7 @@ class ConsentGrantCreate:
     include_future: bool | Unset = UNSET
     """ counterparty or all: also trades established after the grant, until it ends. Default false. """
     expires_at: datetime.datetime | Unset = UNSET
-    """ Default 90 days from now; at most 12 months (CA-6). """
+    """ Default 90 days from now; at most 12 months. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

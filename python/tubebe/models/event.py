@@ -47,8 +47,8 @@ class Event:
     """ Snapshot of the object after the change (`data.object`), plus `data.epcis` (an EPCIS 2.0 event) for physical
     movements. """
     dataschema: str | Unset = UNSET
-    """ Not sent yet: from when the developer docs host serves the event schemas (D1-6), the schema of this type and
-    schema version, https://developers.tubebe.africa/schemas/events/<type>/v<tubebeschemaversion>.json. """
+    """ Not sent yet: from when the developer docs host serves the event schemas, the schema of this type and schema
+    version, https://developers.tubebe.africa/schemas/events/<type>/v<tubebeschemaversion>.json. """
     tubebeversion: str | Unset = UNSET
     """ CloudEvents extension: API version the data is rendered in. """
     tubebeschemaversion: str | Unset = UNSET
@@ -62,10 +62,10 @@ class Event:
     Tubebe's own background work (the Order Orchestrator, expiries) share one ID per unit of work. Absent on events
     written before 2026-10. """
     tubebetradeid: str | Unset = UNSET
-    """ CloudEvents extension (2026-10-25): the Trade Transaction ID (DS-156) when the subject belongs to exactly
-    one trade (an accepted order, its shipment, delivery, invoice and payments). Absent when it belongs to none (an
-    order not yet accepted, a stock item) or to several (a shipment of several orders): data.object.trade_ids then
-    lists them, and GET /events?trade_id= still finds the event. """
+    """ CloudEvents extension (2026-10-25): the Trade Transaction ID when the subject belongs to exactly one trade
+    (an accepted order, its shipment, delivery, invoice and payments). Absent when it belongs to none (an order not
+    yet accepted, a stock item) or to several (a shipment of several orders): data.object.trade_ids then lists them,
+    and GET /events?trade_id= still finds the event. """
     tubebedocnumber: str | Unset = UNSET
     """ CloudEvents extension (2026-10-25): the subject's business document number when it has one: Order.number
     (the buyer's PO number), Shipment.number (the despatch advice number) or Invoice.number. Lets a consumer route

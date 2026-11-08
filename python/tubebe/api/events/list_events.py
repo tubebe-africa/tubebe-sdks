@@ -100,15 +100,14 @@ def sync_detailed(
 ) -> Response[EventList]:
     """The event log addressed to your organisation (replay by time or cursor, up to 90 days)
 
-     The ordered, replayable log (DS-081): at least once, deduplicate on `id`. Events come in commit-safe
-    order (the order their transactions began, roadmap 18.7): a page never ends after an event whose
-    transaction began before one still running, so an event that commits late is never skipped. Such an
-    event becomes visible once the older transactions finish, normally within milliseconds; a page waits
-    up to a second for them, then ends before them. `next_cursor` is the position after the last event
-    returned (or the cursor you sent, when none was), so keep it and ask again to tail the log;
-    `has_more` says whether more events are ready now. The cursor is opaque. A cursor made from an event
-    ID (base64url of `evt_…`, the format before 2026-10-25) is still accepted and means "after that
-    event".
+     The ordered, replayable log: at least once, deduplicate on `id`. Events come in commit-safe order
+    (the order their transactions began): a page never ends after an event whose transaction began
+    before one still running, so an event that commits late is never skipped. Such an event becomes
+    visible once the older transactions finish, normally within milliseconds; a page waits up to a
+    second for them, then ends before them. `next_cursor` is the position after the last event returned
+    (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
+    whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
 
     Args:
         type_ (str | Unset):
@@ -160,15 +159,14 @@ def sync(
 ) -> EventList | None:
     """The event log addressed to your organisation (replay by time or cursor, up to 90 days)
 
-     The ordered, replayable log (DS-081): at least once, deduplicate on `id`. Events come in commit-safe
-    order (the order their transactions began, roadmap 18.7): a page never ends after an event whose
-    transaction began before one still running, so an event that commits late is never skipped. Such an
-    event becomes visible once the older transactions finish, normally within milliseconds; a page waits
-    up to a second for them, then ends before them. `next_cursor` is the position after the last event
-    returned (or the cursor you sent, when none was), so keep it and ask again to tail the log;
-    `has_more` says whether more events are ready now. The cursor is opaque. A cursor made from an event
-    ID (base64url of `evt_…`, the format before 2026-10-25) is still accepted and means "after that
-    event".
+     The ordered, replayable log: at least once, deduplicate on `id`. Events come in commit-safe order
+    (the order their transactions began): a page never ends after an event whose transaction began
+    before one still running, so an event that commits late is never skipped. Such an event becomes
+    visible once the older transactions finish, normally within milliseconds; a page waits up to a
+    second for them, then ends before them. `next_cursor` is the position after the last event returned
+    (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
+    whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
 
     Args:
         type_ (str | Unset):
@@ -215,15 +213,14 @@ async def asyncio_detailed(
 ) -> Response[EventList]:
     """The event log addressed to your organisation (replay by time or cursor, up to 90 days)
 
-     The ordered, replayable log (DS-081): at least once, deduplicate on `id`. Events come in commit-safe
-    order (the order their transactions began, roadmap 18.7): a page never ends after an event whose
-    transaction began before one still running, so an event that commits late is never skipped. Such an
-    event becomes visible once the older transactions finish, normally within milliseconds; a page waits
-    up to a second for them, then ends before them. `next_cursor` is the position after the last event
-    returned (or the cursor you sent, when none was), so keep it and ask again to tail the log;
-    `has_more` says whether more events are ready now. The cursor is opaque. A cursor made from an event
-    ID (base64url of `evt_…`, the format before 2026-10-25) is still accepted and means "after that
-    event".
+     The ordered, replayable log: at least once, deduplicate on `id`. Events come in commit-safe order
+    (the order their transactions began): a page never ends after an event whose transaction began
+    before one still running, so an event that commits late is never skipped. Such an event becomes
+    visible once the older transactions finish, normally within milliseconds; a page waits up to a
+    second for them, then ends before them. `next_cursor` is the position after the last event returned
+    (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
+    whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
 
     Args:
         type_ (str | Unset):
@@ -273,15 +270,14 @@ async def asyncio(
 ) -> EventList | None:
     """The event log addressed to your organisation (replay by time or cursor, up to 90 days)
 
-     The ordered, replayable log (DS-081): at least once, deduplicate on `id`. Events come in commit-safe
-    order (the order their transactions began, roadmap 18.7): a page never ends after an event whose
-    transaction began before one still running, so an event that commits late is never skipped. Such an
-    event becomes visible once the older transactions finish, normally within milliseconds; a page waits
-    up to a second for them, then ends before them. `next_cursor` is the position after the last event
-    returned (or the cursor you sent, when none was), so keep it and ask again to tail the log;
-    `has_more` says whether more events are ready now. The cursor is opaque. A cursor made from an event
-    ID (base64url of `evt_…`, the format before 2026-10-25) is still accepted and means "after that
-    event".
+     The ordered, replayable log: at least once, deduplicate on `id`. Events come in commit-safe order
+    (the order their transactions began): a page never ends after an event whose transaction began
+    before one still running, so an event that commits late is never skipped. Such an event becomes
+    visible once the older transactions finish, normally within milliseconds; a page waits up to a
+    second for them, then ends before them. `next_cursor` is the position after the last event returned
+    (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
+    whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
 
     Args:
         type_ (str | Unset):

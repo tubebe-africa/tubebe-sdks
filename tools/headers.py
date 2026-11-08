@@ -1,12 +1,12 @@
 # Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""The licence header in every SDK source file (pre-release checklist I2; counsel's Part 4 header).
+"""The licence header in every SDK source file (Part 4 of the Open-Source Contribution Policy).
 
   python3 sdk/release/headers.py check     fail when a source file of the released SDKs lacks the header
   python3 sdk/release/headers.py fix       add the header where it is missing (scripts/gen_sdks.sh runs this after
                                            the generators, so regenerated files keep it)
 
-The header is the one in Part 4 of the Open-Source Contribution Policy (counsel bundle 05e, 2026-10-28):
+The header is the one in Part 4 of the Open-Source Contribution Policy:
 
   Copyright [YEAR] Tubebe Transport and Courier Services Ltd and contributors
   SPDX-License-Identifier: Apache-2.0

@@ -175,7 +175,7 @@ class OrderRejectedEvent(TubebeEvent[Order]):
 
 @dataclass(frozen=True, kw_only=True)
 class OrderCancelledEvent(TubebeEvent[Order]):
-    """order.cancelled: POST /orders/{id}/cancel by either party, or POST /orders/{id}/close-remainder of an order with nothing delivered; data.object.cancelled_by names which (buyer or supplier; E-I1, DS-182)"""
+    """order.cancelled: POST /orders/{id}/cancel by either party, or POST /orders/{id}/close-remainder of an order with nothing delivered; data.object.cancelled_by names which (buyer or supplier)"""
 
     type: Literal["order.cancelled"]
 
@@ -189,21 +189,21 @@ class OrderFulfilledEvent(TubebeEvent[Order]):
 
 @dataclass(frozen=True, kw_only=True)
 class OrderPartiallyFulfilledEvent(TubebeEvent[Order]):
-    """order.partially_fulfilled: a delivery (ePOD) that changes an order's delivered quantities without completing it (CI-36)"""
+    """order.partially_fulfilled: a delivery (ePOD) that changes an order's delivered quantities without completing it"""
 
     type: Literal["order.partially_fulfilled"]
 
 
 @dataclass(frozen=True, kw_only=True)
 class OrderRemainderClosedEvent(TubebeEvent[Order]):
-    """order.remainder_closed: POST /orders/{id}/close-remainder by either party of a partly delivered order: status closed, the outstanding quantities cancelled, data.object.remainder_closure says who, when and why (DS-280, DS-282)"""
+    """order.remainder_closed: POST /orders/{id}/close-remainder by either party of a partly delivered order: status closed, the outstanding quantities cancelled, data.object.remainder_closure says who, when and why"""
 
     type: Literal["order.remainder_closed"]
 
 
 @dataclass(frozen=True, kw_only=True)
 class OrderPromiseRevisedEvent(TubebeEvent[Order]):
-    """order.promise_revised: POST /orders/{id}/promised-dates: the supplier moved a promised delivery date; data.object.promise_history keeps the earlier dates (CI-38)"""
+    """order.promise_revised: POST /orders/{id}/promised-dates: the supplier moved a promised delivery date; data.object.promise_history keeps the earlier dates"""
 
     type: Literal["order.promise_revised"]
 
@@ -238,7 +238,7 @@ class StockReservationCreatedEvent(TubebeEvent[StockReservation]):
 
 @dataclass(frozen=True, kw_only=True)
 class StockReservationFulfilledEvent(TubebeEvent[StockReservation]):
-    """stock_reservation.fulfilled: POST /inventory/reservations/{id}/fulfil, or the dispatch of a shipment whose despatch lines carry the order line a follows_order reservation holds stock for, at its origin outlet (DS-285: by the shipper's own dispatch, or the Order Orchestrator after the carrier's)"""
+    """stock_reservation.fulfilled: POST /inventory/reservations/{id}/fulfil, or the dispatch of a shipment whose despatch lines carry the order line a follows_order reservation holds stock for, at its origin outlet (by the shipper's own dispatch, or the Order Orchestrator after the carrier's)"""
 
     type: Literal["stock_reservation.fulfilled"]
 
@@ -476,7 +476,7 @@ class InvoiceRejectedEvent(TubebeEvent[Invoice]):
 
 @dataclass(frozen=True, kw_only=True)
 class InvoicePaidEvent(TubebeEvent[Invoice]):
-    """invoice.paid: payments at recheck_verified or above (an independent re-query, ADR-RAIL-02) cover amount_due; once per invoice; never from a claim, a cash declaration or a supplier acknowledgement"""
+    """invoice.paid: payments at recheck_verified or above (an independent re-query) cover amount_due; once per invoice; never from a claim, a cash declaration or a supplier acknowledgement"""
 
     type: Literal["invoice.paid"]
 
@@ -553,7 +553,7 @@ class PaymentProviderConfirmedEvent(TubebeEvent[Payment]):
 
 @dataclass(frozen=True, kw_only=True)
 class PaymentVerifiedEvent(TubebeEvent[Payment]):
-    """payment.verified: an independent re-query with Tubebes own credential agrees and covers the amount (recheck_verified): the payment is paid. A prepaid top-up (purpose prepaid_topup, DS-173) has no supplier: delivered to the payer only; R-6 creates its credit lot on this move only"""
+    """payment.verified: an independent re-query with Tubebes own credential agrees and covers the amount (recheck_verified): the payment is paid. A prepaid top-up (purpose prepaid_topup) has no supplier: delivered to the payer only; its credit lot is created on this move only"""
 
     type: Literal["payment.verified"]
 
@@ -651,7 +651,7 @@ class BillingDocumentClosedEvent(TubebeEvent[BillingDocument]):
 
 @dataclass(frozen=True, kw_only=True)
 class BillingDocumentIssuedEvent(TubebeEvent[BillingDocument]):
-    """billing_document.issued: the document issued as Tubebe's invoice through the money module (`tubebe-api billing issue`): notification only, linking bdc_ to its inv_; invoice.issued is the event of record (G1-D13)"""
+    """billing_document.issued: the document issued as Tubebe's invoice through the money module (`tubebe-api billing issue`): notification only, linking bdc_ to its inv_; invoice.issued is the event of record"""
 
     type: Literal["billing_document.issued"]
 

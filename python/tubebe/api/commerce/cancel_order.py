@@ -79,17 +79,17 @@ def sync_detailed(
     """Buyer or supplier cancels an order before it is fulfilled (emits order.cancelled)
 
      Either party, while the order is submitted, accepted or partially fulfilled. Refused with 409
-    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception
-    (DS-283): record the delivery of goods on the road first (its ePOD is always accepted), and have a
-    booked shipment cancelled by its shipper. What was still outstanding on each line becomes its
+    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception:
+    record the delivery of goods on the road first (its ePOD is always accepted), and have a booked
+    shipment cancelled by its shipper. What was still outstanding on each line becomes its
     cancelled_quantity.
 
-    Deprecated for a partly delivered order (DS-281): use POST /orders/{order_id}/close-remainder, which
-    keeps the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months'
-    notice), cancelling a partially_fulfilled order still works and the answer carries Deprecation and
-    Sunset; the delivered goods stay a completed trade at their delivered value. From the sunset it is
-    refused with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or
-    accepted orders.
+    Deprecated for a partly delivered order: use POST /orders/{order_id}/close-remainder, which keeps
+    the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months' notice),
+    cancelling a partially_fulfilled order still works and the answer carries Deprecation and Sunset;
+    the delivered goods stay a completed trade at their delivered value. From the sunset it is refused
+    with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or accepted
+    orders.
 
     Args:
         order_id (str):
@@ -130,17 +130,17 @@ def sync(
     """Buyer or supplier cancels an order before it is fulfilled (emits order.cancelled)
 
      Either party, while the order is submitted, accepted or partially fulfilled. Refused with 409
-    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception
-    (DS-283): record the delivery of goods on the road first (its ePOD is always accepted), and have a
-    booked shipment cancelled by its shipper. What was still outstanding on each line becomes its
+    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception:
+    record the delivery of goods on the road first (its ePOD is always accepted), and have a booked
+    shipment cancelled by its shipper. What was still outstanding on each line becomes its
     cancelled_quantity.
 
-    Deprecated for a partly delivered order (DS-281): use POST /orders/{order_id}/close-remainder, which
-    keeps the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months'
-    notice), cancelling a partially_fulfilled order still works and the answer carries Deprecation and
-    Sunset; the delivered goods stay a completed trade at their delivered value. From the sunset it is
-    refused with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or
-    accepted orders.
+    Deprecated for a partly delivered order: use POST /orders/{order_id}/close-remainder, which keeps
+    the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months' notice),
+    cancelling a partially_fulfilled order still works and the answer carries Deprecation and Sunset;
+    the delivered goods stay a completed trade at their delivered value. From the sunset it is refused
+    with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or accepted
+    orders.
 
     Args:
         order_id (str):
@@ -176,17 +176,17 @@ async def asyncio_detailed(
     """Buyer or supplier cancels an order before it is fulfilled (emits order.cancelled)
 
      Either party, while the order is submitted, accepted or partially fulfilled. Refused with 409
-    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception
-    (DS-283): record the delivery of goods on the road first (its ePOD is always accepted), and have a
-    booked shipment cancelled by its shipper. What was still outstanding on each line becomes its
+    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception:
+    record the delivery of goods on the road first (its ePOD is always accepted), and have a booked
+    shipment cancelled by its shipper. What was still outstanding on each line becomes its
     cancelled_quantity.
 
-    Deprecated for a partly delivered order (DS-281): use POST /orders/{order_id}/close-remainder, which
-    keeps the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months'
-    notice), cancelling a partially_fulfilled order still works and the answer carries Deprecation and
-    Sunset; the delivered goods stay a completed trade at their delivered value. From the sunset it is
-    refused with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or
-    accepted orders.
+    Deprecated for a partly delivered order: use POST /orders/{order_id}/close-remainder, which keeps
+    the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months' notice),
+    cancelling a partially_fulfilled order still works and the answer carries Deprecation and Sunset;
+    the delivered goods stay a completed trade at their delivered value. From the sunset it is refused
+    with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or accepted
+    orders.
 
     Args:
         order_id (str):
@@ -225,17 +225,17 @@ async def asyncio(
     """Buyer or supplier cancels an order before it is fulfilled (emits order.cancelled)
 
      Either party, while the order is submitted, accepted or partially fulfilled. Refused with 409
-    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception
-    (DS-283): record the delivery of goods on the road first (its ePOD is always accepted), and have a
-    booked shipment cancelled by its shipper. What was still outstanding on each line becomes its
+    shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception:
+    record the delivery of goods on the road first (its ePOD is always accepted), and have a booked
+    shipment cancelled by its shipper. What was still outstanding on each line becomes its
     cancelled_quantity.
 
-    Deprecated for a partly delivered order (DS-281): use POST /orders/{order_id}/close-remainder, which
-    keeps the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months'
-    notice), cancelling a partially_fulfilled order still works and the answer carries Deprecation and
-    Sunset; the delivered goods stay a completed trade at their delivered value. From the sunset it is
-    refused with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or
-    accepted orders.
+    Deprecated for a partly delivered order: use POST /orders/{order_id}/close-remainder, which keeps
+    the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months' notice),
+    cancelling a partially_fulfilled order still works and the answer carries Deprecation and Sunset;
+    the delivered goods stay a completed trade at their delivered value. From the sunset it is refused
+    with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or accepted
+    orders.
 
     Args:
         order_id (str):

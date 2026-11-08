@@ -18,8 +18,8 @@ T = TypeVar("T", bound="CertificateSeal")
 
 @_attrs_define
 class CertificateSeal:
-    """A detached JWS (ADR-P6): verify jws over the claims bytes (claims is their base64url) with the key named kid from
-    GET /directory/certification-keys.
+    """A detached JWS: verify jws over the claims bytes (claims is their base64url) with the key named kid from GET
+    /directory/certification-keys.
 
     """
 

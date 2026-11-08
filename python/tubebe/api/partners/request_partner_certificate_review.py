@@ -73,17 +73,17 @@ def sync_detailed(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Certificate]:
-    """Ask Tubebe to review a passed run (DS-111: within 14 days)
+    """Ask Tubebe to review a passed run (within 14 days)
 
      A run that passes now enters Tubebe's review queue by itself (its status becomes consumed and the
     certificate appears under GET /v1/partner/certificates in pending_review), so this request is needed
     only when it did not: for example when the revision had another certificate under review or in force
-    at the time. Only a passed run whose report is still valid (14 days, DS-111: 409 report_expired
-    after that; run again) of a revision whose content is still the run's; a run already queued answers
-    409. Tubebe reviews within 5 business days (an internal target) and issues or rejects the
-    certificate with two people (emits partner_certificate.review_requested). If-Match with the run's
-    ETag. People only. While partner_certification_enabled is off for your organisation this operation
-    answers 404 exactly as an unknown path.
+    at the time. Only a passed run whose report is still valid (14 days: 409 report_expired after that;
+    run again) of a revision whose content is still the run's; a run already queued answers 409. Tubebe
+    reviews within 5 business days (an internal target) and issues or rejects the certificate with two
+    people (emits partner_certificate.review_requested). If-Match with the run's ETag. People only.
+    While partner_certification_enabled is off for your organisation this operation answers 404 exactly
+    as an unknown path.
 
     Args:
         run_id (str):
@@ -121,17 +121,17 @@ def sync(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Certificate | None:
-    """Ask Tubebe to review a passed run (DS-111: within 14 days)
+    """Ask Tubebe to review a passed run (within 14 days)
 
      A run that passes now enters Tubebe's review queue by itself (its status becomes consumed and the
     certificate appears under GET /v1/partner/certificates in pending_review), so this request is needed
     only when it did not: for example when the revision had another certificate under review or in force
-    at the time. Only a passed run whose report is still valid (14 days, DS-111: 409 report_expired
-    after that; run again) of a revision whose content is still the run's; a run already queued answers
-    409. Tubebe reviews within 5 business days (an internal target) and issues or rejects the
-    certificate with two people (emits partner_certificate.review_requested). If-Match with the run's
-    ETag. People only. While partner_certification_enabled is off for your organisation this operation
-    answers 404 exactly as an unknown path.
+    at the time. Only a passed run whose report is still valid (14 days: 409 report_expired after that;
+    run again) of a revision whose content is still the run's; a run already queued answers 409. Tubebe
+    reviews within 5 business days (an internal target) and issues or rejects the certificate with two
+    people (emits partner_certificate.review_requested). If-Match with the run's ETag. People only.
+    While partner_certification_enabled is off for your organisation this operation answers 404 exactly
+    as an unknown path.
 
     Args:
         run_id (str):
@@ -164,17 +164,17 @@ async def asyncio_detailed(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Certificate]:
-    """Ask Tubebe to review a passed run (DS-111: within 14 days)
+    """Ask Tubebe to review a passed run (within 14 days)
 
      A run that passes now enters Tubebe's review queue by itself (its status becomes consumed and the
     certificate appears under GET /v1/partner/certificates in pending_review), so this request is needed
     only when it did not: for example when the revision had another certificate under review or in force
-    at the time. Only a passed run whose report is still valid (14 days, DS-111: 409 report_expired
-    after that; run again) of a revision whose content is still the run's; a run already queued answers
-    409. Tubebe reviews within 5 business days (an internal target) and issues or rejects the
-    certificate with two people (emits partner_certificate.review_requested). If-Match with the run's
-    ETag. People only. While partner_certification_enabled is off for your organisation this operation
-    answers 404 exactly as an unknown path.
+    at the time. Only a passed run whose report is still valid (14 days: 409 report_expired after that;
+    run again) of a revision whose content is still the run's; a run already queued answers 409. Tubebe
+    reviews within 5 business days (an internal target) and issues or rejects the certificate with two
+    people (emits partner_certificate.review_requested). If-Match with the run's ETag. People only.
+    While partner_certification_enabled is off for your organisation this operation answers 404 exactly
+    as an unknown path.
 
     Args:
         run_id (str):
@@ -210,17 +210,17 @@ async def asyncio(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Certificate | None:
-    """Ask Tubebe to review a passed run (DS-111: within 14 days)
+    """Ask Tubebe to review a passed run (within 14 days)
 
      A run that passes now enters Tubebe's review queue by itself (its status becomes consumed and the
     certificate appears under GET /v1/partner/certificates in pending_review), so this request is needed
     only when it did not: for example when the revision had another certificate under review or in force
-    at the time. Only a passed run whose report is still valid (14 days, DS-111: 409 report_expired
-    after that; run again) of a revision whose content is still the run's; a run already queued answers
-    409. Tubebe reviews within 5 business days (an internal target) and issues or rejects the
-    certificate with two people (emits partner_certificate.review_requested). If-Match with the run's
-    ETag. People only. While partner_certification_enabled is off for your organisation this operation
-    answers 404 exactly as an unknown path.
+    at the time. Only a passed run whose report is still valid (14 days: 409 report_expired after that;
+    run again) of a revision whose content is still the run's; a run already queued answers 409. Tubebe
+    reviews within 5 business days (an internal target) and issues or rejects the certificate with two
+    people (emits partner_certificate.review_requested). If-Match with the run's ETag. People only.
+    While partner_certification_enabled is off for your organisation this operation answers 404 exactly
+    as an unknown path.
 
     Args:
         run_id (str):

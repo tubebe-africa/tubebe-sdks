@@ -18,10 +18,7 @@ T = TypeVar("T", bound="CreditTerms")
 
 @_attrs_define
 class CreditTerms:
-    """Tubebe's contracted credit terms of your account (ADR-REV-05 section 2a). Set by Tubebe (two people); read-only
-    here.
-
-    """
+    """Tubebe's contracted credit terms of your account. Set by Tubebe (two people); read-only here."""
 
     agreement_ref: str
     """ The participant agreement that contracts them. """

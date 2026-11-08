@@ -18,8 +18,8 @@ class EntitlementsAreasItem:
     """ Stable identifier; never renamed (the label may change). delivery is shown as Shipments and invoices as
     Invoices & payments. """
     name: str
-    """ The label to show: the Experience Framework navigation names (p.15) where the area is a navigation item
-    (Orders, Shipments, Inventory, Invoices & payments, Authenticity, Insights). """
+    """ The label to show: the navigation name where the area is a navigation item (Orders, Shipments, Inventory,
+    Invoices & payments, Authenticity, Insights). """
     unlocked: bool
     unlocked_by: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

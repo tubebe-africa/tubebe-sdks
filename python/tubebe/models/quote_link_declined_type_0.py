@@ -17,7 +17,7 @@ T = TypeVar("T", bound="QuoteLinkDeclinedType0")
 
 @_attrs_define
 class QuoteLinkDeclinedType0:
-    """null until declined (DS-317)."""
+    """null until declined."""
 
     declined_at: datetime.datetime | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

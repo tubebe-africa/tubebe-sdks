@@ -92,9 +92,9 @@ def sync_detailed(
      A harness report, an SBOM (SPDX or CycloneDX JSON), a penetration test report (PDF) or a
     questionnaire export. The type is read from the bytes, never trusted from the header. Refused at
     once: other types (415), a PDF that declares active content (422 active_content), a file holding
-    personal data (422 personal_data_found: certification evidence holds none, CC-18 and CC-20), more
-    than 20 files waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined:
-    it is malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
+    personal data (422 personal_data_found: certification evidence holds none), more than 20 files
+    waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined: it is
+    malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
     destroyed) or scan_failed (no verdict after three attempts: never accepted unscanned; upload it
     again). Administrators signed in as a person only (403 person_required); an active partner profile
     (403 profile_not_active). 503 not_configured until the scanner and the buckets are set up in this
@@ -144,9 +144,9 @@ def sync(
      A harness report, an SBOM (SPDX or CycloneDX JSON), a penetration test report (PDF) or a
     questionnaire export. The type is read from the bytes, never trusted from the header. Refused at
     once: other types (415), a PDF that declares active content (422 active_content), a file holding
-    personal data (422 personal_data_found: certification evidence holds none, CC-18 and CC-20), more
-    than 20 files waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined:
-    it is malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
+    personal data (422 personal_data_found: certification evidence holds none), more than 20 files
+    waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined: it is
+    malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
     destroyed) or scan_failed (no verdict after three attempts: never accepted unscanned; upload it
     again). Administrators signed in as a person only (403 person_required); an active partner profile
     (403 profile_not_active). 503 not_configured until the scanner and the buckets are set up in this
@@ -191,9 +191,9 @@ async def asyncio_detailed(
      A harness report, an SBOM (SPDX or CycloneDX JSON), a penetration test report (PDF) or a
     questionnaire export. The type is read from the bytes, never trusted from the header. Refused at
     once: other types (415), a PDF that declares active content (422 active_content), a file holding
-    personal data (422 personal_data_found: certification evidence holds none, CC-18 and CC-20), more
-    than 20 files waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined:
-    it is malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
+    personal data (422 personal_data_found: certification evidence holds none), more than 20 files
+    waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined: it is
+    malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
     destroyed) or scan_failed (no verdict after three attempts: never accepted unscanned; upload it
     again). Administrators signed in as a person only (403 person_required); an active partner profile
     (403 profile_not_active). 503 not_configured until the scanner and the buckets are set up in this
@@ -241,9 +241,9 @@ async def asyncio(
      A harness report, an SBOM (SPDX or CycloneDX JSON), a penetration test report (PDF) or a
     questionnaire export. The type is read from the bytes, never trusted from the header. Refused at
     once: other types (415), a PDF that declares active content (422 active_content), a file holding
-    personal data (422 personal_data_found: certification evidence holds none, CC-18 and CC-20), more
-    than 20 files waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined:
-    it is malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
+    personal data (422 personal_data_found: certification evidence holds none), more than 20 files
+    waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined: it is
+    malware-scanned before anyone may read it, then clean, rejected (a finding; its content is
     destroyed) or scan_failed (no verdict after three attempts: never accepted unscanned; upload it
     again). Administrators signed in as a person only (403 person_required); an active partner profile
     (403 profile_not_active). 503 not_configured until the scanner and the buckets are set up in this

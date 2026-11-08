@@ -78,7 +78,9 @@ def sync_detailed(
     the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
     business may name its own listing in `partner_listing_id` (published or certified; anything else is
     422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it.
+    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
+    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):
@@ -122,7 +124,9 @@ def sync(
     the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
     business may name its own listing in `partner_listing_id` (published or certified; anything else is
     422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it.
+    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
+    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):
@@ -161,7 +165,9 @@ async def asyncio_detailed(
     the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
     business may name its own listing in `partner_listing_id` (published or certified; anything else is
     422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it.
+    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
+    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):
@@ -203,7 +209,9 @@ async def asyncio(
     the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
     business may name its own listing in `partner_listing_id` (published or certified; anything else is
     422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it.
+    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
+    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):

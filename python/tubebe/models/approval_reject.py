@@ -17,7 +17,7 @@ T = TypeVar("T", bound="ApprovalReject")
 @_attrs_define
 class ApprovalReject:
     reason_code: ApprovalReasonCode
-    """ Why an approver rejected a request (AI-4.6). """
+    """ Why an approver rejected a request. """
     reason: str | Unset = UNSET
     """ Required when reason_code is other. """
 

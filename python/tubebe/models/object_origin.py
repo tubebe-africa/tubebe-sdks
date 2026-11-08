@@ -19,8 +19,8 @@ T = TypeVar("T", bound="ObjectOrigin")
 
 @_attrs_define
 class ObjectOrigin:
-    """Which of your connections created this object (CI-17): set when the write sent the `Tubebe-Connection` header. Shown
-    to the connection's own organisation only (never to a counterparty); absent otherwise.
+    """Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown to the
+    connection's own organisation only (never to a counterparty); absent otherwise.
 
     """
 

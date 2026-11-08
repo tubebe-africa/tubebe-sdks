@@ -51,7 +51,7 @@ T = TypeVar("T", bound="PaymentDestinationVersion")
 class PaymentDestinationVersion:
     """One immutable version of a destination. It receives payments or payouts only once verified (ownership evidence
     checked and decided by two Tubebe operators), confirmed out of band through a contact on file before the request,
-    and past its cooling-off (ADR-RAIL-07).
+    and past its cooling-off.
 
     """
 
@@ -80,7 +80,7 @@ class PaymentDestinationVersion:
         | PaymentDestinationVersionRiskTierType3Type1
         | Unset
     ) = UNSET
-    """ Sets the cooling-off (ADR-RAIL-07). """
+    """ Sets the cooling-off. """
     payouts_allowed_from: datetime.datetime | None | Unset = UNSET
     """ End of the cooling-off. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

@@ -33,8 +33,8 @@ class BillingDocumentLine:
     occurred_at: datetime.datetime
     quantity: str
     funding_method: FundingMethod
-    """ How a fee is paid (ADR-REV-02): it selects the rate row in the approved price version. Clients must tolerate
-    new values. """
+    """ How a fee is paid: it selects the rate row in the approved price version. Clients must tolerate new values.
+    """
     sku: str
     unit_rate: Money
     """ A monetary amount. `amount` is a decimal string, never a float. """

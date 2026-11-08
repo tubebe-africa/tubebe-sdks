@@ -77,10 +77,10 @@ def sync_detailed(
 ) -> Response[Order]:
     """Supplier revises promised delivery dates after acceptance (emits order.promise_revised)
 
-     CI-38 (DS-233, "the remainder will follow"): the supplier moves the order's promised_delivery_date,
-    a line's, or both, on an accepted or partly delivered order, with a reason. Quantities never change
-    here. Each change is added to promise_history with the date it replaced, and both parties are told.
-    403 not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
+     "The remainder will follow": the supplier moves the order's promised_delivery_date, a line's, or
+    both, on an accepted or partly delivered order, with a reason. Quantities never change here. Each
+    change is added to promise_history with the date it replaced, and both parties are told. 403
+    not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
     nothing_outstanding (a line already delivered or closed), promised_delivery_date_or_lines.
 
     Args:
@@ -122,10 +122,10 @@ def sync(
 ) -> Order | None:
     """Supplier revises promised delivery dates after acceptance (emits order.promise_revised)
 
-     CI-38 (DS-233, "the remainder will follow"): the supplier moves the order's promised_delivery_date,
-    a line's, or both, on an accepted or partly delivered order, with a reason. Quantities never change
-    here. Each change is added to promise_history with the date it replaced, and both parties are told.
-    403 not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
+     "The remainder will follow": the supplier moves the order's promised_delivery_date, a line's, or
+    both, on an accepted or partly delivered order, with a reason. Quantities never change here. Each
+    change is added to promise_history with the date it replaced, and both parties are told. 403
+    not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
     nothing_outstanding (a line already delivered or closed), promised_delivery_date_or_lines.
 
     Args:
@@ -162,10 +162,10 @@ async def asyncio_detailed(
 ) -> Response[Order]:
     """Supplier revises promised delivery dates after acceptance (emits order.promise_revised)
 
-     CI-38 (DS-233, "the remainder will follow"): the supplier moves the order's promised_delivery_date,
-    a line's, or both, on an accepted or partly delivered order, with a reason. Quantities never change
-    here. Each change is added to promise_history with the date it replaced, and both parties are told.
-    403 not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
+     "The remainder will follow": the supplier moves the order's promised_delivery_date, a line's, or
+    both, on an accepted or partly delivered order, with a reason. Quantities never change here. Each
+    change is added to promise_history with the date it replaced, and both parties are told. 403
+    not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
     nothing_outstanding (a line already delivered or closed), promised_delivery_date_or_lines.
 
     Args:
@@ -205,10 +205,10 @@ async def asyncio(
 ) -> Order | None:
     """Supplier revises promised delivery dates after acceptance (emits order.promise_revised)
 
-     CI-38 (DS-233, "the remainder will follow"): the supplier moves the order's promised_delivery_date,
-    a line's, or both, on an accepted or partly delivered order, with a reason. Quantities never change
-    here. Each change is added to promise_history with the date it replaced, and both parties are told.
-    403 not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
+     "The remainder will follow": the supplier moves the order's promised_delivery_date, a line's, or
+    both, on an accepted or partly delivered order, with a reason. Quantities never change here. Each
+    change is added to promise_history with the date it replaced, and both parties are told. 403
+    not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past,
     nothing_outstanding (a line already delivered or closed), promised_delivery_date_or_lines.
 
     Args:

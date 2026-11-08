@@ -24,8 +24,8 @@ class ApprovalVote:
     """One approver's approval of a request (each distinct principal counts once towards the quorum)."""
 
     decided_by: ApprovalPrincipal
-    """ Who acted: the OAuth client and the token subject. At Entry every caller is an API client of the
-    organisation (a machine identity); human users arrive with Tubebe ID roles (Stage 11). """
+    """ Who acted: the OAuth client and the token subject. At launch every caller is an API client of the
+    organisation (a machine identity); human users arrive with Tubebe ID roles. """
     decided_at: datetime.datetime
     reason: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

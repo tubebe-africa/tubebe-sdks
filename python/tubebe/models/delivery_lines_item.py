@@ -30,7 +30,7 @@ class DeliveryLinesItem:
     received_quantity: Quantity
     damaged_quantity: Quantity | Unset = UNSET
     rejection_reason: DeliveryLinesItemRejectionReason | Unset = UNSET
-    """ Why part of the line was refused (G23; UBL RejectReasonCode). """
+    """ Why part of the line was refused (UBL RejectReasonCode). """
     batch: str | Unset = UNSET
     """ The batch received (PPB batch level). """
     expiry_date: datetime.date | Unset = UNSET

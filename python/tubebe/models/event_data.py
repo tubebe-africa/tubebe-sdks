@@ -33,7 +33,7 @@ class EventData:
     epcis: EventDataEpcis | Unset = UNSET
     """ EPCIS 2.0 ObjectEvent / AggregationEvent / TransactionEvent (JSON-LD), or an EPCISDocument when one event
     needs two (received units split into good and damaged). Sent with shipment.dispatched and delivery.completed
-    (2026-10-25), as api/mappings/epcis.md fills it; never personal data. """
+    (2026-10-25); never personal data. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

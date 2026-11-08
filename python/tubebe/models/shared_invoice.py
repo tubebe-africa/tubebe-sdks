@@ -32,8 +32,8 @@ class SharedInvoice:
     trade_ids: list[str]
     invoice: SharedInvoiceSummary
     """ Invoice summary: numbers, dates, totals, status and eTIMS validation. lines only with the opt-in
-    invoice_lines package (unit prices, CA-4); payment only with payment_status. Shared only when every trade the
-    invoice bills is covered by the grant. """
+    invoice_lines package (unit prices); payment only with payment_status. Shared only when every trade the invoice
+    bills is covered by the grant. """
 
     def to_dict(self) -> dict[str, Any]:
         object_ = self.object_

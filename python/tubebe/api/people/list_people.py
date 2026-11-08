@@ -93,13 +93,13 @@ def sync_detailed(
 
     Args:
         status (ListPeopleStatus | Unset):  Default: 'active'.
-        role (Role | Unset): A role in the organisation (DS-215, DS-216; the set may be extended):
-            admin (everything, plus people and settings; webhooks and usage are the administrator's
-            only), orders (orders and the catalogue, and inventory), finance (invoices, payments,
-            approvals; reads orders and shipments), dispatch (shipments and deliveries; reads orders,
-            products and inventory), driver (deliveries: read them and record proof of delivery, for
-            the shipments assigned to them; GET /people/drivers), viewer (read only). What a person
-            may do is their roles within what the organisation's contract entitles.
+        role (Role | Unset): A role in the organisation (the set may be extended): admin
+            (everything, plus people and settings; webhooks and usage are the administrator's only),
+            orders (orders and the catalogue, and inventory), finance (invoices, payments, approvals;
+            reads orders and shipments), dispatch (shipments and deliveries; reads orders, products
+            and inventory), driver (deliveries: read them and record proof of delivery, for the
+            shipments assigned to them; GET /people/drivers), viewer (read only). What a person may do
+            is their roles within what the organisation's contract entitles.
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):
         tubebe_version (str | Unset):
@@ -140,13 +140,13 @@ def sync(
 
     Args:
         status (ListPeopleStatus | Unset):  Default: 'active'.
-        role (Role | Unset): A role in the organisation (DS-215, DS-216; the set may be extended):
-            admin (everything, plus people and settings; webhooks and usage are the administrator's
-            only), orders (orders and the catalogue, and inventory), finance (invoices, payments,
-            approvals; reads orders and shipments), dispatch (shipments and deliveries; reads orders,
-            products and inventory), driver (deliveries: read them and record proof of delivery, for
-            the shipments assigned to them; GET /people/drivers), viewer (read only). What a person
-            may do is their roles within what the organisation's contract entitles.
+        role (Role | Unset): A role in the organisation (the set may be extended): admin
+            (everything, plus people and settings; webhooks and usage are the administrator's only),
+            orders (orders and the catalogue, and inventory), finance (invoices, payments, approvals;
+            reads orders and shipments), dispatch (shipments and deliveries; reads orders, products
+            and inventory), driver (deliveries: read them and record proof of delivery, for the
+            shipments assigned to them; GET /people/drivers), viewer (read only). What a person may do
+            is their roles within what the organisation's contract entitles.
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):
         tubebe_version (str | Unset):
@@ -182,13 +182,13 @@ async def asyncio_detailed(
 
     Args:
         status (ListPeopleStatus | Unset):  Default: 'active'.
-        role (Role | Unset): A role in the organisation (DS-215, DS-216; the set may be extended):
-            admin (everything, plus people and settings; webhooks and usage are the administrator's
-            only), orders (orders and the catalogue, and inventory), finance (invoices, payments,
-            approvals; reads orders and shipments), dispatch (shipments and deliveries; reads orders,
-            products and inventory), driver (deliveries: read them and record proof of delivery, for
-            the shipments assigned to them; GET /people/drivers), viewer (read only). What a person
-            may do is their roles within what the organisation's contract entitles.
+        role (Role | Unset): A role in the organisation (the set may be extended): admin
+            (everything, plus people and settings; webhooks and usage are the administrator's only),
+            orders (orders and the catalogue, and inventory), finance (invoices, payments, approvals;
+            reads orders and shipments), dispatch (shipments and deliveries; reads orders, products
+            and inventory), driver (deliveries: read them and record proof of delivery, for the
+            shipments assigned to them; GET /people/drivers), viewer (read only). What a person may do
+            is their roles within what the organisation's contract entitles.
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):
         tubebe_version (str | Unset):
@@ -227,13 +227,13 @@ async def asyncio(
 
     Args:
         status (ListPeopleStatus | Unset):  Default: 'active'.
-        role (Role | Unset): A role in the organisation (DS-215, DS-216; the set may be extended):
-            admin (everything, plus people and settings; webhooks and usage are the administrator's
-            only), orders (orders and the catalogue, and inventory), finance (invoices, payments,
-            approvals; reads orders and shipments), dispatch (shipments and deliveries; reads orders,
-            products and inventory), driver (deliveries: read them and record proof of delivery, for
-            the shipments assigned to them; GET /people/drivers), viewer (read only). What a person
-            may do is their roles within what the organisation's contract entitles.
+        role (Role | Unset): A role in the organisation (the set may be extended): admin
+            (everything, plus people and settings; webhooks and usage are the administrator's only),
+            orders (orders and the catalogue, and inventory), finance (invoices, payments, approvals;
+            reads orders and shipments), dispatch (shipments and deliveries; reads orders, products
+            and inventory), driver (deliveries: read them and record proof of delivery, for the
+            shipments assigned to them; GET /people/drivers), viewer (read only). What a person may do
+            is their roles within what the organisation's contract entitles.
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):
         tubebe_version (str | Unset):

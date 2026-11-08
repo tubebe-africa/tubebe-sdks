@@ -77,8 +77,8 @@ def sync_detailed(
 
      Allowed in requested and awaiting_payment only, and only while no instruction has an unknown
     provider outcome. Cancelling never cancels money at the provider: money arriving afterwards goes to
-    pending_review, and a refund, if one is decided, is a separate approved refund (ADR-RAIL-08).
-    Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
+    pending_review, and a refund, if one is decided, is a separate approved refund. Errors: 403
+    mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
     instruction_outcome_unknown, 409 payment_not_cancellable, 412 precondition_failed (If-Match).
 
     Args:
@@ -121,8 +121,8 @@ def sync(
 
      Allowed in requested and awaiting_payment only, and only while no instruction has an unknown
     provider outcome. Cancelling never cancels money at the provider: money arriving afterwards goes to
-    pending_review, and a refund, if one is decided, is a separate approved refund (ADR-RAIL-08).
-    Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
+    pending_review, and a refund, if one is decided, is a separate approved refund. Errors: 403
+    mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
     instruction_outcome_unknown, 409 payment_not_cancellable, 412 precondition_failed (If-Match).
 
     Args:
@@ -160,8 +160,8 @@ async def asyncio_detailed(
 
      Allowed in requested and awaiting_payment only, and only while no instruction has an unknown
     provider outcome. Cancelling never cancels money at the provider: money arriving afterwards goes to
-    pending_review, and a refund, if one is decided, is a separate approved refund (ADR-RAIL-08).
-    Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
+    pending_review, and a refund, if one is decided, is a separate approved refund. Errors: 403
+    mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
     instruction_outcome_unknown, 409 payment_not_cancellable, 412 precondition_failed (If-Match).
 
     Args:
@@ -202,8 +202,8 @@ async def asyncio(
 
      Allowed in requested and awaiting_payment only, and only while no instruction has an unknown
     provider outcome. Cancelling never cancels money at the provider: money arriving afterwards goes to
-    pending_review, and a refund, if one is decided, is a separate approved refund (ADR-RAIL-08).
-    Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
+    pending_review, and a refund, if one is decided, is a separate approved refund. Errors: 403
+    mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409
     instruction_outcome_unknown, 409 payment_not_cancellable, 412 precondition_failed (If-Match).
 
     Args:

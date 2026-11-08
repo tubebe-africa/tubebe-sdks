@@ -65,11 +65,11 @@ def sync_detailed(
 ) -> Response[WebhookDelivery]:
     """Send a test event to one endpoint (webhook debugger; sandbox); emits webhook_endpoint.test
 
-     The webhook debugger (roadmap 10.5): records a `webhook_endpoint.test` event (no business data;
-    `subject` is the endpoint) and delivers it, signed like any event, to this endpoint only, whatever
-    its `event_types`. The delivery is retried, inspected and listed like any other. Only while the
-    debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`) and for
-    an enabled endpoint. Closed to AI agent credentials.
+     The webhook debugger: records a `webhook_endpoint.test` event (no business data; `subject` is the
+    endpoint) and delivers it, signed like any event, to this endpoint only, whatever its `event_types`.
+    The delivery is retried, inspected and listed like any other. Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`) and for an enabled endpoint.
+    Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):
@@ -103,11 +103,11 @@ def sync(
 ) -> WebhookDelivery | None:
     """Send a test event to one endpoint (webhook debugger; sandbox); emits webhook_endpoint.test
 
-     The webhook debugger (roadmap 10.5): records a `webhook_endpoint.test` event (no business data;
-    `subject` is the endpoint) and delivers it, signed like any event, to this endpoint only, whatever
-    its `event_types`. The delivery is retried, inspected and listed like any other. Only while the
-    debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`) and for
-    an enabled endpoint. Closed to AI agent credentials.
+     The webhook debugger: records a `webhook_endpoint.test` event (no business data; `subject` is the
+    endpoint) and delivers it, signed like any event, to this endpoint only, whatever its `event_types`.
+    The delivery is retried, inspected and listed like any other. Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`) and for an enabled endpoint.
+    Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):
@@ -136,11 +136,11 @@ async def asyncio_detailed(
 ) -> Response[WebhookDelivery]:
     """Send a test event to one endpoint (webhook debugger; sandbox); emits webhook_endpoint.test
 
-     The webhook debugger (roadmap 10.5): records a `webhook_endpoint.test` event (no business data;
-    `subject` is the endpoint) and delivers it, signed like any event, to this endpoint only, whatever
-    its `event_types`. The delivery is retried, inspected and listed like any other. Only while the
-    debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`) and for
-    an enabled endpoint. Closed to AI agent credentials.
+     The webhook debugger: records a `webhook_endpoint.test` event (no business data; `subject` is the
+    endpoint) and delivers it, signed like any event, to this endpoint only, whatever its `event_types`.
+    The delivery is retried, inspected and listed like any other. Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`) and for an enabled endpoint.
+    Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):
@@ -172,11 +172,11 @@ async def asyncio(
 ) -> WebhookDelivery | None:
     """Send a test event to one endpoint (webhook debugger; sandbox); emits webhook_endpoint.test
 
-     The webhook debugger (roadmap 10.5): records a `webhook_endpoint.test` event (no business data;
-    `subject` is the endpoint) and delivers it, signed like any event, to this endpoint only, whatever
-    its `event_types`. The delivery is retried, inspected and listed like any other. Only while the
-    debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`) and for
-    an enabled endpoint. Closed to AI agent credentials.
+     The webhook debugger: records a `webhook_endpoint.test` event (no business data; `subject` is the
+    endpoint) and delivers it, signed like any event, to this endpoint only, whatever its `event_types`.
+    The delivery is retried, inspected and listed like any other. Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`) and for an enabled endpoint.
+    Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):

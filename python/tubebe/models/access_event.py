@@ -30,7 +30,7 @@ T = TypeVar("T", bound="AccessEvent")
 @_attrs_define
 class AccessEvent:
     """One read of your shared data by a recipient ("who accessed my data", NR-7.6): the organisation, the reader's roles
-    and a pseudonymous reference to the person (stable per recipient; CA-9), never their name.
+    and a pseudonymous reference to the person (stable per recipient), never their name.
 
     """
 

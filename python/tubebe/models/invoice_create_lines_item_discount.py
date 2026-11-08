@@ -20,7 +20,7 @@ T = TypeVar("T", bound="InvoiceCreateLinesItemDiscount")
 
 @_attrs_define
 class InvoiceCreateLinesItemDiscount:
-    """A rate (percent of the line's gross) or an amount; never more than the gross (G6)."""
+    """A rate (percent of the line's gross) or an amount; never more than the gross."""
 
     rate: str | Unset = UNSET
     amount: Money | Unset = UNSET

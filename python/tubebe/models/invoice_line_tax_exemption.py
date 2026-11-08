@@ -14,7 +14,7 @@ T = TypeVar("T", bound="InvoiceLineTaxExemption")
 
 @_attrs_define
 class InvoiceLineTaxExemption:
-    """Stated for exempt (A) and zero-rated (C) supplies (G4)."""
+    """Stated for exempt (A) and zero-rated (C) supplies."""
 
     code: str
     """ Exemption reason code (UBL BT-121; eTIMS where applicable). """

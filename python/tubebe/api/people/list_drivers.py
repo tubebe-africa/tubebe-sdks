@@ -73,10 +73,10 @@ def sync_detailed(
 ) -> Response[DriverList]:
     """The people of your organisation who hold the driver role (dispatchers)
 
-     For assigning a shipment's driver (POST /shipments/{id}/assign-driver; roadmap 11.18): active
-    members holding the driver role, each with their address only. Open to whoever may write shipments
-    (dispatch and admin roles, or a machine client with the scope); the full people list stays the
-    administrator's (GET /people).
+     For assigning a shipment's driver (POST /shipments/{id}/assign-driver): active members holding the
+    driver role, each with their address only. Open to whoever may write shipments (dispatch and admin
+    roles, or a machine client with the scope); the full people list stays the administrator's (GET
+    /people).
 
     Args:
         limit (int | Unset):  Default: 20.
@@ -113,10 +113,10 @@ def sync(
 ) -> DriverList | None:
     """The people of your organisation who hold the driver role (dispatchers)
 
-     For assigning a shipment's driver (POST /shipments/{id}/assign-driver; roadmap 11.18): active
-    members holding the driver role, each with their address only. Open to whoever may write shipments
-    (dispatch and admin roles, or a machine client with the scope); the full people list stays the
-    administrator's (GET /people).
+     For assigning a shipment's driver (POST /shipments/{id}/assign-driver): active members holding the
+    driver role, each with their address only. Open to whoever may write shipments (dispatch and admin
+    roles, or a machine client with the scope); the full people list stays the administrator's (GET
+    /people).
 
     Args:
         limit (int | Unset):  Default: 20.
@@ -148,10 +148,10 @@ async def asyncio_detailed(
 ) -> Response[DriverList]:
     """The people of your organisation who hold the driver role (dispatchers)
 
-     For assigning a shipment's driver (POST /shipments/{id}/assign-driver; roadmap 11.18): active
-    members holding the driver role, each with their address only. Open to whoever may write shipments
-    (dispatch and admin roles, or a machine client with the scope); the full people list stays the
-    administrator's (GET /people).
+     For assigning a shipment's driver (POST /shipments/{id}/assign-driver): active members holding the
+    driver role, each with their address only. Open to whoever may write shipments (dispatch and admin
+    roles, or a machine client with the scope); the full people list stays the administrator's (GET
+    /people).
 
     Args:
         limit (int | Unset):  Default: 20.
@@ -186,10 +186,10 @@ async def asyncio(
 ) -> DriverList | None:
     """The people of your organisation who hold the driver role (dispatchers)
 
-     For assigning a shipment's driver (POST /shipments/{id}/assign-driver; roadmap 11.18): active
-    members holding the driver role, each with their address only. Open to whoever may write shipments
-    (dispatch and admin roles, or a machine client with the scope); the full people list stays the
-    administrator's (GET /people).
+     For assigning a shipment's driver (POST /shipments/{id}/assign-driver): active members holding the
+    driver role, each with their address only. Open to whoever may write shipments (dispatch and admin
+    roles, or a machine client with the scope); the full people list stays the administrator's (GET
+    /people).
 
     Args:
         limit (int | Unset):  Default: 20.

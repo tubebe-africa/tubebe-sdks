@@ -70,12 +70,12 @@ def sync_detailed(
 ) -> Response[TradingTerms]:
     """Agree to the supplier's invoice-on-acceptance terms (buyer only; emits trading_terms.updated)
 
-     DS-284: accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed.
-    The buyer of active terms with invoice_basis accepted agrees here; orders it places from then on are
-    invoiced on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their
-    basis. Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the
-    buyer; 409 nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when
-    they have ended. Refused to AI agent credentials.
+     Accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed. The buyer
+    of active terms with invoice_basis accepted agrees here; orders it places from then on are invoiced
+    on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their basis.
+    Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the buyer; 409
+    nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when they have
+    ended. Refused to AI agent credentials.
 
     Args:
         trading_terms_id (str):
@@ -112,12 +112,12 @@ def sync(
 ) -> TradingTerms | None:
     """Agree to the supplier's invoice-on-acceptance terms (buyer only; emits trading_terms.updated)
 
-     DS-284: accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed.
-    The buyer of active terms with invoice_basis accepted agrees here; orders it places from then on are
-    invoiced on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their
-    basis. Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the
-    buyer; 409 nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when
-    they have ended. Refused to AI agent credentials.
+     Accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed. The buyer
+    of active terms with invoice_basis accepted agrees here; orders it places from then on are invoiced
+    on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their basis.
+    Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the buyer; 409
+    nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when they have
+    ended. Refused to AI agent credentials.
 
     Args:
         trading_terms_id (str):
@@ -149,12 +149,12 @@ async def asyncio_detailed(
 ) -> Response[TradingTerms]:
     """Agree to the supplier's invoice-on-acceptance terms (buyer only; emits trading_terms.updated)
 
-     DS-284: accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed.
-    The buyer of active terms with invoice_basis accepted agrees here; orders it places from then on are
-    invoiced on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their
-    basis. Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the
-    buyer; 409 nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when
-    they have ended. Refused to AI agent credentials.
+     Accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed. The buyer
+    of active terms with invoice_basis accepted agrees here; orders it places from then on are invoiced
+    on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their basis.
+    Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the buyer; 409
+    nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when they have
+    ended. Refused to AI agent credentials.
 
     Args:
         trading_terms_id (str):
@@ -189,12 +189,12 @@ async def asyncio(
 ) -> TradingTerms | None:
     """Agree to the supplier's invoice-on-acceptance terms (buyer only; emits trading_terms.updated)
 
-     DS-284: accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed.
-    The buyer of active terms with invoice_basis accepted agrees here; orders it places from then on are
-    invoiced on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their
-    basis. Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the
-    buyer; 409 nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when
-    they have ended. Refused to AI agent credentials.
+     Accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed. The buyer
+    of active terms with invoice_basis accepted agrees here; orders it places from then on are invoiced
+    on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their basis.
+    Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the buyer; 409
+    nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when they have
+    ended. Refused to AI agent credentials.
 
     Args:
         trading_terms_id (str):

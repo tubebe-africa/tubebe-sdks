@@ -78,19 +78,18 @@ def sync_detailed(
     """Register a destination - your own Paybill, Till, bank account or M-Pesa number (emits
     payment_destination.created)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Version 1 starts pending_verification: it is used for payments or
     payouts only once Tubebe has verified the ownership evidence (two people: a maker and an external
-    checker-only authoriser, DS-167), confirmed the change out of band through a contact on file before
-    the request, and the cooling-off has passed (ADR-RAIL-07). An approval is needed when the approval
-    policy asks for one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 409 invalid_state, 422
-    validation_failed.
+    checker-only authoriser), confirmed the change out of band through a contact on file before the
+    request, and the cooling-off has passed. An approval is needed when the approval policy asks for
+    one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 409 invalid_state, 422 validation_failed.
 
     Args:
         tubebe_approval (str | Unset):
@@ -131,19 +130,18 @@ def sync(
     """Register a destination - your own Paybill, Till, bank account or M-Pesa number (emits
     payment_destination.created)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Version 1 starts pending_verification: it is used for payments or
     payouts only once Tubebe has verified the ownership evidence (two people: a maker and an external
-    checker-only authoriser, DS-167), confirmed the change out of band through a contact on file before
-    the request, and the cooling-off has passed (ADR-RAIL-07). An approval is needed when the approval
-    policy asks for one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 409 invalid_state, 422
-    validation_failed.
+    checker-only authoriser), confirmed the change out of band through a contact on file before the
+    request, and the cooling-off has passed. An approval is needed when the approval policy asks for
+    one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 409 invalid_state, 422 validation_failed.
 
     Args:
         tubebe_approval (str | Unset):
@@ -179,19 +177,18 @@ async def asyncio_detailed(
     """Register a destination - your own Paybill, Till, bank account or M-Pesa number (emits
     payment_destination.created)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Version 1 starts pending_verification: it is used for payments or
     payouts only once Tubebe has verified the ownership evidence (two people: a maker and an external
-    checker-only authoriser, DS-167), confirmed the change out of band through a contact on file before
-    the request, and the cooling-off has passed (ADR-RAIL-07). An approval is needed when the approval
-    policy asks for one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 409 invalid_state, 422
-    validation_failed.
+    checker-only authoriser), confirmed the change out of band through a contact on file before the
+    request, and the cooling-off has passed. An approval is needed when the approval policy asks for
+    one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 409 invalid_state, 422 validation_failed.
 
     Args:
         tubebe_approval (str | Unset):
@@ -230,19 +227,18 @@ async def asyncio(
     """Register a destination - your own Paybill, Till, bank account or M-Pesa number (emits
     payment_destination.created)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Version 1 starts pending_verification: it is used for payments or
     payouts only once Tubebe has verified the ownership evidence (two people: a maker and an external
-    checker-only authoriser, DS-167), confirmed the change out of band through a contact on file before
-    the request, and the cooling-off has passed (ADR-RAIL-07). An approval is needed when the approval
-    policy asks for one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 409 invalid_state, 422
-    validation_failed.
+    checker-only authoriser), confirmed the change out of band through a contact on file before the
+    request, and the cooling-off has passed. An approval is needed when the approval policy asks for
+    one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 409 invalid_state, 422 validation_failed.
 
     Args:
         tubebe_approval (str | Unset):

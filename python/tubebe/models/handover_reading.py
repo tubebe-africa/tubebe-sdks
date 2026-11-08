@@ -23,9 +23,8 @@ class HandoverReading:
     humidity_percent: float | str | Unset = UNSET
     """ A decimal number, as a string (preferred) or a JSON number (loggers often send numbers). """
     custodian_role: CustodianRole | Unset = UNSET
-    """ Who holds the goods. importer, distributor and retailer (ADR-EXP-02) are accepted only on a consignment's
-    onward events, while trace_onward_legs_enabled is on; device assignments and handover readings do not take them
-    yet. """
+    """ Who holds the goods. importer, distributor and retailer are accepted only on a consignment's onward events,
+    while trace_onward_legs_enabled is on; device assignments and handover readings do not take them yet. """
 
     def to_dict(self) -> dict[str, Any]:
         measured_at = self.measured_at.isoformat()

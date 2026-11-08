@@ -35,9 +35,9 @@ T = TypeVar("T", bound="StockReservation")
 
 @_attrs_define
 class StockReservation:
-    """Available stock held for an order taken in another channel (DS-150). Creating one raises `reserved` (refused when
-    not enough is available, DS-151); fulfilling records a sale that lowers on hand and reserved together; releasing or
-    expiry gives back what remains.
+    """Available stock held for an order taken in another channel. Creating one raises `reserved` (refused when not enough
+    is available); fulfilling records a sale that lowers on hand and reserved together; releasing or expiry gives back
+    what remains.
 
     """
 
@@ -59,13 +59,13 @@ class StockReservation:
     order_id: None | str | Unset = UNSET
     order_line_id: None | str | Unset = UNSET
     """ The order line this reservation holds stock for: set when an acceptance reserves its accepted lines
-    (follows_order); null for a reservation you make yourself (CI-02). """
+    (follows_order); null for a reservation you make yourself. """
     trade_id: None | str | Unset = UNSET
     follows_order: bool | Unset = UNSET
     """ Made when the order was accepted (reserve_from_location_id, or automatic acceptance): what remains is
     released automatically if the order is cancelled or its remainder closed. Dispatching a shipment of the order
-    from this outlet fulfils it by despatch line, at most what remains (DS-285; only where Tubebe is the outlet's
-    stock of record): nothing you fulfilled yourself is consumed twice. """
+    from this outlet fulfils it by despatch line, at most what remains (only where Tubebe is the outlet's stock of
+    record): nothing you fulfilled yourself is consumed twice. """
     expires_at: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

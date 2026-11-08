@@ -21,8 +21,8 @@ T = TypeVar("T", bound="BillingExemption")
 @_attrs_define
 class BillingExemption:
     """Present when the organisation is billing-exempt now: its usage is measured and reconciled like everyone's, but never
-    billed (usage records inside the exemption carry billing_exempt). Set and lifted only by Tubebe, as an owner
-    decision, audited; an organisation cannot change it. Absent when the organisation is billed normally.
+    billed (usage records inside the exemption carry billing_exempt). Set and lifted only by Tubebe, as an audited
+    decision; an organisation cannot change it. Absent when the organisation is billed normally.
 
     """
 

@@ -62,39 +62,35 @@ class Shipment:
     consignee_id: str | Unset = UNSET
     """ Organisation receiving the goods: the buyer of the shipment's orders. """
     shipper: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     carrier: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     consignee: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     orders: list[OrderReference] | Unset = UNSET
-    """ The orders of order_ids, in the same order, with the buyer's PO numbers (test run 2026-10-24). In API
-    responses and in every shipment.* event (CI-03, 2026-10-25), so a receiver can match the PO without reading the
-    order. """
+    """ The orders of order_ids, in the same order, with the buyer's PO numbers. In API responses and in every
+    shipment.* event (since 2026-10-25), so a receiver can match the PO without reading the order. """
     trade_ids: list[str] | Unset = UNSET
-    """ The trades this shipment carries (DS-156). """
+    """ The trades this shipment carries. """
     origin_location_id: str | Unset = UNSET
     destination_location_id: str | Unset = UNSET
     number: str | Unset = UNSET
-    """ The shipper's despatch advice number, unique per shipper (G20; UBL DespatchAdvice ID). """
+    """ The shipper's despatch advice number, unique per shipper (UBL DespatchAdvice ID). """
     carrier_reference: str | Unset = UNSET
-    """ Waybill or consignment number; the carrier can add it at dispatch (G20). """
+    """ Waybill or consignment number; the carrier can add it at dispatch. """
     lines: list[ShipmentLine] | Unset = UNSET
-    """ What the shipment carries per order line (G19; UBL DespatchLine). Empty when not declared. """
+    """ What the shipment carries per order line (UBL DespatchLine). Empty when not declared. """
     handling_units: list[HandlingUnit] | Unset = UNSET
-    """ Labelled logistic units (pallets, cartons), each with its SSCC (G19). """
+    """ Labelled logistic units (pallets, cartons), each with its SSCC. """
     delivery_outcome: (
         None
         | ShipmentDeliveryOutcomeType1
@@ -103,13 +99,13 @@ class Shipment:
         | Unset
     ) = UNSET
     """ The status of the shipment's latest delivery (ePOD); null before any. A partially_completed handover leaves
-    the shipment delivered, and lines[].received_quantity shows the variance (CI-37). """
+    the shipment delivered, and lines[].received_quantity shows the variance. """
     open_order_lines: list[OpenOrderLine] | Unset = UNSET
     """ Only for a dispatched, in-transit or exception shipment without despatch lines: the lines still open on its
     orders (quantities and products, never prices), which a partially_completed delivery may name. A completed
     delivery without lines is refused (422 lines_required) while another shipment of its orders is open. """
     cancellation_reason: str | Unset = UNSET
-    """ Why the shipper cancelled (G21). """
+    """ Why the shipper cancelled. """
     estimated_arrival_at: datetime.datetime | Unset = UNSET
     """ The latest estimate from a tracking update. """
     last_tracking_event: TrackingEvent | Unset = UNSET
@@ -123,24 +119,22 @@ class Shipment:
     +254*******23. Never in a response to an AI agent credential (driver_phone_last3 instead). """
     driver_phone_last3: str | Unset = UNSET
     """ Only in responses to an AI agent credential, in place of driver_phone: its last three characters as the
-    caller would see it (agent projection, MCP threat model R-06). """
+    caller would see it (agent projection). """
     driver_assigned: bool | Unset = UNSET
     """ Whether the organisation that drives the shipment (its carrier, or its shipper when no carrier is named) has
-    assigned one of its drivers (POST /shipments/{id}/assign-driver, roadmap 11.18). Every party sees it; only that
-    organisation sees who (driver). """
+    assigned one of its drivers (POST /shipments/{id}/assign-driver). Every party sees it; only that organisation
+    sees who (driver). """
     driver: ShipmentDriver | Unset = UNSET
-    """ The person of the organisation driving the shipment who is assigned to it (roadmap 11.18). A person whose
-    only access to shipments is the driver role sees, and records deliveries for, only the shipments assigned to
-    them. """
+    """ The person of the organisation driving the shipment who is assigned to it. A person whose only access to
+    shipments is the driver role sees, and records deliveries for, only the shipments assigned to them. """
     planned_dispatch_at: datetime.datetime | Unset = UNSET
     estimated_dispatch_at: datetime.datetime | Unset = UNSET
-    """ When the goods are expected to leave: the planned dispatch (planned_dispatch_at). Pairs with dispatched_at
-    (CI-28). """
+    """ When the goods are expected to leave: the planned dispatch (planned_dispatch_at). Pairs with dispatched_at.
+    """
     dispatched_at: datetime.datetime | Unset = UNSET
     estimated_delivery_at: datetime.datetime | Unset = UNSET
     """ When the goods are expected to arrive: the shipper's estimate when booking, replaced by a new one at
-    dispatch and by every tracking update that gives one (estimated_arrival_at). Pairs with delivered_at (CI-28).
-    """
+    dispatch and by every tracking update that gives one (estimated_arrival_at). Pairs with delivered_at. """
     delivered_at: datetime.datetime | Unset = UNSET
     custom_fields: CustomFields | Unset = UNSET
     """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's

@@ -33,8 +33,7 @@ class RfiStatusView:
     submitted_at: datetime.datetime | None
     submission_id: None | str
     quote: None
-    """ Reserved for the quote to accept (the pricing lane's quote API, docs/architecture/network-join/rfi.md
-    section 7): null until it exists. """
+    """ Reserved for the quote to accept, once a quote API exists: null until then. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

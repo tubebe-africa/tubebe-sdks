@@ -32,12 +32,12 @@ T = TypeVar("T", bound="TraceEventCreate")
 @_attrs_define
 class TraceEventCreate:
     biz_step: BizStep
-    """ CBV 2.0 business steps. shipping and stocking (ADR-EXP-02) are recorded only as a consignment's onward
-    events, while trace_onward_legs_enabled is on: stocking with sellable_accessible is "on shelf". """
+    """ CBV 2.0 business steps. shipping and stocking are recorded only as a consignment's onward events, while
+    trace_onward_legs_enabled is on: stocking with sellable_accessible is "on shelf". """
     consignment_id: str | Unset = UNSET
     action: TraceEventCreateAction | Unset = UNSET
     disposition: Disposition | Unset = UNSET
-    """ CBV 2.0 dispositions. sellable_not_accessible (ADR-EXP-02) only on a consignment's onward events, while
+    """ CBV 2.0 dispositions. sellable_not_accessible only on a consignment's onward events, while
     trace_onward_legs_enabled is on. """
     event_time: datetime.datetime | Unset = UNSET
     time_zone_offset: str | Unset = UNSET

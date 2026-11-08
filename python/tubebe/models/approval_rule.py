@@ -35,8 +35,8 @@ class ApprovalRule:
     /payments/{id}/instructions), payment.cash_declare (POST /payments/{id}/cash-declarations),
     payment.confirm_receipt (POST /payments/{id}/confirm-receipt), payment_destination.create (POST /payment-
     destinations), payment_destination.change (POST /payment-destinations/{id}/versions). payment.create,
-    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail,
-    R2-B.1, ADR-RAIL-07). New actions may be added. """
+    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail).
+    New actions may be added. """
     approvals_required: int | Unset = 1
     """ 0 only with amount_bands (an approval only above an amount). """
     amount_bands: list[ApprovalAmountBand] | Unset = UNSET

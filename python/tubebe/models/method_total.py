@@ -21,8 +21,8 @@ T = TypeVar("T", bound="MethodTotal")
 @_attrs_define
 class MethodTotal:
     method: FundingMethod
-    """ How a fee is paid (ADR-REV-02): it selects the rate row in the approved price version. Clients must tolerate
-    new values. """
+    """ How a fee is paid: it selects the rate row in the approved price version. Clients must tolerate new values.
+    """
     amount: Money
     """ A monetary amount. `amount` is a decimal string, never a float. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

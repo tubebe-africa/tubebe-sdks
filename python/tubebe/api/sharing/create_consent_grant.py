@@ -72,12 +72,11 @@ def sync_detailed(
 ) -> Response[ConsentGrant]:
     """Share trades with a registered recipient (people only, step-up; emits consent.granted)
 
-     Admin: any grant. Finance: a grant of exactly one trade (CA-7). A person signed in to Tubebe ID with
-    a step-up authentication (403 step_up_required); never a machine client (403 person_required) or an
-    AI agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
-    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months
-    (CA-6). The grantor, the grantee and the counterparty of each covered trade are told
-    (consent.granted).
+     Admin: any grant. Finance: a grant of exactly one trade. A person signed in to Tubebe ID with a
+    step-up authentication (403 step_up_required); never a machine client (403 person_required) or an AI
+    agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
+    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months.
+    The grantor, the grantee and the counterparty of each covered trade are told (consent.granted).
 
     Args:
         idempotency_key (str | Unset):
@@ -114,12 +113,11 @@ def sync(
 ) -> ConsentGrant | None:
     """Share trades with a registered recipient (people only, step-up; emits consent.granted)
 
-     Admin: any grant. Finance: a grant of exactly one trade (CA-7). A person signed in to Tubebe ID with
-    a step-up authentication (403 step_up_required); never a machine client (403 person_required) or an
-    AI agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
-    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months
-    (CA-6). The grantor, the grantee and the counterparty of each covered trade are told
-    (consent.granted).
+     Admin: any grant. Finance: a grant of exactly one trade. A person signed in to Tubebe ID with a
+    step-up authentication (403 step_up_required); never a machine client (403 person_required) or an AI
+    agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
+    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months.
+    The grantor, the grantee and the counterparty of each covered trade are told (consent.granted).
 
     Args:
         idempotency_key (str | Unset):
@@ -151,12 +149,11 @@ async def asyncio_detailed(
 ) -> Response[ConsentGrant]:
     """Share trades with a registered recipient (people only, step-up; emits consent.granted)
 
-     Admin: any grant. Finance: a grant of exactly one trade (CA-7). A person signed in to Tubebe ID with
-    a step-up authentication (403 step_up_required); never a machine client (403 person_required) or an
-    AI agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
-    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months
-    (CA-6). The grantor, the grantee and the counterparty of each covered trade are told
-    (consent.granted).
+     Admin: any grant. Finance: a grant of exactly one trade. A person signed in to Tubebe ID with a
+    step-up authentication (403 step_up_required); never a machine client (403 person_required) or an AI
+    agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
+    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months.
+    The grantor, the grantee and the counterparty of each covered trade are told (consent.granted).
 
     Args:
         idempotency_key (str | Unset):
@@ -191,12 +188,11 @@ async def asyncio(
 ) -> ConsentGrant | None:
     """Share trades with a registered recipient (people only, step-up; emits consent.granted)
 
-     Admin: any grant. Finance: a grant of exactly one trade (CA-7). A person signed in to Tubebe ID with
-    a step-up authentication (403 step_up_required); never a machine client (403 person_required) or an
-    AI agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
-    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months
-    (CA-6). The grantor, the grantee and the counterparty of each covered trade are told
-    (consent.granted).
+     Admin: any grant. Finance: a grant of exactly one trade. A person signed in to Tubebe ID with a
+    step-up authentication (403 step_up_required); never a machine client (403 person_required) or an AI
+    agent. The purpose must be one the recipient may receive and the packages ones the purpose allows
+    (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months.
+    The grantor, the grantee and the counterparty of each covered trade are told (consent.granted).
 
     Args:
         idempotency_key (str | Unset):

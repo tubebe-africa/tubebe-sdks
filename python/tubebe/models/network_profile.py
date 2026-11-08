@@ -76,14 +76,13 @@ class NetworkProfile:
     insurers, regulators, government and trade bodies and auditors are reviewed by a person first (regulated
     review). importer, distributor and retailer include businesses abroad that buy from Kenyan exporters (an
     importer in the United Kingdom, a distributor in the Netherlands, a supermarket chain in the Gulf): they choose
-    their roles like any other organisation, with country set to where they are registered (ADR-EXP-02). """
+    their roles like any other organisation, with country set to where they are registered. """
     business_type: BusinessType | Unset = UNSET
     """ Version 1's single business type, still accepted: it is added to stakeholder_roles (logistics as
-    transport_3pl, finance as bank_lender, every other type as itself). The platform's business types (DS-223) and
-    other. """
+    transport_3pl, finance as bank_lender, every other type as itself). The platform's business types and other. """
     country: str | Unset = UNSET
     """ ISO 3166-1 alpha-2. Any country: organisations registered outside Kenya (an importer, distributor or
-    retailer that buys from Kenyan exporters) may ask to join, and a person reviews every request (ADR-EXP-02). """
+    retailer that buys from Kenyan exporters) may ask to join, and a person reviews every request. """
     operating_countries: list[str] | Unset = UNSET
     size_band: NetworkSizeBand | Unset = UNSET
     """ How many people work in the organisation: solo, 2_10, 11_50, 51_250, 251_1000, over_1000. """
@@ -91,7 +90,7 @@ class NetworkProfile:
     export_source: NetworkExportSource | Unset = UNSET
     trade_lanes: list[str] | Unset = UNSET
     sources_from_kenyan_exporters: NetworkSourcesFromKenyanExporters | Unset = UNSET
-    """ An overseas buyer's answer to "Do you buy from Kenyan exporters?" (ADR-EXP-02 C6). """
+    """ An overseas buyer's answer to "Do you buy from Kenyan exporters?" """
     sourcing_countries: list[str] | Unset = UNSET
     producers_sourced_band: NetworkMetricBand | Unset = UNSET
     """ A self-declared count in a band: 0_10, 11_50, 51_200, 201_1000, 1001_10000, over_10000, not_tracked,

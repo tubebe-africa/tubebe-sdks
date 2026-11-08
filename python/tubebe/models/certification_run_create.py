@@ -24,7 +24,7 @@ class CertificationRunCreate:
     """ A revision whose content is frozen (submitted, in screening or approved), with its version_digest declared.
     """
     profile: list[CertificationProfile]
-    """ The roles you certify (AC-4.2). """
+    """ The roles you certify. """
     evidence_file_ids: list[str] | Unset = UNSET
     """ Clean certification evidence of your organisation; at most 200 MiB in all. """
 

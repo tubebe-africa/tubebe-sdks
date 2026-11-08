@@ -70,7 +70,7 @@ def sync_detailed(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Invitation]:
-    """Invite a colleague with roles (administrators; DS-214)
+    """Invite a colleague with roles (administrators)
 
      Tubebe e-mails the single-use acceptance link to the address from no-reply@tubebe.africa once the
     invitation is created, where e-mail is configured; email_delivery says whether it was sent. The
@@ -113,7 +113,7 @@ def sync(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Invitation | None:
-    """Invite a colleague with roles (administrators; DS-214)
+    """Invite a colleague with roles (administrators)
 
      Tubebe e-mails the single-use acceptance link to the address from no-reply@tubebe.africa once the
     invitation is created, where e-mail is configured; email_delivery says whether it was sent. The
@@ -151,7 +151,7 @@ async def asyncio_detailed(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Invitation]:
-    """Invite a colleague with roles (administrators; DS-214)
+    """Invite a colleague with roles (administrators)
 
      Tubebe e-mails the single-use acceptance link to the address from no-reply@tubebe.africa once the
     invitation is created, where e-mail is configured; email_delivery says whether it was sent. The
@@ -192,7 +192,7 @@ async def asyncio(
     idempotency_key: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Invitation | None:
-    """Invite a colleague with roles (administrators; DS-214)
+    """Invite a colleague with roles (administrators)
 
      Tubebe e-mails the single-use acceptance link to the address from no-reply@tubebe.africa once the
     invitation is created, where e-mail is configured; email_delivery says whether it was sent. The

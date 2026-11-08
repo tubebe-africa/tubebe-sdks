@@ -42,7 +42,7 @@ class InvoiceCreate:
     due_date: datetime.date | Unset = UNSET
     type_: InvoiceCreateType | Unset = "commercial"
     """ Reverse invoicing (the buyer issuing the tax invoice for its seller; types reverse_invoice, self_billed) is
-    not supported and is refused with 422 reverse_invoicing_not_supported (G1 decision D11). """
+    not supported and is refused with 422 reverse_invoicing_not_supported. """
     credit_note_for: str | Unset = UNSET
     """ Required for a credit note: your issued commercial invoice to the same buyer, in the same currency. Credit
     notes for an invoice never add up to more than its total. """
@@ -51,35 +51,34 @@ class InvoiceCreate:
     credit_reason_code: CreditReasonCode | Unset = UNSET
     """ KRA's credit-note reason (eTIMS code list 4.17, rfdRsnCd 01 to 06). """
     prices_include_tax: bool | Unset = False
-    """ Unit prices, discounts and charges include tax (Kenyan retail presentation); tax is then extracted per line
-    (G5). """
+    """ Unit prices, discounts and charges include tax (Kenyan retail presentation); tax is then extracted per line.
+    """
     allowances_charges: list[InvoiceCreateAllowancesChargesItem] | Unset = UNSET
-    """ Header discounts (allowance) and charges such as delivery (charge), each with its own tax class (G6; UBL
+    """ Header discounts (allowance) and charges such as delivery (charge), each with its own tax class (UBL
     AllowanceCharge). """
     prepaid_amount: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     buyer_reference: str | Unset = UNSET
-    """ The buyer's own reference, e.g. a cost centre or contract (G9; Peppol BT-10). """
+    """ The buyer's own reference, e.g. a cost centre or contract (Peppol BT-10). """
     remittance_reference: str | Unset = UNSET
-    """ Defaults to an ISO 11649 creditor reference (RF…) from the invoice number or ID (G11). """
+    """ Defaults to an ISO 11649 creditor reference (RF…) from the invoice number or ID. """
     payment_means: InvoiceCreatePaymentMeans | Unset = UNSET
-    """ How to pay (G7). credit_transfer needs a bank_account or iban; mobile_money an mpesa_paybill or mpesa_till.
-    """
+    """ How to pay. credit_transfer needs a bank_account or iban; mobile_money an mpesa_paybill or mpesa_till. """
     payment_terms: PaymentTerms | Unset = UNSET
-    """ Payment terms (G7; UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
+    """ Payment terms (UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
     given. """
     rounding_amount: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     tax_currency: str | Unset = UNSET
-    """ With exchange_rate, for an invoice whose tax is accounted in another currency (G10). """
+    """ With exchange_rate, for an invoice whose tax is accounted in another currency. """
     exchange_rate: str | Unset = UNSET
     """ Units of tax_currency per unit of currency. """
     exchange_rate_date: datetime.date | Unset = UNSET
-    """ Roadmap 20.26 (international_trade_terms_enabled; off: 422 unknown_field): the date of exchange_rate; needs
-    it (422 needs_exchange_rate). Shown with the rate; nothing is converted. """
+    """ International trade terms (international_trade_terms_enabled; off: 422 unknown_field): the date of
+    exchange_rate; needs it (422 needs_exchange_rate). Shown with the rate; nothing is converted. """
     replaces: str | Unset = UNSET
     """ Correct an invoice the tax authority rejected: void it, then create its correction with replaces (same buyer
-    and type; the number may be reused) (G26). """
+    and type; the number may be reused). """
     custom_fields: CustomFields | Unset = UNSET
     """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's
     definitions. """

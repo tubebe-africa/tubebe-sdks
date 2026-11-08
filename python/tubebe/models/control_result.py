@@ -26,7 +26,7 @@ class ControlResult:
     control: str
     result: ControlResultResult
     observed: ControlResultObserved
-    """ What was measured (the DS-113 controls are judged from these values against the run's thresholds). """
+    """ What was measured (the controls are judged from these values against the run's thresholds). """
     evidence: list[str]
     """ Request IDs, event IDs or evidence file IDs. """
     note: str | Unset = UNSET

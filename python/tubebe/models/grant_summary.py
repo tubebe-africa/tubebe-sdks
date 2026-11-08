@@ -13,7 +13,7 @@ T = TypeVar("T", bound="GrantSummary")
 
 @_attrs_define
 class GrantSummary:
-    """The sentence the grantor confirmed, in English and Kiswahili, stored with the grant (DG-5.3)."""
+    """The sentence the grantor confirmed, in English and Kiswahili, stored with the grant."""
 
     en: str
     sw: str

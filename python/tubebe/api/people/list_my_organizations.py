@@ -66,11 +66,11 @@ def sync_detailed(
     """The organisations you belong to, with your roles in each (people only; company switching)
 
      For a person signed in to Tubebe ID: every organisation they are an active member of, oldest
-    membership first, with their roles there (DS-225, company switching; the Workspace's switcher lists
-    these). home marks the organisation the token names (tubebe_org); current marks the one this call
-    acts for. Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even
-    when the person is no longer a member of the token's organisation, so they can still find the
-    others. Machine clients: 403 person_required.
+    membership first, with their roles there (company switching; the Workspace's switcher lists these).
+    home marks the organisation the token names (tubebe_org); current marks the one this call acts for.
+    Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even when the
+    person is no longer a member of the token's organisation, so they can still find the others. Machine
+    clients: 403 person_required.
 
     Args:
         tubebe_version (str | Unset):
@@ -105,11 +105,11 @@ def sync(
     """The organisations you belong to, with your roles in each (people only; company switching)
 
      For a person signed in to Tubebe ID: every organisation they are an active member of, oldest
-    membership first, with their roles there (DS-225, company switching; the Workspace's switcher lists
-    these). home marks the organisation the token names (tubebe_org); current marks the one this call
-    acts for. Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even
-    when the person is no longer a member of the token's organisation, so they can still find the
-    others. Machine clients: 403 person_required.
+    membership first, with their roles there (company switching; the Workspace's switcher lists these).
+    home marks the organisation the token names (tubebe_org); current marks the one this call acts for.
+    Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even when the
+    person is no longer a member of the token's organisation, so they can still find the others. Machine
+    clients: 403 person_required.
 
     Args:
         tubebe_version (str | Unset):
@@ -139,11 +139,11 @@ async def asyncio_detailed(
     """The organisations you belong to, with your roles in each (people only; company switching)
 
      For a person signed in to Tubebe ID: every organisation they are an active member of, oldest
-    membership first, with their roles there (DS-225, company switching; the Workspace's switcher lists
-    these). home marks the organisation the token names (tubebe_org); current marks the one this call
-    acts for. Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even
-    when the person is no longer a member of the token's organisation, so they can still find the
-    others. Machine clients: 403 person_required.
+    membership first, with their roles there (company switching; the Workspace's switcher lists these).
+    home marks the organisation the token names (tubebe_org); current marks the one this call acts for.
+    Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even when the
+    person is no longer a member of the token's organisation, so they can still find the others. Machine
+    clients: 403 person_required.
 
     Args:
         tubebe_version (str | Unset):
@@ -176,11 +176,11 @@ async def asyncio(
     """The organisations you belong to, with your roles in each (people only; company switching)
 
      For a person signed in to Tubebe ID: every organisation they are an active member of, oldest
-    membership first, with their roles there (DS-225, company switching; the Workspace's switcher lists
-    these). home marks the organisation the token names (tubebe_org); current marks the one this call
-    acts for. Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even
-    when the person is no longer a member of the token's organisation, so they can still find the
-    others. Machine clients: 403 person_required.
+    membership first, with their roles there (company switching; the Workspace's switcher lists these).
+    home marks the organisation the token names (tubebe_org); current marks the one this call acts for.
+    Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even when the
+    person is no longer a member of the token's organisation, so they can still find the others. Machine
+    clients: 403 person_required.
 
     Args:
         tubebe_version (str | Unset):

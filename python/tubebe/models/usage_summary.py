@@ -40,11 +40,11 @@ class UsageSummary:
     month. Records inside an exemption are marked billing_exempt (GET /usage/records). """
     meters: list[UsageSummaryMetersItem]
     active_outlets: list[UsageSummaryActiveOutletsItem]
-    """ The outlets that count as active this month (DS-149), with how many qualifying movements each recorded. """
+    """ The outlets that count as active this month, with how many qualifying movements each recorded. """
     billing_exemption: BillingExemption | Unset = UNSET
     """ Present when the organisation is billing-exempt now: its usage is measured and reconciled like everyone's,
     but never billed (usage records inside the exemption carry billing_exempt). Set and lifted only by Tubebe, as an
-    owner decision, audited; an organisation cannot change it. Absent when the organisation is billed normally. """
+    audited decision; an organisation cannot change it. Absent when the organisation is billed normally. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

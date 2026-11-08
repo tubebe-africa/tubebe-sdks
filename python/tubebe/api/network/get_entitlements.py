@@ -61,9 +61,8 @@ def sync_detailed(
     """What your organisation's contract entitles it to
 
      Plan, account state, capabilities (products), the API scopes they unlock, every workspace area with
-    what unlocks it, and allowances. The same entitlements govern the API and the workspace (roadmap
-    7.1). The response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract
-    entitles.
+    what unlocks it, and allowances. The same entitlements govern the API and the workspace. The
+    response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract entitles.
 
     Args:
         tubebe_version (str | Unset):
@@ -95,9 +94,8 @@ def sync(
     """What your organisation's contract entitles it to
 
      Plan, account state, capabilities (products), the API scopes they unlock, every workspace area with
-    what unlocks it, and allowances. The same entitlements govern the API and the workspace (roadmap
-    7.1). The response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract
-    entitles.
+    what unlocks it, and allowances. The same entitlements govern the API and the workspace. The
+    response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract entitles.
 
     Args:
         tubebe_version (str | Unset):
@@ -124,9 +122,8 @@ async def asyncio_detailed(
     """What your organisation's contract entitles it to
 
      Plan, account state, capabilities (products), the API scopes they unlock, every workspace area with
-    what unlocks it, and allowances. The same entitlements govern the API and the workspace (roadmap
-    7.1). The response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract
-    entitles.
+    what unlocks it, and allowances. The same entitlements govern the API and the workspace. The
+    response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract entitles.
 
     Args:
         tubebe_version (str | Unset):
@@ -156,9 +153,8 @@ async def asyncio(
     """What your organisation's contract entitles it to
 
      Plan, account state, capabilities (products), the API scopes they unlock, every workspace area with
-    what unlocks it, and allowances. The same entitlements govern the API and the workspace (roadmap
-    7.1). The response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract
-    entitles.
+    what unlocks it, and allowances. The same entitlements govern the API and the workspace. The
+    response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract entitles.
 
     Args:
         tubebe_version (str | Unset):

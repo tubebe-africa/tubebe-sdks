@@ -72,10 +72,10 @@ def sync_detailed(
 ) -> Response[WebhookDeliveryList]:
     """Every webhook delivery of one event, one per endpoint it went to (the event viewer's delivery view)
 
-     The webhook debugger (roadmap 10.5): for an event addressed to your organisation, its delivery to
-    each of your endpoints (deleted endpoints excluded), with status, attempts and last error; read one
-    delivery's attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that
-    is not yours answers 404.
+     The webhook debugger: for an event addressed to your organisation, its delivery to each of your
+    endpoints (deleted endpoints excluded), with status, attempts and last error; read one delivery's
+    attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that is not yours
+    answers 404.
 
     Args:
         event_id (str):
@@ -112,10 +112,10 @@ def sync(
 ) -> WebhookDeliveryList | None:
     """Every webhook delivery of one event, one per endpoint it went to (the event viewer's delivery view)
 
-     The webhook debugger (roadmap 10.5): for an event addressed to your organisation, its delivery to
-    each of your endpoints (deleted endpoints excluded), with status, attempts and last error; read one
-    delivery's attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that
-    is not yours answers 404.
+     The webhook debugger: for an event addressed to your organisation, its delivery to each of your
+    endpoints (deleted endpoints excluded), with status, attempts and last error; read one delivery's
+    attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that is not yours
+    answers 404.
 
     Args:
         event_id (str):
@@ -147,10 +147,10 @@ async def asyncio_detailed(
 ) -> Response[WebhookDeliveryList]:
     """Every webhook delivery of one event, one per endpoint it went to (the event viewer's delivery view)
 
-     The webhook debugger (roadmap 10.5): for an event addressed to your organisation, its delivery to
-    each of your endpoints (deleted endpoints excluded), with status, attempts and last error; read one
-    delivery's attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that
-    is not yours answers 404.
+     The webhook debugger: for an event addressed to your organisation, its delivery to each of your
+    endpoints (deleted endpoints excluded), with status, attempts and last error; read one delivery's
+    attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that is not yours
+    answers 404.
 
     Args:
         event_id (str):
@@ -185,10 +185,10 @@ async def asyncio(
 ) -> WebhookDeliveryList | None:
     """Every webhook delivery of one event, one per endpoint it went to (the event viewer's delivery view)
 
-     The webhook debugger (roadmap 10.5): for an event addressed to your organisation, its delivery to
-    each of your endpoints (deleted endpoints excluded), with status, attempts and last error; read one
-    delivery's attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that
-    is not yours answers 404.
+     The webhook debugger: for an event addressed to your organisation, its delivery to each of your
+    endpoints (deleted endpoints excluded), with status, attempts and last error; read one delivery's
+    attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that is not yours
+    answers 404.
 
     Args:
         event_id (str):

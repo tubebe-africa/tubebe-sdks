@@ -49,7 +49,7 @@ class PaymentDestination:
     current_version: PaymentDestinationVersion
     """ One immutable version of a destination. It receives payments or payouts only once verified (ownership
     evidence checked and decided by two Tubebe operators), confirmed out of band through a contact on file before
-    the request, and past its cooling-off (ADR-RAIL-07). """
+    the request, and past its cooling-off. """
     created_at: datetime.datetime
     updated_at: datetime.datetime
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

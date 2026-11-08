@@ -69,61 +69,58 @@ class Invoice:
     number: str | Unset = UNSET
     """ Seller's invoice number. """
     seller: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     buyer: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     order_ids: list[str] | Unset = UNSET
     trade_ids: list[str] | Unset = UNSET
-    """ The trades invoiced (DS-156); a credit note without orders carries its invoice's. """
+    """ The trades invoiced; a credit note without orders carries its invoice's. """
     prices_include_tax: bool | Unset = UNSET
     allowances_charges: list[InvoiceAllowancesChargesItem] | Unset = UNSET
     tax_breakdown: list[InvoiceTaxBreakdownItem] | Unset = UNSET
-    """ Taxable amount and tax per tax class (G2; UBL TaxSubtotal BG-23; eTIMS taxblAmtA–E, taxAmtA–E). """
+    """ Taxable amount and tax per tax class (UBL TaxSubtotal BG-23; eTIMS taxblAmtA–E, taxAmtA–E). """
     prepaid_amount: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     amount_due: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     buyer_reference: str | Unset = UNSET
     remittance_reference: str | Unset = UNSET
-    """ Quote it when paying (ISO 11649 RF… by default) (G11). """
+    """ Quote it when paying (ISO 11649 RF… by default). """
     payment_means: InvoicePaymentMeans | Unset = UNSET
-    """ How to pay (G7; UBL PaymentMeans BT-81–84; eTIMS pmtTyCd; ISO 20022 CdtrAcct). Quote remittance_reference as
-    the payment reference. """
+    """ How to pay (UBL PaymentMeans BT-81–84; eTIMS pmtTyCd; ISO 20022 CdtrAcct). Quote remittance_reference as the
+    payment reference. """
     payment_terms: PaymentTerms | Unset = UNSET
-    """ Payment terms (G7; UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
+    """ Payment terms (UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
     given. """
     rounding_amount: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     tax_currency: str | Unset = UNSET
-    """ Tax accounting currency when it differs from the invoice currency (G10; UBL BT-6). """
+    """ Tax accounting currency when it differs from the invoice currency (UBL BT-6). """
     exchange_rate: str | Unset = UNSET
-    """ Units of tax_currency per unit of currency (G10). """
+    """ Units of tax_currency per unit of currency. """
     exchange_rate_date: datetime.date | Unset = UNSET
-    """ Roadmap 20.26: the date of exchange_rate (UBL TaxExchangeRate Date), set by the seller. Absent when not
-    stated. """
+    """ The date of exchange_rate (UBL TaxExchangeRate Date), set by the seller. Absent when not stated. """
     tax_total_in_tax_currency: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     replaces: str | Unset = UNSET
-    """ The voided, tax-authority-rejected invoice this one corrects (G26). """
+    """ The voided, tax-authority-rejected invoice this one corrects. """
     replaced_by: str | Unset = UNSET
     """ On a voided invoice: its correction. """
     void_reason: str | Unset = UNSET
     voided_at: datetime.datetime | Unset = UNSET
     delivery_ids: list[str] | Unset = UNSET
     payment_status: InvoicePaymentStatus | Unset = UNSET
-    """ How far payments of this invoice are confirmed (ADR-RAIL-02, Tubebe Rail). paid only when payments at
-    recheck_verified or above (an independent re-query) cover amount_due, and then invoice.paid is emitted once;
-    supplier_acknowledged when the seller acknowledged money received directly - "Marked paid by the supplier (not
-    verified by Tubebe)", never paid. A buyer's claim or a cash declaration changes nothing. A validated invoice
-    becomes status paid with it; an issued one keeps its eTIMS status. """
+    """ How far payments of this invoice are confirmed (Tubebe Rail). paid only when payments at recheck_verified or
+    above (an independent re-query) cover amount_due, and then invoice.paid is emitted once; supplier_acknowledged
+    when the seller acknowledged money received directly - "Marked paid by the supplier (not verified by Tubebe)",
+    never paid. A buyer's claim or a cash declaration changes nothing. A validated invoice becomes status paid with
+    it; an issued one keeps its eTIMS status. """
     paid_basis: (
         InvoicePaidBasisType1
         | InvoicePaidBasisType2Type1

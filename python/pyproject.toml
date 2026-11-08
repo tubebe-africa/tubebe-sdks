@@ -8,12 +8,12 @@ version = "0.2.0"
 description = "Typed Python client for the Tubebe API, generated from its OpenAPI 3.1 contract: tokens, idempotency, retries, pagination and problem errors handled for you."
 readme = "README.md"
 requires-python = ">=3.11"
-# Apache-2.0 for the SDK client code only (Legal Framework F46). The release checks still refuse the old placeholder.
+# Apache-2.0 for the SDK client code only. The release checks still refuse the old placeholder.
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
 authors = [{ name = "Tubebe Developers", email = "support@tubebe.africa" }]
 keywords = ["tubebe", "api", "sdk", "client", "openapi", "trade", "logistics", "supply-chain", "b2b", "africa", "kenya", "cloudevents", "webhooks"]
-# Not published yet (roadmap 10.4): install from source (README). "Private :: Do Not Upload" makes PyPI refuse any
+# Not published yet: install from source (README). "Private :: Do Not Upload" makes PyPI refuse any
 # upload; the founder-approved release PR deletes that one line (docs/developers/sdk-release.md).
 classifiers = [
     "Private :: Do Not Upload",

@@ -34,11 +34,11 @@ class TradeAddressResolution:
     """ The resolved address in canonical lowercase form. """
     primary_address: str
     """ The organisation's primary Trade Address. Equals the organisation part of `address` unless the queried label
-    is an alias (DS-101). """
+    is an alias. """
     kind: TradeAddressResolutionKind
     organization_id: str
     status: TradeAddressResolutionStatus
-    """ Aliases resolve as active; redirected is used only for renames and mergers (DS-101). """
+    """ Aliases resolve as active; redirected is used only for renames and mergers. """
     legal_name: str | Unset = UNSET
     location_id: str | Unset = UNSET
     function: TradeAddressResolutionFunction | Unset = UNSET

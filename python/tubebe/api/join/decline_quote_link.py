@@ -68,7 +68,7 @@ def sync_detailed(
 ) -> Response[QuoteLink]:
     """Decline the quote (once)
 
-     Declines the quote on its link, with an optional reason in the contact's words (DS-317), under the
+     Declines the quote on its link, with an optional reason in the contact's words, under the
     acceptance's rule: once, and the link is then used up. Records the decline and moves the request for
     information to declined, which is final, in one transaction. 409 quote_declined when it was already
     declined, quote_accepted when it was accepted; 410 quote_link_gone as for GET /quote; 422 for a
@@ -108,7 +108,7 @@ def sync(
 ) -> QuoteLink | None:
     """Decline the quote (once)
 
-     Declines the quote on its link, with an optional reason in the contact's words (DS-317), under the
+     Declines the quote on its link, with an optional reason in the contact's words, under the
     acceptance's rule: once, and the link is then used up. Records the decline and moves the request for
     information to declined, which is final, in one transaction. 409 quote_declined when it was already
     declined, quote_accepted when it was accepted; 410 quote_link_gone as for GET /quote; 422 for a
@@ -143,7 +143,7 @@ async def asyncio_detailed(
 ) -> Response[QuoteLink]:
     """Decline the quote (once)
 
-     Declines the quote on its link, with an optional reason in the contact's words (DS-317), under the
+     Declines the quote on its link, with an optional reason in the contact's words, under the
     acceptance's rule: once, and the link is then used up. Records the decline and moves the request for
     information to declined, which is final, in one transaction. 409 quote_declined when it was already
     declined, quote_accepted when it was accepted; 410 quote_link_gone as for GET /quote; 422 for a
@@ -181,7 +181,7 @@ async def asyncio(
 ) -> QuoteLink | None:
     """Decline the quote (once)
 
-     Declines the quote on its link, with an optional reason in the contact's words (DS-317), under the
+     Declines the quote on its link, with an optional reason in the contact's words, under the
     acceptance's rule: once, and the link is then used up. Records the decline and moves the request for
     information to declined, which is final, in one transaction. 409 quote_declined when it was already
     declined, quote_accepted when it was accepted; 410 quote_link_gone as for GET /quote; 422 for a

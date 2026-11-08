@@ -31,10 +31,10 @@ class PaymentTimelineEntry:
     status: None | PaymentStatus
     tier: EvidenceTier | None
     summary: Label
-    """ User-facing text in English and Kiswahili (advised register """
+    """ User-facing text in English and Kiswahili. Never shown by colour alone. """
     event_id: None | str
     correlation_id: None | str
-    """ Server-generated (owner decision 2026-10-19), never a provider's or a caller's ID. """
+    """ Server-generated, never a provider's or a caller's ID. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

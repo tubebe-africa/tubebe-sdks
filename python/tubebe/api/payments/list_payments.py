@@ -118,11 +118,10 @@ def sync_detailed(
     validation_failed.
 
     Args:
-        status (PaymentStatus | Unset): ADR-RAIL-01 section 3. Paid from recheck_verified (an
-            independent re-query agrees); settled = matched on a bank or provider statement;
-            pending_review (timeout, outage, unknown result, conflicting evidence, late money) is
-            never paid. disputed, refunded and reversed arrive with W1-2b. Clients must tolerate new
-            values.
+        status (PaymentStatus | Unset): Paid from recheck_verified (an independent re-query
+            agrees); settled = matched on a bank or provider statement; pending_review (timeout,
+            outage, unknown result, conflicting evidence, late money) is never paid. disputed,
+            refunded and reversed arrive in a later release. Clients must tolerate new values.
         role (ListPaymentsRole | Unset):
         trade_id (str | Unset):
         invoice_id (str | Unset):
@@ -178,11 +177,10 @@ def sync(
     validation_failed.
 
     Args:
-        status (PaymentStatus | Unset): ADR-RAIL-01 section 3. Paid from recheck_verified (an
-            independent re-query agrees); settled = matched on a bank or provider statement;
-            pending_review (timeout, outage, unknown result, conflicting evidence, late money) is
-            never paid. disputed, refunded and reversed arrive with W1-2b. Clients must tolerate new
-            values.
+        status (PaymentStatus | Unset): Paid from recheck_verified (an independent re-query
+            agrees); settled = matched on a bank or provider statement; pending_review (timeout,
+            outage, unknown result, conflicting evidence, late money) is never paid. disputed,
+            refunded and reversed arrive in a later release. Clients must tolerate new values.
         role (ListPaymentsRole | Unset):
         trade_id (str | Unset):
         invoice_id (str | Unset):
@@ -233,11 +231,10 @@ async def asyncio_detailed(
     validation_failed.
 
     Args:
-        status (PaymentStatus | Unset): ADR-RAIL-01 section 3. Paid from recheck_verified (an
-            independent re-query agrees); settled = matched on a bank or provider statement;
-            pending_review (timeout, outage, unknown result, conflicting evidence, late money) is
-            never paid. disputed, refunded and reversed arrive with W1-2b. Clients must tolerate new
-            values.
+        status (PaymentStatus | Unset): Paid from recheck_verified (an independent re-query
+            agrees); settled = matched on a bank or provider statement; pending_review (timeout,
+            outage, unknown result, conflicting evidence, late money) is never paid. disputed,
+            refunded and reversed arrive in a later release. Clients must tolerate new values.
         role (ListPaymentsRole | Unset):
         trade_id (str | Unset):
         invoice_id (str | Unset):
@@ -291,11 +288,10 @@ async def asyncio(
     validation_failed.
 
     Args:
-        status (PaymentStatus | Unset): ADR-RAIL-01 section 3. Paid from recheck_verified (an
-            independent re-query agrees); settled = matched on a bank or provider statement;
-            pending_review (timeout, outage, unknown result, conflicting evidence, late money) is
-            never paid. disputed, refunded and reversed arrive with W1-2b. Clients must tolerate new
-            values.
+        status (PaymentStatus | Unset): Paid from recheck_verified (an independent re-query
+            agrees); settled = matched on a bank or provider statement; pending_review (timeout,
+            outage, unknown result, conflicting evidence, late money) is never paid. disputed,
+            refunded and reversed arrive in a later release. Clients must tolerate new values.
         role (ListPaymentsRole | Unset):
         trade_id (str | Unset):
         invoice_id (str | Unset):

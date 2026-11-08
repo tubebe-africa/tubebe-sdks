@@ -42,8 +42,8 @@ class SharedTradeSummary:
     id: str
     object_: Literal["shared_trade_summary"]
     order_number: None | str
-    """ The buyer's PO number of the trade's order (migration 0088), so a recipient can tell trades apart; null when
-    the buyer gave none. """
+    """ The buyer's PO number of the trade's order, so a recipient can tell trades apart; null when the buyer gave
+    none. """
     status: SharedTradeSummaryStatus
     established_at: datetime.datetime
     completed_at: datetime.datetime | None

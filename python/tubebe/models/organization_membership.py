@@ -26,8 +26,8 @@ T = TypeVar("T", bound="OrganizationMembership")
 
 @_attrs_define
 class OrganizationMembership:
-    """One organisation the signed-in person is an active member of, with their roles there (DS-225). Each organisation
-    gives its own roles: what the person may do in one never carries to another.
+    """One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its
+    own roles: what the person may do in one never carries to another.
 
     """
 

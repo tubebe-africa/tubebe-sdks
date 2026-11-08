@@ -1,6 +1,6 @@
 # Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Release checks for the TypeScript, Python and Go SDKs (roadmap 10.4; sdk/VERSIONING.md, docs/developers/sdk-release.md).
+"""Release checks for the TypeScript, Python and Go SDKs (sdk/VERSIONING.md, docs/developers/sdk-release.md).
 
   python3 sdk/release_check.py versions                       versions agree; a version that does not fit the
                                                               contract is a warning

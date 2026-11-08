@@ -38,10 +38,10 @@ T = TypeVar("T", bound="SharedCompliance")
 
 @_attrs_define
 class SharedCompliance:
-    """Compliance overview (design B8): one row per consenting participant. A cross-participant total only with at least 5
-    participants, none above 50% of the trades and the top two at most 75% (DS-031, DG-12.2; CA-11); otherwise total is
-    null and total_suppressed_reason says why. Shared by participants under consent: this view is not a channel for
-    statutory demands (CA-2).
+    """Compliance overview: one row per consenting participant. A cross-participant total only with at least 5
+    participants, none above 50% of the trades and the top two at most 75%; otherwise total is null and
+    total_suppressed_reason says why. Shared by participants under consent: this view is not a channel for statutory
+    demands.
 
     """
 

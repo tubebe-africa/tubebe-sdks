@@ -23,10 +23,10 @@ class PaymentInitiationTerminalType1:
     at: datetime.datetime
     basis: PaymentInitiationTerminalType1Basis
     """ Whose answer: Tubebe's STK Query, Tubebe's Paystack Verify, the provider refusing the request itself,
-    never_sent: Tubebe's request journal holds no request for the attempt, so the provider never received it (DS-181
-    (1)), or checkout_expired: a Paystack card checkout whose authorization_url expired (3 days, Paystack in
-    writing) and whose final Verify by Tubebe reported no payment (DS-212 (2)); money reported for the attempt
-    afterwards goes to review, never paid automatically. Clients must tolerate new values. """
+    never_sent: Tubebe's request journal holds no request for the attempt, so the provider never received it, or
+    checkout_expired: a Paystack card checkout whose authorization_url expired (3 days, Paystack in writing) and
+    whose final Verify by Tubebe reported no payment; money reported for the attempt afterwards goes to review,
+    never paid automatically. Clients must tolerate new values. """
     code: str
     """ The provider's code (for example 1032, failed), for never_sent why it could not be sent (for example
     attempts_exhausted:no_connection), or for checkout_expired what the final Verify answered (for example

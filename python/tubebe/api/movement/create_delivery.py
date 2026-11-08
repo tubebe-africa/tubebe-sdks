@@ -75,14 +75,14 @@ def sync_detailed(
      Any party of a dispatched shipment records it: completed, partially_completed or failed. A completed
     delivery without lines receives what the despatch lines carried, or, for a shipment without despatch
     lines, everything outstanding on its orders: refused with 422 lines_required while another shipment
-    of those orders is open (DS-278; list the lines received, with status partially_completed for a
-    shortfall; Shipment.open_order_lines lists what is open). A delivery for an order that is no longer
-    open adds nothing to it. Deliveries already on the road never stop: while your account is suspended
-    you may still record the delivery (any outcome) of a shipment you carry, or ship with no carrier
-    named, whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is
-    refused with 403 account_suspended, as are new shipments, dispatches and every other write. The call
-    is audited with the exemption. A terminated account is refused (403 account_terminated); a
-    restricted one delivers as usual.
+    of those orders is open (list the lines received, with status partially_completed for a shortfall;
+    Shipment.open_order_lines lists what is open). A delivery for an order that is no longer open adds
+    nothing to it. Deliveries already on the road never stop: while your account is suspended you may
+    still record the delivery (any outcome) of a shipment you carry, or ship with no carrier named,
+    whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is refused with
+    403 account_suspended, as are new shipments, dispatches and every other write. The call is audited
+    with the exemption. A terminated account is refused (403 account_terminated); a restricted one
+    delivers as usual.
 
     Args:
         idempotency_key (str | Unset):
@@ -122,14 +122,14 @@ def sync(
      Any party of a dispatched shipment records it: completed, partially_completed or failed. A completed
     delivery without lines receives what the despatch lines carried, or, for a shipment without despatch
     lines, everything outstanding on its orders: refused with 422 lines_required while another shipment
-    of those orders is open (DS-278; list the lines received, with status partially_completed for a
-    shortfall; Shipment.open_order_lines lists what is open). A delivery for an order that is no longer
-    open adds nothing to it. Deliveries already on the road never stop: while your account is suspended
-    you may still record the delivery (any outcome) of a shipment you carry, or ship with no carrier
-    named, whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is
-    refused with 403 account_suspended, as are new shipments, dispatches and every other write. The call
-    is audited with the exemption. A terminated account is refused (403 account_terminated); a
-    restricted one delivers as usual.
+    of those orders is open (list the lines received, with status partially_completed for a shortfall;
+    Shipment.open_order_lines lists what is open). A delivery for an order that is no longer open adds
+    nothing to it. Deliveries already on the road never stop: while your account is suspended you may
+    still record the delivery (any outcome) of a shipment you carry, or ship with no carrier named,
+    whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is refused with
+    403 account_suspended, as are new shipments, dispatches and every other write. The call is audited
+    with the exemption. A terminated account is refused (403 account_terminated); a restricted one
+    delivers as usual.
 
     Args:
         idempotency_key (str | Unset):
@@ -164,14 +164,14 @@ async def asyncio_detailed(
      Any party of a dispatched shipment records it: completed, partially_completed or failed. A completed
     delivery without lines receives what the despatch lines carried, or, for a shipment without despatch
     lines, everything outstanding on its orders: refused with 422 lines_required while another shipment
-    of those orders is open (DS-278; list the lines received, with status partially_completed for a
-    shortfall; Shipment.open_order_lines lists what is open). A delivery for an order that is no longer
-    open adds nothing to it. Deliveries already on the road never stop: while your account is suspended
-    you may still record the delivery (any outcome) of a shipment you carry, or ship with no carrier
-    named, whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is
-    refused with 403 account_suspended, as are new shipments, dispatches and every other write. The call
-    is audited with the exemption. A terminated account is refused (403 account_terminated); a
-    restricted one delivers as usual.
+    of those orders is open (list the lines received, with status partially_completed for a shortfall;
+    Shipment.open_order_lines lists what is open). A delivery for an order that is no longer open adds
+    nothing to it. Deliveries already on the road never stop: while your account is suspended you may
+    still record the delivery (any outcome) of a shipment you carry, or ship with no carrier named,
+    whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is refused with
+    403 account_suspended, as are new shipments, dispatches and every other write. The call is audited
+    with the exemption. A terminated account is refused (403 account_terminated); a restricted one
+    delivers as usual.
 
     Args:
         idempotency_key (str | Unset):
@@ -209,14 +209,14 @@ async def asyncio(
      Any party of a dispatched shipment records it: completed, partially_completed or failed. A completed
     delivery without lines receives what the despatch lines carried, or, for a shipment without despatch
     lines, everything outstanding on its orders: refused with 422 lines_required while another shipment
-    of those orders is open (DS-278; list the lines received, with status partially_completed for a
-    shortfall; Shipment.open_order_lines lists what is open). A delivery for an order that is no longer
-    open adds nothing to it. Deliveries already on the road never stop: while your account is suspended
-    you may still record the delivery (any outcome) of a shipment you carry, or ship with no carrier
-    named, whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is
-    refused with 403 account_suspended, as are new shipments, dispatches and every other write. The call
-    is audited with the exemption. A terminated account is refused (403 account_terminated); a
-    restricted one delivers as usual.
+    of those orders is open (list the lines received, with status partially_completed for a shortfall;
+    Shipment.open_order_lines lists what is open). A delivery for an order that is no longer open adds
+    nothing to it. Deliveries already on the road never stop: while your account is suspended you may
+    still record the delivery (any outcome) of a shipment you carry, or ship with no carrier named,
+    whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is refused with
+    403 account_suspended, as are new shipments, dispatches and every other write. The call is audited
+    with the exemption. A terminated account is refused (403 account_terminated); a restricted one
+    delivers as usual.
 
     Args:
         idempotency_key (str | Unset):

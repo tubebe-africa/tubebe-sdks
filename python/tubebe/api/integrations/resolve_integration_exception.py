@@ -77,6 +77,9 @@ def sync_detailed(
 ) -> Response[IntegrationException]:
     """Resolve or ignore an exception (emits integration_exception.resolved)
 
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
+
     Args:
         exception_id (str):
         idempotency_key (str | Unset):
@@ -115,6 +118,9 @@ def sync(
 ) -> IntegrationException | None:
     """Resolve or ignore an exception (emits integration_exception.resolved)
 
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
+
     Args:
         exception_id (str):
         idempotency_key (str | Unset):
@@ -147,6 +153,9 @@ async def asyncio_detailed(
     tubebe_version: str | Unset = UNSET,
 ) -> Response[IntegrationException]:
     """Resolve or ignore an exception (emits integration_exception.resolved)
+
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         exception_id (str):
@@ -183,6 +192,9 @@ async def asyncio(
     tubebe_version: str | Unset = UNSET,
 ) -> IntegrationException | None:
     """Resolve or ignore an exception (emits integration_exception.resolved)
+
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         exception_id (str):

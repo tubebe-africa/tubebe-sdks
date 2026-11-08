@@ -60,8 +60,8 @@ def sync_detailed(
 ) -> Response[CertificationKeys]:
     """The certificate signing keys (JWKS)
 
-     Ed25519 public keys (RFC 8037) that verify certificate signatures (ADR-P6): the active key and the
-    earlier ones still published after a rotation; a revoked key is marked revoked. While
+     Ed25519 public keys (RFC 8037) that verify certificate signatures: the active key and the earlier
+    ones still published after a rotation; a revoked key is marked revoked. While
     certificate_verification_enabled is off this operation answers 404 exactly as an unknown path (text,
     not a problem), before any database call; it does not depend on partner_directory_public_enabled.
 
@@ -94,8 +94,8 @@ def sync(
 ) -> CertificationKeys | None:
     """The certificate signing keys (JWKS)
 
-     Ed25519 public keys (RFC 8037) that verify certificate signatures (ADR-P6): the active key and the
-    earlier ones still published after a rotation; a revoked key is marked revoked. While
+     Ed25519 public keys (RFC 8037) that verify certificate signatures: the active key and the earlier
+    ones still published after a rotation; a revoked key is marked revoked. While
     certificate_verification_enabled is off this operation answers 404 exactly as an unknown path (text,
     not a problem), before any database call; it does not depend on partner_directory_public_enabled.
 
@@ -123,8 +123,8 @@ async def asyncio_detailed(
 ) -> Response[CertificationKeys]:
     """The certificate signing keys (JWKS)
 
-     Ed25519 public keys (RFC 8037) that verify certificate signatures (ADR-P6): the active key and the
-    earlier ones still published after a rotation; a revoked key is marked revoked. While
+     Ed25519 public keys (RFC 8037) that verify certificate signatures: the active key and the earlier
+    ones still published after a rotation; a revoked key is marked revoked. While
     certificate_verification_enabled is off this operation answers 404 exactly as an unknown path (text,
     not a problem), before any database call; it does not depend on partner_directory_public_enabled.
 
@@ -155,8 +155,8 @@ async def asyncio(
 ) -> CertificationKeys | None:
     """The certificate signing keys (JWKS)
 
-     Ed25519 public keys (RFC 8037) that verify certificate signatures (ADR-P6): the active key and the
-    earlier ones still published after a rotation; a revoked key is marked revoked. While
+     Ed25519 public keys (RFC 8037) that verify certificate signatures: the active key and the earlier
+    ones still published after a rotation; a revoked key is marked revoked. While
     certificate_verification_enabled is off this operation answers 404 exactly as an unknown path (text,
     not a problem), before any database call; it does not depend on partner_directory_public_enabled.
 

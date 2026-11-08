@@ -35,11 +35,11 @@ T = TypeVar("T", bound="InventoryException")
 
 @_attrs_define
 class InventoryException:
-    """Something a person must reconcile after a sync (DS-151). negative_available: a movement took available stock below
-    zero. late_count: a count arrived after movements that happened later had already been recorded; it was applied as
-    of its own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was
-    received, sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type);
-    quarantine or return it as the recall says.
+    """Something a person must reconcile after a sync. negative_available: a movement took available stock below zero.
+    late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its
+    own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received,
+    sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or
+    return it as the recall says.
 
     """
 

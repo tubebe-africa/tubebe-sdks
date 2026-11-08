@@ -65,12 +65,12 @@ def sync_detailed(
 ) -> Response[TradeAddressResolution]:
     """Resolve a Trade Address (acme@tubebe, acme.orders@tubebe)
 
-     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase form
-    (DS-095).
+     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase
+    form.
     The holder's legal name (the registered business name for sole traders) is returned for active
-    addresses (DS-099).
+    addresses.
     Unknown, reserved, revoked and cooling-off labels all return 404. Addresses of organisations that
-    have left the network return 410 `organization_left_network` for 12 months (DS-100).
+    have left the network return 410 `organization_left_network` for 12 months.
     URL-encode the `@` if your client requires it.
 
     Args:
@@ -105,12 +105,12 @@ def sync(
 ) -> TradeAddressResolution | None:
     """Resolve a Trade Address (acme@tubebe, acme.orders@tubebe)
 
-     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase form
-    (DS-095).
+     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase
+    form.
     The holder's legal name (the registered business name for sole traders) is returned for active
-    addresses (DS-099).
+    addresses.
     Unknown, reserved, revoked and cooling-off labels all return 404. Addresses of organisations that
-    have left the network return 410 `organization_left_network` for 12 months (DS-100).
+    have left the network return 410 `organization_left_network` for 12 months.
     URL-encode the `@` if your client requires it.
 
     Args:
@@ -140,12 +140,12 @@ async def asyncio_detailed(
 ) -> Response[TradeAddressResolution]:
     """Resolve a Trade Address (acme@tubebe, acme.orders@tubebe)
 
-     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase form
-    (DS-095).
+     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase
+    form.
     The holder's legal name (the registered business name for sole traders) is returned for active
-    addresses (DS-099).
+    addresses.
     Unknown, reserved, revoked and cooling-off labels all return 404. Addresses of organisations that
-    have left the network return 410 `organization_left_network` for 12 months (DS-100).
+    have left the network return 410 `organization_left_network` for 12 months.
     URL-encode the `@` if your client requires it.
 
     Args:
@@ -178,12 +178,12 @@ async def asyncio(
 ) -> TradeAddressResolution | None:
     """Resolve a Trade Address (acme@tubebe, acme.orders@tubebe)
 
-     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase form
-    (DS-095).
+     Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase
+    form.
     The holder's legal name (the registered business name for sole traders) is returned for active
-    addresses (DS-099).
+    addresses.
     Unknown, reserved, revoked and cooling-off labels all return 404. Addresses of organisations that
-    have left the network return 410 `organization_left_network` for 12 months (DS-100).
+    have left the network return 410 `organization_left_network` for 12 months.
     URL-encode the `@` if your client requires it.
 
     Args:

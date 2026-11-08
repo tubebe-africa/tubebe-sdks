@@ -38,17 +38,17 @@ T = TypeVar("T", bound="ConsignmentEventCreate")
 class ConsignmentEventCreate:
     """A port, airline or buyer step. departing moves a ready consignment in transit, arriving to arrived, receiving (the
     buyer's receipt) closes it. Without lots, the event is about every lot on the consignment. While
-    trace_onward_legs_enabled is on (ADR-EXP-02), a closed consignment takes onward events (the importer's onward
-    shipping, a distribution centre's or store's receiving, storing, stocking: on shelf), which change no status and are
-    shown to the owner only; shipping, stocking, sellable_not_accessible and the custodians importer, distributor and
-    retailer are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt).
+    trace_onward_legs_enabled is on, a closed consignment takes onward events (the importer's onward shipping, a
+    distribution centre's or store's receiving, storing, stocking: on shelf), which change no status and are shown to
+    the owner only; shipping, stocking, sellable_not_accessible and the custodians importer, distributor and retailer
+    are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt).
 
     """
 
     biz_step: ConsignmentEventCreateBizStep
     action: ConsignmentEventCreateAction | Unset = UNSET
     disposition: Disposition | Unset = UNSET
-    """ CBV 2.0 dispositions. sellable_not_accessible (ADR-EXP-02) only on a consignment's onward events, while
+    """ CBV 2.0 dispositions. sellable_not_accessible only on a consignment's onward events, while
     trace_onward_legs_enabled is on. """
     event_time: datetime.datetime | Unset = UNSET
     time_zone_offset: str | Unset = UNSET

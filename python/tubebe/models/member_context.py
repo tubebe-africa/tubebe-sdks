@@ -37,11 +37,11 @@ class MemberContext:
     """ A person in your organisation (a Tubebe ID account) with their roles. """
     effective_scopes: list[str]
     may_decide_approvals: bool
-    """ Whether approvals go to this person (finance and admin; DS-215). """
+    """ Whether approvals go to this person (finance and admin). """
     recipient: None | OwnRecipient | Unset = UNSET
-    """ The organisation's own registration as a recipient of shared data (Sharing, DS-226, DS-228), or null when it
-    is not a registered recipient or Sharing is off in this environment. The Workspace shows a recipient its own
-    menu and dashboard (DS-231); the shared reads enforce access regardless. """
+    """ The organisation's own registration as a recipient of shared data (Sharing), or null when it is not a
+    registered recipient or Sharing is off in this environment. The Workspace shows a recipient its own menu and
+    dashboard; the shared reads enforce access regardless. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

@@ -40,8 +40,8 @@ T = TypeVar("T", bound="TradingTerms")
 @_attrs_define
 class TradingTerms:
     """A supplier's trading terms for one buyer, applied by the Order Orchestrator to the orders that buyer places (partner
-    rules, roadmap 6.5). Set, changed and ended by the supplier only; the buyer can read them; nobody else can see that
-    they exist. One active record per supplier and buyer.
+    rules). Set, changed and ended by the supplier only; the buyer can read them; nobody else can see that they exist.
+    One active record per supplier and buyer.
 
     """
 
@@ -66,16 +66,16 @@ class TradingTerms:
     note: None | str | Unset = UNSET
     """ Shown to both parties. """
     invoice_basis: TradingTermsInvoiceBasis | Unset = UNSET
-    """ What you may invoice per order line (DS-284): delivered (default) or accepted (invoice on acceptance, for
-    example prepayment). accepted applies to orders placed after the buyer agreed to it (POST /trading-
-    terms/{id}/agree-invoice-basis); changing the basis again clears the agreement. """
+    """ What you may invoice per order line: delivered (default) or accepted (invoice on acceptance, for example
+    prepayment). accepted applies to orders placed after the buyer agreed to it (POST /trading-terms/{id}/agree-
+    invoice-basis); changing the basis again clears the agreement. """
     invoice_basis_agreed_at: datetime.datetime | None | Unset = UNSET
     """ When the buyer agreed to invoice_basis accepted; null otherwise. """
     incoterm: Incoterm | Unset = UNSET
-    """ An Incoterms® 2020 rule with its named place (roadmap 20.25; international_trade_terms_enabled; off, a
-    request that carries one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a
-    custodian, an owner, a price or a payment because of it. On a consignment the trace shows where risk passes
-    under it (risk_transfer). """
+    """ An Incoterms® 2020 rule with its named place (international_trade_terms_enabled; off, a request that carries
+    one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a custodian, an owner, a
+    price or a payment because of it. On a consignment the trace shows where risk passes under it (risk_transfer).
+    """
     ended_at: datetime.datetime | None | Unset = UNSET
     end_reason: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

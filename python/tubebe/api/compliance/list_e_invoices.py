@@ -121,13 +121,13 @@ def sync_detailed(
 
      An e-invoice is the compliance record linked to one invoice or credit note, never a second invoice:
     invoices are created and issued through /invoices, and issuing creates the e-invoice when eTIMS is
-    on for the seller. Only state accepted means validated by KRA. G2: the sandbox answers through
-    simulated routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
+    on for the seller. Only state accepted means validated by KRA. The sandbox answers through simulated
+    routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
 
     Args:
         invoice_id (str | Unset):
-        state (EInvoiceState | Unset): Fiscal state (G1 advisory D8). Clients must tolerate
-            unknown values. Only `accepted` means validated by KRA.
+        state (EInvoiceState | Unset): Fiscal state. Clients must tolerate unknown values. Only
+            `accepted` means validated by KRA.
             `not_submitted`: frozen and checked, waiting for its route (no invoice number yet).
             `queued`: numbered on its
             solution, waiting to be sent. `submitting`: sent (or being processed by the integrator),
@@ -190,13 +190,13 @@ def sync(
 
      An e-invoice is the compliance record linked to one invoice or credit note, never a second invoice:
     invoices are created and issued through /invoices, and issuing creates the e-invoice when eTIMS is
-    on for the seller. Only state accepted means validated by KRA. G2: the sandbox answers through
-    simulated routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
+    on for the seller. Only state accepted means validated by KRA. The sandbox answers through simulated
+    routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
 
     Args:
         invoice_id (str | Unset):
-        state (EInvoiceState | Unset): Fiscal state (G1 advisory D8). Clients must tolerate
-            unknown values. Only `accepted` means validated by KRA.
+        state (EInvoiceState | Unset): Fiscal state. Clients must tolerate unknown values. Only
+            `accepted` means validated by KRA.
             `not_submitted`: frozen and checked, waiting for its route (no invoice number yet).
             `queued`: numbered on its
             solution, waiting to be sent. `submitting`: sent (or being processed by the integrator),
@@ -254,13 +254,13 @@ async def asyncio_detailed(
 
      An e-invoice is the compliance record linked to one invoice or credit note, never a second invoice:
     invoices are created and issued through /invoices, and issuing creates the e-invoice when eTIMS is
-    on for the seller. Only state accepted means validated by KRA. G2: the sandbox answers through
-    simulated routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
+    on for the seller. Only state accepted means validated by KRA. The sandbox answers through simulated
+    routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
 
     Args:
         invoice_id (str | Unset):
-        state (EInvoiceState | Unset): Fiscal state (G1 advisory D8). Clients must tolerate
-            unknown values. Only `accepted` means validated by KRA.
+        state (EInvoiceState | Unset): Fiscal state. Clients must tolerate unknown values. Only
+            `accepted` means validated by KRA.
             `not_submitted`: frozen and checked, waiting for its route (no invoice number yet).
             `queued`: numbered on its
             solution, waiting to be sent. `submitting`: sent (or being processed by the integrator),
@@ -321,13 +321,13 @@ async def asyncio(
 
      An e-invoice is the compliance record linked to one invoice or credit note, never a second invoice:
     invoices are created and issued through /invoices, and issuing creates the e-invoice when eTIMS is
-    on for the seller. Only state accepted means validated by KRA. G2: the sandbox answers through
-    simulated routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
+    on for the seller. Only state accepted means validated by KRA. The sandbox answers through simulated
+    routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
 
     Args:
         invoice_id (str | Unset):
-        state (EInvoiceState | Unset): Fiscal state (G1 advisory D8). Clients must tolerate
-            unknown values. Only `accepted` means validated by KRA.
+        state (EInvoiceState | Unset): Fiscal state. Clients must tolerate unknown values. Only
+            `accepted` means validated by KRA.
             `not_submitted`: frozen and checked, waiting for its route (no invoice number yet).
             `queued`: numbered on its
             solution, waiting to be sent. `submitting`: sent (or being processed by the integrator),

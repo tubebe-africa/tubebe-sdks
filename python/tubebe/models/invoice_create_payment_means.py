@@ -24,7 +24,7 @@ T = TypeVar("T", bound="InvoiceCreatePaymentMeans")
 
 @_attrs_define
 class InvoiceCreatePaymentMeans:
-    """How to pay (G7). credit_transfer needs a bank_account or iban; mobile_money an mpesa_paybill or mpesa_till."""
+    """How to pay. credit_transfer needs a bank_account or iban; mobile_money an mpesa_paybill or mpesa_till."""
 
     channel: InvoiceCreatePaymentMeansChannel
     account: PayeeAccount | Unset = UNSET

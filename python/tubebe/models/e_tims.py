@@ -28,8 +28,8 @@ class ETims:
     """ not_submitted until the e-invoice is sent (and always when fiscal_state is not_configured); pending while
     sent without an answer (submitting, unknown); validated only on KRA's acceptance. """
     fiscal_state: ETimsFiscalState | Unset = UNSET
-    """ The e-invoice's state (G1 advisory D8), or not_configured when Tubebe does not submit this invoice (eTIMS
-    off for the seller, or no active fiscal registration). Clients must tolerate unknown values. """
+    """ The e-invoice's state, or not_configured when Tubebe does not submit this invoice (eTIMS off for the seller,
+    or no active fiscal registration). Clients must tolerate unknown values. """
     e_invoice_id: str | Unset = UNSET
     """ The e-invoice (fiscal document), when there is one. """
     control_unit_invoice_number: str | Unset = UNSET
@@ -40,7 +40,7 @@ class ETims:
     rejection_message: str | Unset = UNSET
     validated_at: datetime.datetime | Unset = UNSET
     sdc_id: str | Unset = UNSET
-    """ Sales data controller ID (eTIMS sdcId) (G24). """
+    """ Sales data controller ID (eTIMS sdcId). """
     receipt_number: int | Unset = UNSET
     """ eTIMS rcptNo. """
     total_receipt_number: int | Unset = UNSET

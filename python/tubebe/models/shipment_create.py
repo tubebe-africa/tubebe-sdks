@@ -42,12 +42,12 @@ class ShipmentCreate:
     lines: list[ShipmentCreateLinesItem] | Unset = UNSET
     """ Despatch lines. The total per order line may not exceed what is still open on the order once its other open
     shipments are counted: accepted − delivered − cancelled − the despatch lines of its shipments booked,
-    dispatched, in transit or in exception (exceeds_open_quantity, CI-31); once declared, deliveries receive at most
-    what was shipped. Dispatching a shipment with despatch lines from one of your outlets fulfils the reservations
-    that follow those order lines there (DS-285). Optional, except that a shipment carrying an open line of a health
-    product must declare its lines (lines required_for_health_products), and each health product line carries a GS1
-    batch and an expiry date. A batch under an active recall is refused (batch_recalled) unless the consignee is the
-    brand owner that recalled it; a batch the order line names must be the one shipped. """
+    dispatched, in transit or in exception (exceeds_open_quantity); once declared, deliveries receive at most what
+    was shipped. Dispatching a shipment with despatch lines from one of your outlets fulfils the reservations that
+    follow those order lines there. Optional, except that a shipment carrying an open line of a health product must
+    declare its lines (lines required_for_health_products), and each health product line carries a GS1 batch and an
+    expiry date. A batch under an active recall is refused (batch_recalled) unless the consignee is the brand owner
+    that recalled it; a batch the order line names must be the one shipped. """
     handling_units: list[ShipmentCreateHandlingUnitsItem] | Unset = UNSET
     custom_fields: CustomFields | Unset = UNSET
     """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's

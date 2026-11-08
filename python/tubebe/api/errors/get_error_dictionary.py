@@ -64,8 +64,8 @@ def sync_detailed(
     returned with (empty when the code carries the status of the step it reports), its default
     `error_source` and its `suggested_action`, and `doc_url`, the code's page. Every problem response
     carries the same `doc_url`, `suggested_action` and `error_source` members (RFC 9457 extension
-    members). The dictionary is generated from the code (`docs/developers/errors.yaml`), is the same in
-    every environment and is not paginated. Limited per address.
+    members). The dictionary is generated from the code, is the one the developer portal publishes
+    (Errors), is the same in every environment and is not paginated. Limited per address.
 
     Args:
         tubebe_version (str | Unset):
@@ -100,8 +100,8 @@ def sync(
     returned with (empty when the code carries the status of the step it reports), its default
     `error_source` and its `suggested_action`, and `doc_url`, the code's page. Every problem response
     carries the same `doc_url`, `suggested_action` and `error_source` members (RFC 9457 extension
-    members). The dictionary is generated from the code (`docs/developers/errors.yaml`), is the same in
-    every environment and is not paginated. Limited per address.
+    members). The dictionary is generated from the code, is the one the developer portal publishes
+    (Errors), is the same in every environment and is not paginated. Limited per address.
 
     Args:
         tubebe_version (str | Unset):
@@ -131,8 +131,8 @@ async def asyncio_detailed(
     returned with (empty when the code carries the status of the step it reports), its default
     `error_source` and its `suggested_action`, and `doc_url`, the code's page. Every problem response
     carries the same `doc_url`, `suggested_action` and `error_source` members (RFC 9457 extension
-    members). The dictionary is generated from the code (`docs/developers/errors.yaml`), is the same in
-    every environment and is not paginated. Limited per address.
+    members). The dictionary is generated from the code, is the one the developer portal publishes
+    (Errors), is the same in every environment and is not paginated. Limited per address.
 
     Args:
         tubebe_version (str | Unset):
@@ -165,8 +165,8 @@ async def asyncio(
     returned with (empty when the code carries the status of the step it reports), its default
     `error_source` and its `suggested_action`, and `doc_url`, the code's page. Every problem response
     carries the same `doc_url`, `suggested_action` and `error_source` members (RFC 9457 extension
-    members). The dictionary is generated from the code (`docs/developers/errors.yaml`), is the same in
-    every environment and is not paginated. Limited per address.
+    members). The dictionary is generated from the code, is the one the developer portal publishes
+    (Errors), is the same in every environment and is not paginated. Limited per address.
 
     Args:
         tubebe_version (str | Unset):

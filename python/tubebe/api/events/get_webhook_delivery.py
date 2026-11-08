@@ -61,10 +61,10 @@ def sync_detailed(
 ) -> Response[WebhookDelivery]:
     """One delivery with every attempt
 
-     The webhook debugger (roadmap 10.5): each attempt's time, URL, request size, signing time and
-    signature count, HTTP status, latency and error, and (where response capture is on: the sandbox) the
-    start of the receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent
-    credential the receiver's answer is removed (C3).
+     The webhook debugger: each attempt's time, URL, request size, signing time and signature count, HTTP
+    status, latency and error, and (where response capture is on: the sandbox) the start of the
+    receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent credential the
+    receiver's answer is removed (C3).
 
     Args:
         endpoint_id (str):
@@ -98,10 +98,10 @@ def sync(
 ) -> WebhookDelivery | None:
     """One delivery with every attempt
 
-     The webhook debugger (roadmap 10.5): each attempt's time, URL, request size, signing time and
-    signature count, HTTP status, latency and error, and (where response capture is on: the sandbox) the
-    start of the receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent
-    credential the receiver's answer is removed (C3).
+     The webhook debugger: each attempt's time, URL, request size, signing time and signature count, HTTP
+    status, latency and error, and (where response capture is on: the sandbox) the start of the
+    receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent credential the
+    receiver's answer is removed (C3).
 
     Args:
         endpoint_id (str):
@@ -130,10 +130,10 @@ async def asyncio_detailed(
 ) -> Response[WebhookDelivery]:
     """One delivery with every attempt
 
-     The webhook debugger (roadmap 10.5): each attempt's time, URL, request size, signing time and
-    signature count, HTTP status, latency and error, and (where response capture is on: the sandbox) the
-    start of the receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent
-    credential the receiver's answer is removed (C3).
+     The webhook debugger: each attempt's time, URL, request size, signing time and signature count, HTTP
+    status, latency and error, and (where response capture is on: the sandbox) the start of the
+    receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent credential the
+    receiver's answer is removed (C3).
 
     Args:
         endpoint_id (str):
@@ -165,10 +165,10 @@ async def asyncio(
 ) -> WebhookDelivery | None:
     """One delivery with every attempt
 
-     The webhook debugger (roadmap 10.5): each attempt's time, URL, request size, signing time and
-    signature count, HTTP status, latency and error, and (where response capture is on: the sandbox) the
-    start of the receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent
-    credential the receiver's answer is removed (C3).
+     The webhook debugger: each attempt's time, URL, request size, signing time and signature count, HTTP
+    status, latency and error, and (where response capture is on: the sandbox) the start of the
+    receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent credential the
+    receiver's answer is removed (C3).
 
     Args:
         endpoint_id (str):

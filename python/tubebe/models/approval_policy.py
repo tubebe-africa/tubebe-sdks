@@ -30,9 +30,9 @@ T = TypeVar("T", bound="ApprovalPolicy")
 @_attrs_define
 class ApprovalPolicy:
     """The organisation's approval policy: which gateable actions need an approval (default none), from how many distinct
-    approvers and above which amounts (rules). Agent credentials need one for every A3 action regardless (AI-3.1).
-    Tightening applies at once; loosening (an action removed, a lower quorum, a higher or removed threshold) is itself
-    an approval (approval_policy.update) by a second principal.
+    approvers and above which amounts (rules). Agent credentials need one for every A3 action regardless. Tightening
+    applies at once; loosening (an action removed, a lower quorum, a higher or removed threshold) is itself an approval
+    (approval_policy.update) by a second principal.
 
     """
 

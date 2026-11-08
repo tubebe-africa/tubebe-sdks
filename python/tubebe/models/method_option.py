@@ -17,14 +17,14 @@ T = TypeVar("T", bound="MethodOption")
 @_attrs_define
 class MethodOption:
     method: FundingMethod
-    """ How a fee is paid (ADR-REV-02): it selects the rate row in the approved price version. Clients must tolerate
-    new values. """
+    """ How a fee is paid: it selects the rate row in the approved price version. Clients must tolerate new values.
+    """
     available: bool
     """ Whether you may choose it now. """
     unavailable_reason: None | str
-    """ mode_disabled (its feature flag is off: prepaid credits until the counsel and accountant memos, DS-017;
-    netted fees only under controlled collection, DS-163), credit_not_approved (postpaid and threshold need
-    contracted credit terms, ADR-REV-05), no_sponsor_agreement. Clients must tolerate new values. """
+    """ mode_disabled (its feature flag is off: prepaid credits until Tubebe enables them; netted fees only under
+    controlled collection), credit_not_approved (postpaid and threshold need contracted credit terms),
+    no_sponsor_agreement. Clients must tolerate new values. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

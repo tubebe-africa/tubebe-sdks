@@ -21,7 +21,7 @@ T = TypeVar("T", bound="ProofOfDelivery")
 @_attrs_define
 class ProofOfDelivery:
     """Evidence captured at handover. At least one proof method is required; the consignee's delivery code (otp) is the
-    strongest and the preferred one (DS-021).
+    strongest and the preferred one.
 
     """
 

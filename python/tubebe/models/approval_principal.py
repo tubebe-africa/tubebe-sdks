@@ -17,18 +17,18 @@ T = TypeVar("T", bound="ApprovalPrincipal")
 
 @_attrs_define
 class ApprovalPrincipal:
-    """Who acted: the OAuth client and the token subject. At Entry every caller is an API client of the organisation (a
-    machine identity); human users arrive with Tubebe ID roles (Stage 11).
+    """Who acted: the OAuth client and the token subject. At launch every caller is an API client of the organisation (a
+    machine identity); human users arrive with Tubebe ID roles.
 
     """
 
     client_id: str
     subject: str
-    """ The token subject (a service account at Entry). """
+    """ The token subject (a service account at launch). """
     agent: bool
     """ true for an AI agent credential (one carrying ai_class_ceiling). """
     ai_class_ceiling: ActionClass | None | Unset = UNSET
-    """ The agent credential's ceiling (DS-064); null for other credentials. """
+    """ The agent credential's ceiling; null for other credentials. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

@@ -17,7 +17,7 @@ class ApprovalCreatePayload:
     """The body the operation will receive. Required for create and change actions; optional for trading_terms.end; not
     allowed for invoice.issue and webhook_endpoint.delete. Its fields keep the classes of the operation's own body
     (identifiers.mpesa_phone of a payment destination is C3); the approval stores and shows those masked
-    (Approval.payload, DS-207).
+    (Approval.payload).
 
     """
 

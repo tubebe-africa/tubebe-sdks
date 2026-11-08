@@ -60,7 +60,7 @@ class Organization:
     """ GS1 Company Prefix licensed to the organisation. Own organisation only. """
     trade_addresses: list[str] | Unset = UNSET
     endpoints: list[OrganizationEndpointsItem] | Unset = UNSET
-    """ Electronic addresses for document exchange (G15; UBL EndpointID BT-34/49): the Tubebe ID, the GLN (ISO 6523
+    """ Electronic addresses for document exchange (UBL EndpointID BT-34/49): the Tubebe ID, the GLN (ISO 6523
     scheme 0088) when visible to you, and the Trade Addresses. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

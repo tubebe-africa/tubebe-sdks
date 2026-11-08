@@ -73,8 +73,8 @@ class Product:
     metadata: Metadata | Unset = UNSET
     """ Up to 50 caller-defined string pairs for your own references. Never interpreted by Tubebe. """
     origin: ObjectOrigin | Unset = UNSET
-    """ Which of your connections created this object (CI-17): set when the write sent the `Tubebe-Connection`
-    header. Shown to the connection's own organisation only (never to a counterparty); absent otherwise. """
+    """ Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown
+    to the connection's own organisation only (never to a counterparty); absent otherwise. """
     updated_at: datetime.datetime | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

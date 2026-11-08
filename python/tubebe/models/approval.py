@@ -57,11 +57,11 @@ class Approval:
     /payments/{id}/instructions), payment.cash_declare (POST /payments/{id}/cash-declarations),
     payment.confirm_receipt (POST /payments/{id}/confirm-receipt), payment_destination.create (POST /payment-
     destinations), payment_destination.change (POST /payment-destinations/{id}/versions). payment.create,
-    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail,
-    R2-B.1, ADR-RAIL-07). New actions may be added. """
+    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail).
+    New actions may be added. """
     action_class: ActionClass
-    """ AI Action Class (AI Action Policy §3): a0 search, a1 recommend, a2 draft, a3 legal/financial/egress, a4
-    destructive or security. """
+    """ AI Action Class: a0 search, a1 recommend, a2 draft, a3 legal/financial/egress, a4 destructive or security.
+    """
     status: ApprovalStatus
     """ pending: waiting for a decision, or for more approvers (approvals_received < approvals_required). approved:
     the quorum is met; may be used once until expires_at. executed: used. rejected, cancelled, expired: nothing ran.
@@ -69,8 +69,8 @@ class Approval:
     operation: ApprovalOperation
     """ The call to make once approved, with the header Tubebe-Approval set to the approval's ID. """
     requested_by: ApprovalPrincipal
-    """ Who acted: the OAuth client and the token subject. At Entry every caller is an API client of the
-    organisation (a machine identity); human users arrive with Tubebe ID roles (Stage 11). """
+    """ Who acted: the OAuth client and the token subject. At launch every caller is an API client of the
+    organisation (a machine identity); human users arrive with Tubebe ID roles. """
     requested_at: datetime.datetime
     expires_at: datetime.datetime
     """ Pending: the decision deadline (A3 72 h, A4 4 h). Approved: the deadline to use it (the class timeout from
@@ -93,15 +93,15 @@ class Approval:
     """ Null for an action that creates an object. """
     payload: ApprovalPayloadType0 | None | Unset = UNSET
     """ The request body the operation must receive (null when it takes none), as the approver sees it: C0 to C2
-    values only (DS-207). A body field the operation's contract classes secret, C3 or C4 (the M-Pesa phone of a
-    payment destination), and, when your organisation is a sole trader, a field raised to C3 for one (a
-    destination's display_name and bank account_number), is masked: a phone or number becomes <field>_last3 (its
-    last three characters, for example identifiers.mpesa_phone_last3), anything else is left out. The call must
-    still carry the full approved values: the approval is bound to the full body by a keyed digest, so any other
-    value is refused (409 approval_mismatch). """
+    values only. A body field the operation's contract classes secret, C3 or C4 (the M-Pesa phone of a payment
+    destination), and, when your organisation is a sole trader, a field raised to C3 for one (a destination's
+    display_name and bank account_number), is masked: a phone or number becomes <field>_last3 (its last three
+    characters, for example identifiers.mpesa_phone_last3), anything else is left out. The call must still carry the
+    full approved values: the approval is bound to the full body by a keyed digest, so any other value is refused
+    (409 approval_mismatch). """
     evidence: ApprovalEvidenceType0 | None | Unset = UNSET
-    """ The target as it was when the approval was requested, for the approver (AI-4.1). C0 to C2 values only,
-    masked as payload is. """
+    """ The target as it was when the approval was requested, for the approver. C0 to C2 values only, masked as
+    payload is. """
     reason: None | str | Unset = UNSET
     """ Why the requester asks. """
     reminded_at: datetime.datetime | None | Unset = UNSET

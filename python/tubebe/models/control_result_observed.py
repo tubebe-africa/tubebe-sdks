@@ -14,7 +14,7 @@ T = TypeVar("T", bound="ControlResultObserved")
 
 @_attrs_define
 class ControlResultObserved:
-    """What was measured (the DS-113 controls are judged from these values against the run's thresholds)."""
+    """What was measured (the controls are judged from these values against the run's thresholds)."""
 
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

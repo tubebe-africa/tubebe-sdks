@@ -30,8 +30,8 @@ class BillingDocumentGroup:
     meter_contract_id: str
     milestone: str
     funding_method: FundingMethod
-    """ How a fee is paid (ADR-REV-02): it selects the rate row in the approved price version. Clients must tolerate
-    new values. """
+    """ How a fee is paid: it selects the rate row in the approved price version. Clients must tolerate new values.
+    """
     tax_mode: BillingDocumentGroupTaxMode
     unit_rate: Money
     """ A monetary amount. `amount` is a decimal string, never a float. """

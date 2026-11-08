@@ -43,21 +43,21 @@ class Delivery:
     created_at: datetime.datetime
     orders: list[OrderReference] | Unset = UNSET
     """ The orders of the delivered shipment, with the buyer's PO numbers, as Shipment.orders. In API responses and
-    in every delivery.* event (CI-03). """
+    in every delivery.* event. """
     trade_ids: list[str] | Unset = UNSET
-    """ The trades delivered (DS-156). """
+    """ The trades delivered. """
     delivered_at: datetime.datetime | Unset = UNSET
     lines: list[DeliveryLinesItem] | Unset = UNSET
     """ Received quantity per order line (and per batch, for a batch-tracked line); omit when everything was
     received in full (what the shipment's despatch lines carried, when it declared them). """
     proof: ProofOfDelivery | Unset = UNSET
     """ Evidence captured at handover. At least one proof method is required; the consignee's delivery code (otp) is
-    the strongest and the preferred one (DS-021). """
+    the strongest and the preferred one. """
     failure_reason: DeliveryFailureReason | Unset = UNSET
     notes: str | Unset = UNSET
     receiver_location_id: str | Unset = UNSET
     """ Where the goods were received, when not at the shipment's destination: one of the consignee's locations. The
-    geofence is checked against it (G23). """
+    geofence is checked against it. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

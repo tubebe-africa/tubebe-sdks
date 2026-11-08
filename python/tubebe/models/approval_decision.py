@@ -28,11 +28,11 @@ T = TypeVar("T", bound="ApprovalDecision")
 class ApprovalDecision:
     outcome: ApprovalDecisionOutcome
     decided_by: ApprovalPrincipal
-    """ Who acted: the OAuth client and the token subject. At Entry every caller is an API client of the
-    organisation (a machine identity); human users arrive with Tubebe ID roles (Stage 11). """
+    """ Who acted: the OAuth client and the token subject. At launch every caller is an API client of the
+    organisation (a machine identity); human users arrive with Tubebe ID roles. """
     decided_at: datetime.datetime
     reason_code: ApprovalReasonCode | None | Unset = UNSET
-    """ On a rejection (AI-4.6). """
+    """ On a rejection. """
     reason: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

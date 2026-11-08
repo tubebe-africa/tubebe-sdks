@@ -20,10 +20,10 @@ T = TypeVar("T", bound="CounterpartySummary")
 
 @_attrs_define
 class CounterpartySummary:
-    """A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory profile
-    that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
-    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
-    projection; a sole trader's name is personal data, DS-207). Your own organisation appears the same way.
+    """A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that GET
+    /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no tax PIN,
+    registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent projection; a
+    sole trader's name is personal data). Your own organisation appears the same way.
 
     """
 

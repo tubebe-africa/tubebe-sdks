@@ -110,8 +110,8 @@ def sync_detailed(
             declarations), payment.confirm_receipt (POST /payments/{id}/confirm-receipt),
             payment_destination.create (POST /payment-destinations), payment_destination.change (POST
             /payment-destinations/{id}/versions). payment.create, payment_instruction.create,
-            payment.cash_declare and payment_destination.change always need one (Tubebe Rail, R2-B.1,
-            ADR-RAIL-07). New actions may be added.
+            payment.cash_declare and payment_destination.change always need one (Tubebe Rail). New
+            actions may be added.
         target_id (str | Unset):
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):
@@ -166,8 +166,8 @@ def sync(
             declarations), payment.confirm_receipt (POST /payments/{id}/confirm-receipt),
             payment_destination.create (POST /payment-destinations), payment_destination.change (POST
             /payment-destinations/{id}/versions). payment.create, payment_instruction.create,
-            payment.cash_declare and payment_destination.change always need one (Tubebe Rail, R2-B.1,
-            ADR-RAIL-07). New actions may be added.
+            payment.cash_declare and payment_destination.change always need one (Tubebe Rail). New
+            actions may be added.
         target_id (str | Unset):
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):
@@ -217,8 +217,8 @@ async def asyncio_detailed(
             declarations), payment.confirm_receipt (POST /payments/{id}/confirm-receipt),
             payment_destination.create (POST /payment-destinations), payment_destination.change (POST
             /payment-destinations/{id}/versions). payment.create, payment_instruction.create,
-            payment.cash_declare and payment_destination.change always need one (Tubebe Rail, R2-B.1,
-            ADR-RAIL-07). New actions may be added.
+            payment.cash_declare and payment_destination.change always need one (Tubebe Rail). New
+            actions may be added.
         target_id (str | Unset):
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):
@@ -271,8 +271,8 @@ async def asyncio(
             declarations), payment.confirm_receipt (POST /payments/{id}/confirm-receipt),
             payment_destination.create (POST /payment-destinations), payment_destination.change (POST
             /payment-destinations/{id}/versions). payment.create, payment_instruction.create,
-            payment.cash_declare and payment_destination.change always need one (Tubebe Rail, R2-B.1,
-            ADR-RAIL-07). New actions may be added.
+            payment.cash_declare and payment_destination.change always need one (Tubebe Rail). New
+            actions may be added.
         target_id (str | Unset):
         limit (int | Unset):  Default: 20.
         cursor (str | Unset):

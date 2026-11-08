@@ -42,15 +42,15 @@ class BillingAccount:
     """ Every change is a new version (0: never changed, the defaults). The ETag is this version. """
     currency: Literal["KES"]
     billing_period: BillingAccountBillingPeriod
-    """ Billing periods are calendar months in East Africa Time (DS-170). """
+    """ Billing periods are calendar months in East Africa Time. """
     preferred_methods: list[FundingMethod]
     """ Your order. Each new charge is funded by the first preferred method that is eligible at its milestone; it
-    takes effect for new chargeable work only (R-F2). Defaults to postpaid_invoice (DS-017). """
+    takes effect for new chargeable work only. Defaults to postpaid_invoice. """
     methods: list[MethodOption]
     """ Every funding method and whether you may choose it now. """
     current_method: FundingMethod
-    """ How a fee is paid (ADR-REV-02): it selects the rate row in the approved price version. Clients must tolerate
-    new values. """
+    """ How a fee is paid: it selects the rate row in the approved price version. Clients must tolerate new values.
+    """
     threshold: Money | None
     """ threshold_auto_collect only: accrued fees are invoiced early each time they reach it. At most the credit
     limit. """

@@ -1,6 +1,6 @@
 # Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Licence scan of the SDKs' runtime dependencies (pre-release checklist C1-C3; Legal Framework F1).
+"""Licence scan of the SDKs' runtime dependencies.
 
   python3 sdk/release/licences.py check   [--release] --python <interpreter> [--npm sdk/typescript]
   python3 sdk/release/licences.py notices --python <interpreter> [--npm sdk/typescript] [--generator <interpreter>]
@@ -34,7 +34,7 @@ BASE = HERE.parent if HERE.name == 'tools' else HERE.parent   # sdk/ here, the r
 TS_DIR = BASE / 'typescript'
 PY_DIR = BASE / 'python'
 
-# Counsel's allowed list (05e Part 5, C2) and the licences that need counsel's written approval.
+# Counsel's allowed list and the licences that need counsel's written approval.
 ALLOWED = {'Apache-2.0', 'MIT', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', '0BSD', 'Zlib', 'BSL-1.0', 'CC0-1.0'}
 REVIEW = {'MPL-2.0', 'EPL-2.0', 'CC-BY-4.0', 'OFL-1.1'}
 

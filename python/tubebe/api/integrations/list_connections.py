@@ -97,7 +97,9 @@ def sync_detailed(
 
      Each connection that names a partner listing (`partner_listing_id`) carries that listing's
     `certificate`, resolved live, while `certificate_verification_enabled` is on for your organisation
-    (sandbox on, production off); without it the field is absent.
+    (sandbox on, production off); without it the field is absent. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         status (ListConnectionsStatus | Unset):
@@ -142,7 +144,9 @@ def sync(
 
      Each connection that names a partner listing (`partner_listing_id`) carries that listing's
     `certificate`, resolved live, while `certificate_verification_enabled` is on for your organisation
-    (sandbox on, production off); without it the field is absent.
+    (sandbox on, production off); without it the field is absent. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         status (ListConnectionsStatus | Unset):
@@ -182,7 +186,9 @@ async def asyncio_detailed(
 
      Each connection that names a partner listing (`partner_listing_id`) carries that listing's
     `certificate`, resolved live, while `certificate_verification_enabled` is on for your organisation
-    (sandbox on, production off); without it the field is absent.
+    (sandbox on, production off); without it the field is absent. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         status (ListConnectionsStatus | Unset):
@@ -225,7 +231,9 @@ async def asyncio(
 
      Each connection that names a partner listing (`partner_listing_id`) carries that listing's
     `certificate`, resolved live, while `certificate_verification_enabled` is on for your organisation
-    (sandbox on, production off); without it the field is absent.
+    (sandbox on, production off); without it the field is absent. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         status (ListConnectionsStatus | Unset):

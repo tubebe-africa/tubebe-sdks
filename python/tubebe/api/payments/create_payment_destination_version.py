@@ -87,21 +87,21 @@ def sync_detailed(
 ) -> Response[PaymentDestination]:
     """Change a destination by creating a new version (emits payment_destination.changed)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Send If-Match with the destination's current ETag. Dual approval: the
     person's step-up, and a mandatory approval of payment_destination.change decided by another
     principal of your organisation (the requester never counts); then Tubebe's own maker and external
-    checker-only authoriser (DS-167), out-of-band confirmation through a contact on file before the
-    request, alerts to the organisation, and a risk-tiered cooling-off (ADR-RAIL-07). Payments already
-    made keep the version they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 404 not_found, 409
-    destination_change_pending (a version is still being verified), 409 invalid_state (retired), 412
-    precondition_failed, 422 validation_failed (the scheme is kept).
+    checker-only authoriser, out-of-band confirmation through a contact on file before the request,
+    alerts to the organisation, and a risk-tiered cooling-off. Payments already made keep the version
+    they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 404 not_found, 409 destination_change_pending (a version is
+    still being verified), 409 invalid_state (retired), 412 precondition_failed, 422 validation_failed
+    (the scheme is kept).
 
     Args:
         destination_id (str):
@@ -147,21 +147,21 @@ def sync(
 ) -> PaymentDestination | None:
     """Change a destination by creating a new version (emits payment_destination.changed)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Send If-Match with the destination's current ETag. Dual approval: the
     person's step-up, and a mandatory approval of payment_destination.change decided by another
     principal of your organisation (the requester never counts); then Tubebe's own maker and external
-    checker-only authoriser (DS-167), out-of-band confirmation through a contact on file before the
-    request, alerts to the organisation, and a risk-tiered cooling-off (ADR-RAIL-07). Payments already
-    made keep the version they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 404 not_found, 409
-    destination_change_pending (a version is still being verified), 409 invalid_state (retired), 412
-    precondition_failed, 422 validation_failed (the scheme is kept).
+    checker-only authoriser, out-of-band confirmation through a contact on file before the request,
+    alerts to the organisation, and a risk-tiered cooling-off. Payments already made keep the version
+    they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 404 not_found, 409 destination_change_pending (a version is
+    still being verified), 409 invalid_state (retired), 412 precondition_failed, 422 validation_failed
+    (the scheme is kept).
 
     Args:
         destination_id (str):
@@ -202,21 +202,21 @@ async def asyncio_detailed(
 ) -> Response[PaymentDestination]:
     """Change a destination by creating a new version (emits payment_destination.changed)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Send If-Match with the destination's current ETag. Dual approval: the
     person's step-up, and a mandatory approval of payment_destination.change decided by another
     principal of your organisation (the requester never counts); then Tubebe's own maker and external
-    checker-only authoriser (DS-167), out-of-band confirmation through a contact on file before the
-    request, alerts to the organisation, and a risk-tiered cooling-off (ADR-RAIL-07). Payments already
-    made keep the version they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 404 not_found, 409
-    destination_change_pending (a version is still being verified), 409 invalid_state (retired), 412
-    precondition_failed, 422 validation_failed (the scheme is kept).
+    checker-only authoriser, out-of-band confirmation through a contact on file before the request,
+    alerts to the organisation, and a risk-tiered cooling-off. Payments already made keep the version
+    they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 404 not_found, 409 destination_change_pending (a version is
+    still being verified), 409 invalid_state (retired), 412 precondition_failed, 422 validation_failed
+    (the scheme is kept).
 
     Args:
         destination_id (str):
@@ -260,21 +260,21 @@ async def asyncio(
 ) -> PaymentDestination | None:
     """Change a destination by creating a new version (emits payment_destination.changed)
 
-     People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person
-    signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or
-    admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key,
-    developer kit key and machine client is refused with 403 person_required whatever its token carries,
-    and no key can be issued with this scope; reads stay open to the owning organisation's keys
+     People only (no API key may change where money goes): a person signed in to Tubebe ID (the
+    Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up
+    authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and
+    machine client is refused with 403 person_required whatever its token carries, and no key can be
+    issued with this scope; reads stay open to the owning organisation's keys
     (payment_destinations:read). Send If-Match with the destination's current ETag. Dual approval: the
     person's step-up, and a mandatory approval of payment_destination.change decided by another
     principal of your organisation (the requester never counts); then Tubebe's own maker and external
-    checker-only authoriser (DS-167), out-of-band confirmation through a contact on file before the
-    request, alerts to the organisation, and a risk-tiered cooling-off (ADR-RAIL-07). Payments already
-    made keep the version they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403
-    role_not_permitted, 403 step_up_required, 403 approval_required, 404 not_found, 409
-    destination_change_pending (a version is still being verified), 409 invalid_state (retired), 412
-    precondition_failed, 422 validation_failed (the scheme is kept).
+    checker-only authoriser, out-of-band confirmation through a contact on file before the request,
+    alerts to the organisation, and a risk-tiered cooling-off. Payments already made keep the version
+    they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403
+    step_up_required, 403 approval_required, 404 not_found, 409 destination_change_pending (a version is
+    still being verified), 409 invalid_state (retired), 412 precondition_failed, 422 validation_failed
+    (the scheme is kept).
 
     Args:
         destination_id (str):

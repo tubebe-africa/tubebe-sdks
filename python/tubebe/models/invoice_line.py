@@ -34,7 +34,7 @@ class InvoiceLine:
     tax_code: str | Unset = UNSET
     """ eTIMS tax class (for example B = 16% VAT). """
     tax_rate: str | Unset = UNSET
-    """ Percent, e.g. "16" (G3; UBL BT-152). """
+    """ Percent, e.g. "16" (UBL BT-152). """
     gross_amount: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     discount: InvoiceLineDiscount | Unset = UNSET
@@ -43,7 +43,7 @@ class InvoiceLine:
     tax_amount: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     tax_exemption: InvoiceLineTaxExemption | Unset = UNSET
-    """ Stated for exempt (A) and zero-rated (C) supplies (G4). """
+    """ Stated for exempt (A) and zero-rated (C) supplies. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

@@ -21,15 +21,14 @@ T = TypeVar("T", bound="NetworkHandoff")
 
 @_attrs_define
 class NetworkHandoff:
-    """The J10 hand-off into the signed-in partner application (partner journey P1-6): a single-use token for the developer
-    portal's "Continue" button. Put it in the URL fragment of the portal link (for example `#handoff=<token>`), never in
-    a query string; the page that reads it removes it from the address bar, sends Referrer-Policy no-referrer, keeps it
-    in memory only (never in storage, a log or analytics) and presents it once the person is signed in, as handoff_token
-    when opening (or submitting) a partner application draft. It prefills the draft with this request's non-identity
-    answers and records the request on the application; it grants nothing and bypasses no review. It works once, for the
-    first signed-in person who presents it, for 7 days; an unknown, used or expired token answers 422
-    handoff_unavailable. Shown once: a replay of the request (same Idempotency-Key and body) carries token_withheld
-    instead.
+    """The J10 hand-off into the signed-in partner application: a single-use token for the developer portal's "Continue"
+    button. Put it in the URL fragment of the portal link (for example `#handoff=<token>`), never in a query string; the
+    page that reads it removes it from the address bar, sends Referrer-Policy no-referrer, keeps it in memory only
+    (never in storage, a log or analytics) and presents it once the person is signed in, as handoff_token when opening
+    (or submitting) a partner application draft. It prefills the draft with this request's non-identity answers and
+    records the request on the application; it grants nothing and bypasses no review. It works once, for the first
+    signed-in person who presents it, for 7 days; an unknown, used or expired token answers 422 handoff_unavailable.
+    Shown once: a replay of the request (same Idempotency-Key and body) carries token_withheld instead.
 
     """
 

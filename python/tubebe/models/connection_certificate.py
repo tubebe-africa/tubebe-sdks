@@ -34,7 +34,7 @@ class ConnectionCertificate:
     expired: past valid_until. none: never certified. Clients must tolerate new values. """
     valid_until: datetime.datetime | None
     probation_until: datetime.datetime | None
-    """ The end of the first 30 days after issue (DS-230). """
+    """ The end of the first 30 days after issue. """
     check_url: None | str
     """ The public "Check a certificate" page: https://developers.tubebe.africa/certificates/{id}. """
 

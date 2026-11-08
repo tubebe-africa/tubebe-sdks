@@ -14,10 +14,7 @@ T = TypeVar("T", bound="ApprovalEvidenceType0")
 
 @_attrs_define
 class ApprovalEvidenceType0:
-    """The target as it was when the approval was requested, for the approver (AI-4.1). C0 to C2 values only, masked as
-    payload is.
-
-    """
+    """The target as it was when the approval was requested, for the approver. C0 to C2 values only, masked as payload is."""
 
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

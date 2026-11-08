@@ -19,7 +19,7 @@ T = TypeVar("T", bound="DirectoryListingMarks")
 
 @_attrs_define
 class DirectoryListingMarks:
-    """The two existing marks only (DS-327, Brand Bible section 51): computed, never stored or partner-typed."""
+    """The two existing marks only: computed, never stored or partner-typed."""
 
     built_on_tubebe: DirectoryListingMarksBuiltOnTubebe
     powered_by_tubebe: bool

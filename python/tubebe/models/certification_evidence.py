@@ -29,7 +29,7 @@ T = TypeVar("T", bound="CertificationEvidence")
 
 @_attrs_define
 class CertificationEvidence:
-    """A certification evidence file (ADR-P7): quarantined until a malware scan, then clean (readable by you and Tubebe's
+    """A certification evidence file: quarantined until a malware scan, then clean (readable by you and Tubebe's
     certification reviewers only, never public), rejected (scan_finding names what was found; the content is destroyed)
     or scan_failed (no verdict after three attempts; upload it again). sha256 is computed by the server over the bytes
     uploaded.
@@ -47,7 +47,7 @@ class CertificationEvidence:
     """ What the scanner found (rejected) or why there was no verdict (scan_failed). """
     scanned_at: datetime.datetime | None
     retain_until: datetime.datetime
-    """ Uncited evidence is kept for a period counsel sets (a placeholder of 24 months until then). """
+    """ Uncited evidence is kept for 24 months for now; the period is still to be fixed. """
     erased: bool
     """ The content is destroyed (a refused file, or past retention); the record stays. """
     created_at: datetime.datetime

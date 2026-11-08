@@ -25,17 +25,17 @@ T = TypeVar("T", bound="PaymentInstructionCreate")
 @_attrs_define
 class PaymentInstructionCreate:
     channel: PaymentInstructionCreateChannel
-    """ mpesa_stk and card_checkout are asynchronous (DS-173): by the payer, for a controlled-collection payment,
-    answered 202 with the queued instruction (payment_initiation_enabled; sandbox only). cash_on_delivery is for
-    cash-on-delivery payments only. """
+    """ mpesa_stk and card_checkout are asynchronous: by the payer, for a controlled-collection payment, answered
+    202 with the queued instruction (payment_initiation_enabled; sandbox only). cash_on_delivery is for cash-on-
+    delivery payments only. """
     payer_phone: str | Unset = UNSET
     """ mpesa_stk only (required there; refused for any other channel): the payer's M-Pesa phone that receives the
     prompt. Purpose: the prompt needs it. Sealed at rest, never logged, never in an event, a URL or an approval; the
-    last 3 digits are shown; deleted 30 days after the payment resolves (provisional, ADR-RAIL-09). """
+    last 3 digits are shown; deleted 30 days after the payment resolves (provisional). """
     payer_email: str | Unset = UNSET
     """ card_checkout only (required there; refused for any other channel): the card payer's e-mail, which Paystack
     requires. Purpose: the checkout needs it. Sealed at rest, never logged, never in an event, a URL or an approval;
-    deleted 30 days after the payment resolves (provisional, ADR-RAIL-09). """
+    deleted 30 days after the payment resolves (provisional). """
     language: PaymentInstructionCreateLanguage | Unset = "en"
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

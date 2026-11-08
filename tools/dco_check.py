@@ -1,6 +1,6 @@
 # Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Developer Certificate of Origin check (CONTRIBUTING.md, "Sign off every commit"; pre-release checklist I3).
+"""Developer Certificate of Origin check (CONTRIBUTING.md, "Sign off every commit").
 
   python3 tools/dco_check.py <base> <head>
 

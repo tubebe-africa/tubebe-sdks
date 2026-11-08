@@ -35,10 +35,9 @@ class PaymentCreate:
     amount: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     preferred_mode: PaymentMode | Unset = UNSET
-    """ ADR-RAIL-01 section 2. Chosen by the server from the flags of the payer, the payee and the environment; a
-    preferred_mode is a hint only. Each mode has its own feature flag, off in production. tubebe_revenue (DS-173): a
-    prepaid top-up paid into Tubebe's own revenue account (never the client-collection account); never chosen for a
-    trade payment. """
+    """ Chosen by the server from the flags of the payer, the payee and the environment; a preferred_mode is a hint
+    only. Each mode has its own feature flag, off in production. tubebe_revenue: a prepaid top-up paid into Tubebe's
+    own revenue account (never the client-collection account); never chosen for a trade payment. """
     cash_on_delivery: bool | Unset = UNSET
     """ Cash on delivery (cod_enabled; merchant-direct). Default false. """
     instalments_allowed: bool | Unset = UNSET

@@ -13,7 +13,7 @@ T = TypeVar("T", bound="CertificationRunReadiness")
 
 @_attrs_define
 class CertificationRunReadiness:
-    """Advisory only (ADR-P4 2.2); never stored on a listing, never public, never a threshold."""
+    """Advisory only; never stored on a listing, never public, never a threshold."""
 
     label: str
     score: int

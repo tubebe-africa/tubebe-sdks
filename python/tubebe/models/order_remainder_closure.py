@@ -25,7 +25,7 @@ T = TypeVar("T", bound="OrderRemainderClosure")
 
 @_attrs_define
 class OrderRemainderClosure:
-    """Who closed the order's remainder, when and why (DS-280; POST /orders/{id}/close-remainder)."""
+    """Who closed the order's remainder, when and why (POST /orders/{id}/close-remainder)."""
 
     closed_at: datetime.datetime
     closed_by: OrderRemainderClosureClosedBy

@@ -30,15 +30,15 @@ class StoredFile:
     id: str
     object_: Literal["file"]
     purpose: StoredFilePurpose
-    """ A signature is sensitive personal data: stored as an image only, never analysed (DS-021).
-    compliance_evidence: a scan of a compliance certificate, cited by a credential. """
+    """ A signature is sensitive personal data: stored as an image only, never analysed. compliance_evidence: a scan
+    of a compliance certificate, cited by a credential. """
     content_type: StoredFileContentType
     size_bytes: int
     sha256: str
     """ Digest of the stored image (as re-encoded); GET .../content returns it in the Digest header. """
     retain_until: datetime.datetime
-    """ Erased after this date (DS-023): 7 days after upload until a delivery cites the file, then 24 months after
-    that delivery. """
+    """ Erased after this date: 7 days after upload until a delivery cites the file, then 24 months after that
+    delivery. """
     created_at: datetime.datetime
     delivery_id: None | str | Unset = UNSET
     """ The delivery this file proves, once cited. """

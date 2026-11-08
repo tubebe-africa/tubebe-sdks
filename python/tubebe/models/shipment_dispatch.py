@@ -21,7 +21,7 @@ class ShipmentDispatch:
     """ Defaults to now. """
     vehicle_registration: str | Unset = UNSET
     carrier_reference: str | Unset = UNSET
-    """ The carrier's waybill or consignment number (G20). """
+    """ The carrier's waybill or consignment number. """
     estimated_delivery_at: datetime.datetime | Unset = UNSET
     """ A new delivery estimate at handover (replaces the shipment's estimated_delivery_at); not before
     dispatched_at. """

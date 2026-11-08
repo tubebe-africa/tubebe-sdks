@@ -67,7 +67,9 @@ def sync_detailed(
 
      With `partner_listing_id` set, `certificate` is that listing's certificate as the public record
     shows it, read live on every request, while `certificate_verification_enabled` is on for your
-    organisation (sandbox on, production off); absent otherwise.
+    organisation (sandbox on, production off); absent otherwise. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         connection_id (str):
@@ -103,7 +105,9 @@ def sync(
 
      With `partner_listing_id` set, `certificate` is that listing's certificate as the public record
     shows it, read live on every request, while `certificate_verification_enabled` is on for your
-    organisation (sandbox on, production off); absent otherwise.
+    organisation (sandbox on, production off); absent otherwise. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         connection_id (str):
@@ -134,7 +138,9 @@ async def asyncio_detailed(
 
      With `partner_listing_id` set, `certificate` is that listing's certificate as the public record
     shows it, read live on every request, while `certificate_verification_enabled` is on for your
-    organisation (sandbox on, production off); absent otherwise.
+    organisation (sandbox on, production off); absent otherwise. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         connection_id (str):
@@ -168,7 +174,9 @@ async def asyncio(
 
      With `partner_listing_id` set, `certificate` is that listing's certificate as the public record
     shows it, read live on every request, while `certificate_verification_enabled` is on for your
-    organisation (sandbox on, production off); absent otherwise.
+    organisation (sandbox on, production off); absent otherwise. While connector_kit_enabled is off for
+    your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
+    (text, not a problem).
 
     Args:
         connection_id (str):

@@ -77,10 +77,10 @@ def sync_detailed(
 ) -> Response[Payment]:
     """Request a payment of an invoice or trade (emits payment.requested)
 
-     Creates the Payment trade object in requested (ADR-RAIL-01). The server resolves the mode from the
-    flags of both parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory
-    human approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided
-    by another principal (403 approval_required otherwise); AI agent credentials may not call it (403
+     Creates the Payment trade object in requested. The server resolves the mode from the flags of both
+    parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory human
+    approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided by
+    another principal (403 approval_required otherwise); AI agent credentials may not call it (403
     not_available_to_ai). A payment never completes the trade and never changes its value. Errors: 403
     mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (no mode, or
     cash on delivery, enabled for both parties), 403 approval_required, 404 not_found (invoice or trade
@@ -129,10 +129,10 @@ def sync(
 ) -> Payment | None:
     """Request a payment of an invoice or trade (emits payment.requested)
 
-     Creates the Payment trade object in requested (ADR-RAIL-01). The server resolves the mode from the
-    flags of both parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory
-    human approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided
-    by another principal (403 approval_required otherwise); AI agent credentials may not call it (403
+     Creates the Payment trade object in requested. The server resolves the mode from the flags of both
+    parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory human
+    approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided by
+    another principal (403 approval_required otherwise); AI agent credentials may not call it (403
     not_available_to_ai). A payment never completes the trade and never changes its value. Errors: 403
     mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (no mode, or
     cash on delivery, enabled for both parties), 403 approval_required, 404 not_found (invoice or trade
@@ -176,10 +176,10 @@ async def asyncio_detailed(
 ) -> Response[Payment]:
     """Request a payment of an invoice or trade (emits payment.requested)
 
-     Creates the Payment trade object in requested (ADR-RAIL-01). The server resolves the mode from the
-    flags of both parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory
-    human approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided
-    by another principal (403 approval_required otherwise); AI agent credentials may not call it (403
+     Creates the Payment trade object in requested. The server resolves the mode from the flags of both
+    parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory human
+    approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided by
+    another principal (403 approval_required otherwise); AI agent credentials may not call it (403
     not_available_to_ai). A payment never completes the trade and never changes its value. Errors: 403
     mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (no mode, or
     cash on delivery, enabled for both parties), 403 approval_required, 404 not_found (invoice or trade
@@ -226,10 +226,10 @@ async def asyncio(
 ) -> Payment | None:
     """Request a payment of an invoice or trade (emits payment.requested)
 
-     Creates the Payment trade object in requested (ADR-RAIL-01). The server resolves the mode from the
-    flags of both parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory
-    human approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided
-    by another principal (403 approval_required otherwise); AI agent credentials may not call it (403
+     Creates the Payment trade object in requested. The server resolves the mode from the flags of both
+    parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory human
+    approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided by
+    another principal (403 approval_required otherwise); AI agent credentials may not call it (403
     not_available_to_ai). A payment never completes the trade and never changes its value. Errors: 403
     mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (no mode, or
     cash on delivery, enabled for both parties), 403 approval_required, 404 not_found (invoice or trade

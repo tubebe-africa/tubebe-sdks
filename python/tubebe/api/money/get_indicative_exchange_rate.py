@@ -78,13 +78,13 @@ def sync_detailed(
 ) -> Response[IndicativeExchangeRate]:
     """The indicative Central Bank of Kenya rate of a currency on a day
 
-     Roadmap 20.26 (international_trade_terms_enabled; off: 403 mode_disabled). The Central Bank of
-    Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily table: the
-    newest published on or before `date` (today in Nairobi when omitted), at most 7 days older, else
-    404. It is labelled "indicative": not the rate of any order or invoice (those carry their own
-    exchange_rate and exchange_rate_date), never stored on a trade and never used to convert an amount.
-    Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's published
-    figures.
+     International trade terms (international_trade_terms_enabled; off: 403 mode_disabled). The Central
+    Bank of Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily
+    table: the newest published on or before `date` (today in Nairobi when omitted), at most 7 days
+    older, else 404. It is labelled "indicative": not the rate of any order or invoice (those carry
+    their own exchange_rate and exchange_rate_date), never stored on a trade and never used to convert
+    an amount. Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's
+    published figures.
 
     Args:
         currency (str):
@@ -121,13 +121,13 @@ def sync(
 ) -> IndicativeExchangeRate | None:
     """The indicative Central Bank of Kenya rate of a currency on a day
 
-     Roadmap 20.26 (international_trade_terms_enabled; off: 403 mode_disabled). The Central Bank of
-    Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily table: the
-    newest published on or before `date` (today in Nairobi when omitted), at most 7 days older, else
-    404. It is labelled "indicative": not the rate of any order or invoice (those carry their own
-    exchange_rate and exchange_rate_date), never stored on a trade and never used to convert an amount.
-    Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's published
-    figures.
+     International trade terms (international_trade_terms_enabled; off: 403 mode_disabled). The Central
+    Bank of Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily
+    table: the newest published on or before `date` (today in Nairobi when omitted), at most 7 days
+    older, else 404. It is labelled "indicative": not the rate of any order or invoice (those carry
+    their own exchange_rate and exchange_rate_date), never stored on a trade and never used to convert
+    an amount. Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's
+    published figures.
 
     Args:
         currency (str):
@@ -159,13 +159,13 @@ async def asyncio_detailed(
 ) -> Response[IndicativeExchangeRate]:
     """The indicative Central Bank of Kenya rate of a currency on a day
 
-     Roadmap 20.26 (international_trade_terms_enabled; off: 403 mode_disabled). The Central Bank of
-    Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily table: the
-    newest published on or before `date` (today in Nairobi when omitted), at most 7 days older, else
-    404. It is labelled "indicative": not the rate of any order or invoice (those carry their own
-    exchange_rate and exchange_rate_date), never stored on a trade and never used to convert an amount.
-    Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's published
-    figures.
+     International trade terms (international_trade_terms_enabled; off: 403 mode_disabled). The Central
+    Bank of Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily
+    table: the newest published on or before `date` (today in Nairobi when omitted), at most 7 days
+    older, else 404. It is labelled "indicative": not the rate of any order or invoice (those carry
+    their own exchange_rate and exchange_rate_date), never stored on a trade and never used to convert
+    an amount. Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's
+    published figures.
 
     Args:
         currency (str):
@@ -200,13 +200,13 @@ async def asyncio(
 ) -> IndicativeExchangeRate | None:
     """The indicative Central Bank of Kenya rate of a currency on a day
 
-     Roadmap 20.26 (international_trade_terms_enabled; off: 403 mode_disabled). The Central Bank of
-    Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily table: the
-    newest published on or before `date` (today in Nairobi when omitted), at most 7 days older, else
-    404. It is labelled "indicative": not the rate of any order or invoice (those carry their own
-    exchange_rate and exchange_rate_date), never stored on a trade and never used to convert an amount.
-    Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's published
-    figures.
+     International trade terms (international_trade_terms_enabled; off: 403 mode_disabled). The Central
+    Bank of Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily
+    table: the newest published on or before `date` (today in Nairobi when omitted), at most 7 days
+    older, else 404. It is labelled "indicative": not the rate of any order or invoice (those carry
+    their own exchange_rate and exchange_rate_date), never stored on a trade and never used to convert
+    an amount. Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's
+    published figures.
 
     Args:
         currency (str):

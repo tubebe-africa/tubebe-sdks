@@ -22,7 +22,7 @@ T = TypeVar("T", bound="OrderAccept")
 @_attrs_define
 class OrderAccept:
     promised_delivery_date: datetime.date | Unset = UNSET
-    """ When you promise to deliver (G22). """
+    """ When you promise to deliver. """
     reserve_from_location_id: str | Unset = UNSET
     """ One of your outlets: every accepted line is reserved there (Inventory) at its accepted quantity, all or
     nothing (409 insufficient_available, whose errors[] name every line that cannot be held: field order_lines[n] is

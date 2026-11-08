@@ -40,9 +40,9 @@ T = TypeVar("T", bound="DirectoryListing")
 class DirectoryListing:
     """The public projection: exactly these fields (an allowlist), built field by field. The publisher's legal name comes
     from the onboarded organisation, never from the listing. A listing is shown only while the publication eligibility
-    predicate holds (migration 0191: KYB, an active profile, the publisher's authority, a valid certificate of the exact
-    revision, editorial approval, nothing suspended, and for a regulated offering its licence check), so listing_basis
-    is certified_integration (DS-323). marks carries the two existing marks only (DS-327).
+    predicate holds (KYB, an active profile, the publisher's authority, a valid certificate of the exact revision,
+    editorial approval, nothing suspended, and for a regulated offering its licence check), so listing_basis is
+    certified_integration. marks carries the two existing marks only.
 
     """
 
@@ -64,12 +64,11 @@ class DirectoryListing:
     pricing: DirectoryListingPricing
     support: DirectoryListingSupport
     listing_basis: DirectoryListingListingBasis
-    """ certified_integration: shown on a valid certificate of the exact revision (DS-323). Clients tolerate new
-    values. """
+    """ certified_integration: shown on a valid certificate of the exact revision. Clients tolerate new values. """
     published_at: datetime.datetime
     certification: DirectoryListingCertification
     marks: DirectoryListingMarks
-    """ The two existing marks only (DS-327, Brand Bible section 51): computed, never stored or partner-typed. """
+    """ The two existing marks only: computed, never stored or partner-typed. """
 
     def to_dict(self) -> dict[str, Any]:
         object_ = self.object_

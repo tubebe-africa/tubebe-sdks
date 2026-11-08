@@ -23,8 +23,8 @@ T = TypeVar("T", bound="TradeSharing")
 
 @_attrs_define
 class TradeSharing:
-    """Who a trade you are party to is shared with, by either party (option B, CA-1): recipient, purpose, packages, dates,
-    and the reads of this trade. Nothing about either party's other trades or grants.
+    """Who a trade you are party to is shared with, by either party: recipient, purpose, packages, dates, and the reads of
+    this trade. Nothing about either party's other trades or grants.
 
     """
 

@@ -41,7 +41,7 @@ class BillingDocument:
     """The charge breakdown behind one Tubebe invoice to you: a monthly close of an EAT month, or a threshold close when
     accrued fees reached your threshold. It is not an invoice and has no legal status of its own: once issued,
     invoice_id is the one money-module invoice it breaks down (Tubebe the seller, you the buyer; its eTIMS status is the
-    invoice's, G1-D13).
+    invoice's).
 
     """
 
@@ -74,7 +74,7 @@ class BillingDocument:
     total: Money
     """ A monetary amount. `amount` is a decimal string, never a float. """
     totals_by_method: list[MethodTotal]
-    """ The method mix (R-F6). """
+    """ The method mix: the totals per funding method. """
     summary: list[BillingDocumentGroup]
     """ The charges by fee and rate: the lines of the invoice. """
     invoice_id: None | str

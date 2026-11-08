@@ -17,8 +17,8 @@ T = TypeVar("T", bound="ShipmentDriver")
 
 @_attrs_define
 class ShipmentDriver:
-    """The person of the organisation driving the shipment who is assigned to it (roadmap 11.18). A person whose only
-    access to shipments is the driver role sees, and records deliveries for, only the shipments assigned to them.
+    """The person of the organisation driving the shipment who is assigned to it. A person whose only access to shipments
+    is the driver role sees, and records deliveries for, only the shipments assigned to them.
 
     """
 

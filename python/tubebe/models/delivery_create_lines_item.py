@@ -30,7 +30,7 @@ class DeliveryCreateLinesItem:
     received_quantity: Quantity
     damaged_quantity: Quantity | Unset = UNSET
     rejection_reason: DeliveryCreateLinesItemRejectionReason | Unset = UNSET
-    """ Why part of the line was refused (G23; UBL RejectReasonCode). """
+    """ Why part of the line was refused (UBL RejectReasonCode). """
     batch: str | Unset = UNSET
     """ The batch received. When the shipment declared batches for the order line it must be one of them
     (batch_not_in_shipment); omitted, a batch-tracked line takes the only batch shipped, and several are ambiguous

@@ -25,7 +25,7 @@ T = TypeVar("T", bound="EligibleGrantee")
 
 @_attrs_define
 class EligibleGrantee:
-    """A Tubebe-registered recipient (CA-3) and, per purpose it may receive, the packages that purpose allows."""
+    """A Tubebe-registered recipient and, per purpose it may receive, the packages that purpose allows."""
 
     id: str
     object_: Literal["eligible_grantee"]

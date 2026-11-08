@@ -19,9 +19,9 @@ T = TypeVar("T", bound="IndicativeExchangeRate")
 
 @_attrs_define
 class IndicativeExchangeRate:
-    """The Central Bank of Kenya's indicative mean rate of a currency on a day (roadmap 20.26): KES per per_units units.
-    Reference data, shown beside a document's own rate and labelled "indicative"; never the rate of an order or invoice,
-    never stored on a trade, never used to convert an amount.
+    """The Central Bank of Kenya's indicative mean rate of a currency on a day: KES per per_units units. Reference data,
+    shown beside a document's own rate and labelled "indicative"; never the rate of an order or invoice, never stored on
+    a trade, never used to convert an amount.
 
     """
 

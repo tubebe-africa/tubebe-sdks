@@ -33,9 +33,9 @@ class RfiAnswers:
     join_reference: str | Unset = UNSET
     """ The Join request (set by Tubebe; never sent). """
     etims_registered: RfiAnswersEtimsRegistered | Unset = UNSET
-    """ KRA eTIMS registration (Kenya). While join_cross_border_enabled is on (ADR-EXP-02), an organisation
-    registered outside Kenya is not asked: the form has no such question, a submission does not need it, and an
-    autosave that sends it is refused (422 not_asked). """
+    """ KRA eTIMS registration (Kenya). While join_cross_border_enabled is on, an organisation registered outside
+    Kenya is not asked: the form has no such question, a submission does not need it, and an autosave that sends it
+    is refused (422 not_asked). """
     payment_preference: RfiAnswersPaymentPreference | Unset = UNSET
     other_roles: list[RfiRole] | Unset = UNSET
     """ Other roles the organisation has (not the ones asked). """

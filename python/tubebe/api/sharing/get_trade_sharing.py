@@ -63,7 +63,7 @@ def sync_detailed(
     client: AuthenticatedClient,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[TradeSharing]:
-    """Who a trade you are party to is shared with, by either party, and its reads (option B, CA-1)
+    """Who a trade you are party to is shared with, by either party, and its reads
 
     Args:
         trade_id (str):
@@ -95,7 +95,7 @@ def sync(
     client: AuthenticatedClient,
     tubebe_version: str | Unset = UNSET,
 ) -> TradeSharing | None:
-    """Who a trade you are party to is shared with, by either party, and its reads (option B, CA-1)
+    """Who a trade you are party to is shared with, by either party, and its reads
 
     Args:
         trade_id (str):
@@ -122,7 +122,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[TradeSharing]:
-    """Who a trade you are party to is shared with, by either party, and its reads (option B, CA-1)
+    """Who a trade you are party to is shared with, by either party, and its reads
 
     Args:
         trade_id (str):
@@ -152,7 +152,7 @@ async def asyncio(
     client: AuthenticatedClient,
     tubebe_version: str | Unset = UNSET,
 ) -> TradeSharing | None:
-    """Who a trade you are party to is shared with, by either party, and its reads (option B, CA-1)
+    """Who a trade you are party to is shared with, by either party, and its reads
 
     Args:
         trade_id (str):

@@ -48,7 +48,7 @@ class QuoteLink:
     funding_method: QuoteLinkFundingMethod
     """ How it is paid: a monthly invoice, or prepaid credits. """
     status: QuoteLinkStatus
-    """ sent: awaiting an answer; accepted; declined (DS-317); expired: past valid_until unanswered. """
+    """ sent: awaiting an answer; accepted; declined; expired: past valid_until unanswered. """
     valid_until: datetime.datetime
     """ The deadline to accept. """
     sent_at: datetime.datetime
@@ -62,13 +62,13 @@ class QuoteLink:
     accepted: None | QuoteLinkAcceptedType0
     """ null until accepted. """
     declined: None | QuoteLinkDeclinedType0
-    """ null until declined (DS-317). """
+    """ null until declined. """
     terms_version: str
     """ The terms an acceptance names (POST /quote/acceptance). """
     organization: QuoteLinkOrganization
     prepaid_not_available: bool | Unset = UNSET
     """ You asked to pay in advance (prepaid credits), which is not available yet: this quote is on a monthly
-    invoice (DS-319). """
+    invoice. """
     catalogue: str | Unset = UNSET
     """ The catalogue the plan's contents come from. """
     priced_at: datetime.datetime | Unset = UNSET

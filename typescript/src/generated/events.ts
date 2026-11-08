@@ -353,15 +353,15 @@ export interface EventObjects {
   "order.accepted": Schemas["Order"];
   /** POST /orders/{id}/reject */
   "order.rejected": Schemas["Order"];
-  /** POST /orders/{id}/cancel by either party, or POST /orders/{id}/close-remainder of an order with nothing delivered; data.object.cancelled_by names which (buyer or supplier; E-I1, DS-182) */
+  /** POST /orders/{id}/cancel by either party, or POST /orders/{id}/close-remainder of an order with nothing delivered; data.object.cancelled_by names which (buyer or supplier) */
   "order.cancelled": Schemas["Order"];
   /** all accepted lines delivered */
   "order.fulfilled": Schemas["Order"];
-  /** a delivery (ePOD) that changes an order's delivered quantities without completing it (CI-36) */
+  /** a delivery (ePOD) that changes an order's delivered quantities without completing it */
   "order.partially_fulfilled": Schemas["Order"];
-  /** POST /orders/{id}/close-remainder by either party of a partly delivered order: status closed, the outstanding quantities cancelled, data.object.remainder_closure says who, when and why (DS-280, DS-282) */
+  /** POST /orders/{id}/close-remainder by either party of a partly delivered order: status closed, the outstanding quantities cancelled, data.object.remainder_closure says who, when and why */
   "order.remainder_closed": Schemas["Order"];
-  /** POST /orders/{id}/promised-dates: the supplier moved a promised delivery date; data.object.promise_history keeps the earlier dates (CI-38) */
+  /** POST /orders/{id}/promised-dates: the supplier moved a promised delivery date; data.object.promise_history keeps the earlier dates */
   "order.promise_revised": Schemas["Order"];
   /** on_hand, reserved, incoming or quarantined of a stock item changed (a movement, a reservation, an accepted or cancelled purchase order); coalesced per item */
   "stock_item.updated": Schemas["StockItem"];
@@ -371,7 +371,7 @@ export interface EventObjects {
   "inventory_exception.raised": Schemas["InventoryException"];
   /** POST /inventory/reservations, or an order accepted with reserve_from_location_id (manually or automatically): one per accepted line, at its accepted quantity, channel order, order_id set, reference order_id/line_id, follows_order true */
   "stock_reservation.created": Schemas["StockReservation"];
-  /** POST /inventory/reservations/{id}/fulfil, or the dispatch of a shipment whose despatch lines carry the order line a follows_order reservation holds stock for, at its origin outlet (DS-285: by the shipper's own dispatch, or the Order Orchestrator after the carrier's) */
+  /** POST /inventory/reservations/{id}/fulfil, or the dispatch of a shipment whose despatch lines carry the order line a follows_order reservation holds stock for, at its origin outlet (by the shipper's own dispatch, or the Order Orchestrator after the carrier's) */
   "stock_reservation.fulfilled": Schemas["StockReservation"];
   /** POST /inventory/reservations/{id}/release, or (the Order Orchestrator, or the supplier's own close-remainder) once the order a follows_order reservation holds stock for is cancelled, rejected or closed */
   "stock_reservation.released": Schemas["StockReservation"];
@@ -439,7 +439,7 @@ export interface EventObjects {
   "invoice.validated": Schemas["Invoice"];
   /** tax authority rejected the invoice (never billed) */
   "invoice.rejected": Schemas["Invoice"];
-  /** payments at recheck_verified or above (an independent re-query, ADR-RAIL-02) cover amount_due; once per invoice; never from a claim, a cash declaration or a supplier acknowledgement */
+  /** payments at recheck_verified or above (an independent re-query) cover amount_due; once per invoice; never from a claim, a cash declaration or a supplier acknowledgement */
   "invoice.paid": Schemas["Invoice"];
   /** POST /invoices/{id}/void (a draft, or an invoice the tax authority rejected; never billed) */
   "invoice.voided": Schemas["Invoice"];
@@ -461,7 +461,7 @@ export interface EventObjects {
   "payment.evidence_received": Schemas["Payment"];
   /** an authenticated provider notification reports success with matching reference, amount, currency and destination (provider_confirmed; NOT paid) */
   "payment.provider_confirmed": Schemas["Payment"];
-  /** an independent re-query with Tubebes own credential agrees and covers the amount (recheck_verified): the payment is paid. A prepaid top-up (purpose prepaid_topup, DS-173) has no supplier: delivered to the payer only; R-6 creates its credit lot on this move only */
+  /** an independent re-query with Tubebes own credential agrees and covers the amount (recheck_verified): the payment is paid. A prepaid top-up (purpose prepaid_topup) has no supplier: delivered to the payer only; its credit lot is created on this move only */
   "payment.verified": Schemas["Payment"];
   /** agreeing re-queries cover part of the amount, instalments allowed (partially_verified) */
   "payment.partially_verified": Schemas["Payment"];
@@ -489,7 +489,7 @@ export interface EventObjects {
   "billing_account.updated": Schemas["BillingAccount"];
   /** a period close of an ended EAT month, or a threshold close when accrued fees reached the account's threshold (`tubebe-api billing`): the breakdown is final */
   "billing_document.closed": Schemas["BillingDocument"];
-  /** the document issued as Tubebe's invoice through the money module (`tubebe-api billing issue`): notification only, linking bdc_ to its inv_; invoice.issued is the event of record (G1-D13) */
+  /** the document issued as Tubebe's invoice through the money module (`tubebe-api billing issue`): notification only, linking bdc_ to its inv_; invoice.issued is the event of record */
   "billing_document.issued": Schemas["BillingDocument"];
   /** POST /approvals */
   "approval.requested": Schemas["Approval"];

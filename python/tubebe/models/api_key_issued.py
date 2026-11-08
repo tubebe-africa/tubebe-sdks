@@ -50,8 +50,8 @@ class ApiKeyIssued:
     revoked_at: datetime.datetime | None
     revoked_by: ApiKeyActor | None
     api_version: str
-    """ The Tubebe-Version this key's calls are served in when they send no Tubebe-Version header (DS-125): the
-    latest version when the key was made. A rolled key keeps the version of the key it replaces. """
+    """ The Tubebe-Version this key's calls are served in when they send no Tubebe-Version header: the latest
+    version when the key was made. A rolled key keeps the version of the key it replaces. """
     client_id: str
     """ The OAuth client ID (the key's ID). """
     token_url: str

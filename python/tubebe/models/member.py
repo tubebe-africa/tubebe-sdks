@@ -41,9 +41,9 @@ class Member:
     removed_at: datetime.datetime | Unset = UNSET
     identity_sync: MemberIdentitySync | Unset = UNSET
     """ After a removal: whether Tubebe ID has been updated (the person's account disabled, never deleted, and its
-    organisation cleared; their sessions ended). A person still in another organisation (DS-225) keeps their account
-    and sessions for it; if this was their home organisation, the home moves to another of theirs. pending when it
-    could not be reached; the removal stands either way. """
+    organisation cleared; their sessions ended). A person still in another organisation keeps their account and
+    sessions for it; if this was their home organisation, the home moves to another of theirs. pending when it could
+    not be reached; the removal stands either way. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

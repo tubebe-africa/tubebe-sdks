@@ -70,7 +70,7 @@ class Consignment:
     order_ids: list[str] | Unset = UNSET
     cancellation_reason: None | str | Unset = UNSET
     incoterm: Incoterm | None | Unset = UNSET
-    """ Roadmap 20.25: the Incoterm of the sale; null without one. Fixed once the consignment is ready. """
+    """ The Incoterm of the sale; null without one. Fixed once the consignment is ready. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

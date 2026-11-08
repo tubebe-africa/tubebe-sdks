@@ -14,7 +14,7 @@ T = TypeVar("T", bound="InvoiceCreateLinesItemTaxExemption")
 
 @_attrs_define
 class InvoiceCreateLinesItemTaxExemption:
-    """Required when the tax class is A (exempt) or C (zero-rated) (G4)."""
+    """Required when the tax class is A (exempt) or C (zero-rated)."""
 
     code: str
     """ Exemption reason code (UBL BT-121; eTIMS where applicable). """

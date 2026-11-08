@@ -58,8 +58,8 @@ class TraceEvent:
     event_type: TraceEventEventType
     action: TraceEventAction
     biz_step: BizStep
-    """ CBV 2.0 business steps. shipping and stocking (ADR-EXP-02) are recorded only as a consignment's onward
-    events, while trace_onward_legs_enabled is on: stocking with sellable_accessible is "on shelf". """
+    """ CBV 2.0 business steps. shipping and stocking are recorded only as a consignment's onward events, while
+    trace_onward_legs_enabled is on: stocking with sellable_accessible is "on shelf". """
     event_time: datetime.datetime
     time_zone_offset: str
     recorded_at: datetime.datetime
@@ -83,9 +83,8 @@ class TraceEvent:
     ) = UNSET
     note: None | str | Unset = UNSET
     onward: bool | Unset = UNSET
-    """ Recorded on the consignment after the buyer's receipt closed it (ADR-EXP-02: onward distribution, a
-    distribution centre's or store's receipt, on shelf). Shown in the owner's trace and EPCIS only, never in a
-    shared view. """
+    """ Recorded on the consignment after the buyer's receipt closed it (onward distribution: a distribution
+    centre's or store's receipt, on shelf). Shown in the owner's trace and EPCIS only, never in a shared view. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

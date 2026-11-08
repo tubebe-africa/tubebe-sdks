@@ -66,11 +66,11 @@ def sync_detailed(
     """Your own membership, roles and what you may do now (people only)
 
      For a person signed in to Tubebe ID (the Workspace): their membership of the organisation, their
-    roles (DS-215) and the effective scopes (the token's scopes within the roles and the organisation's
+    roles and the effective scopes (the token's scopes within the roles and the organisation's
     contract). Machine clients have no membership (403 person_required). With X-Tubebe-Organization, the
-    membership of the selected organisation (DS-225). recipient says whether the organisation is itself
-    a registered recipient of shared data, and of which kind (DS-231: a finance partner, insurer,
-    regulator or auditor sees its own menu and dashboard).
+    membership of the selected organisation. recipient says whether the organisation is itself a
+    registered recipient of shared data, and of which kind (a finance partner, insurer, regulator or
+    auditor sees its own menu and dashboard).
 
     Args:
         tubebe_version (str | Unset):
@@ -105,11 +105,11 @@ def sync(
     """Your own membership, roles and what you may do now (people only)
 
      For a person signed in to Tubebe ID (the Workspace): their membership of the organisation, their
-    roles (DS-215) and the effective scopes (the token's scopes within the roles and the organisation's
+    roles and the effective scopes (the token's scopes within the roles and the organisation's
     contract). Machine clients have no membership (403 person_required). With X-Tubebe-Organization, the
-    membership of the selected organisation (DS-225). recipient says whether the organisation is itself
-    a registered recipient of shared data, and of which kind (DS-231: a finance partner, insurer,
-    regulator or auditor sees its own menu and dashboard).
+    membership of the selected organisation. recipient says whether the organisation is itself a
+    registered recipient of shared data, and of which kind (a finance partner, insurer, regulator or
+    auditor sees its own menu and dashboard).
 
     Args:
         tubebe_version (str | Unset):
@@ -139,11 +139,11 @@ async def asyncio_detailed(
     """Your own membership, roles and what you may do now (people only)
 
      For a person signed in to Tubebe ID (the Workspace): their membership of the organisation, their
-    roles (DS-215) and the effective scopes (the token's scopes within the roles and the organisation's
+    roles and the effective scopes (the token's scopes within the roles and the organisation's
     contract). Machine clients have no membership (403 person_required). With X-Tubebe-Organization, the
-    membership of the selected organisation (DS-225). recipient says whether the organisation is itself
-    a registered recipient of shared data, and of which kind (DS-231: a finance partner, insurer,
-    regulator or auditor sees its own menu and dashboard).
+    membership of the selected organisation. recipient says whether the organisation is itself a
+    registered recipient of shared data, and of which kind (a finance partner, insurer, regulator or
+    auditor sees its own menu and dashboard).
 
     Args:
         tubebe_version (str | Unset):
@@ -176,11 +176,11 @@ async def asyncio(
     """Your own membership, roles and what you may do now (people only)
 
      For a person signed in to Tubebe ID (the Workspace): their membership of the organisation, their
-    roles (DS-215) and the effective scopes (the token's scopes within the roles and the organisation's
+    roles and the effective scopes (the token's scopes within the roles and the organisation's
     contract). Machine clients have no membership (403 person_required). With X-Tubebe-Organization, the
-    membership of the selected organisation (DS-225). recipient says whether the organisation is itself
-    a registered recipient of shared data, and of which kind (DS-231: a finance partner, insurer,
-    regulator or auditor sees its own menu and dashboard).
+    membership of the selected organisation. recipient says whether the organisation is itself a
+    registered recipient of shared data, and of which kind (a finance partner, insurer, regulator or
+    auditor sees its own menu and dashboard).
 
     Args:
         tubebe_version (str | Unset):

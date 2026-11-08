@@ -65,6 +65,9 @@ def sync_detailed(
 ) -> Response[IntegrationException]:
     """An integration exception
 
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
+
     Args:
         exception_id (str):
         tubebe_version (str | Unset):
@@ -97,6 +100,9 @@ def sync(
 ) -> IntegrationException | None:
     """An integration exception
 
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
+
     Args:
         exception_id (str):
         tubebe_version (str | Unset):
@@ -123,6 +129,9 @@ async def asyncio_detailed(
     tubebe_version: str | Unset = UNSET,
 ) -> Response[IntegrationException]:
     """An integration exception
+
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         exception_id (str):
@@ -153,6 +162,9 @@ async def asyncio(
     tubebe_version: str | Unset = UNSET,
 ) -> IntegrationException | None:
     """An integration exception
+
+     While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
+    answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         exception_id (str):

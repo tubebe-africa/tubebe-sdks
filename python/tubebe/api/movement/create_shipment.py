@@ -72,9 +72,9 @@ def sync_detailed(
 ) -> Response[Shipment]:
     """Book a shipment for accepted orders (emits shipment.booked, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         idempotency_key (str | Unset):
@@ -111,9 +111,9 @@ def sync(
 ) -> Shipment | None:
     """Book a shipment for accepted orders (emits shipment.booked, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         idempotency_key (str | Unset):
@@ -145,9 +145,9 @@ async def asyncio_detailed(
 ) -> Response[Shipment]:
     """Book a shipment for accepted orders (emits shipment.booked, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         idempotency_key (str | Unset):
@@ -182,9 +182,9 @@ async def asyncio(
 ) -> Shipment | None:
     """Book a shipment for accepted orders (emits shipment.booked, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         idempotency_key (str | Unset):

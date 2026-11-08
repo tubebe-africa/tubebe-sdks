@@ -34,14 +34,14 @@ class DeliveryCreate:
     status: DeliveryCreateStatus
     proof: ProofOfDelivery
     """ Evidence captured at handover. At least one proof method is required; the consignee's delivery code (otp) is
-    the strongest and the preferred one (DS-021). """
+    the strongest and the preferred one. """
     delivered_at: datetime.datetime | Unset = UNSET
     lines: list[DeliveryCreateLinesItem] | Unset = UNSET
     failure_reason: DeliveryCreateFailureReason | Unset = UNSET
     notes: str | Unset = UNSET
     receiver_location_id: str | Unset = UNSET
     """ Where the goods were received, when not at the shipment's destination: one of the consignee's locations. The
-    geofence is checked against it (G23). """
+    geofence is checked against it. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

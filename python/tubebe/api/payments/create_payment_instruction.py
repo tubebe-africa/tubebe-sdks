@@ -90,23 +90,23 @@ def sync_detailed(
 
      Moves the payment to awaiting_payment. An instruction is never evidence of payment. Class A3 with a
     mandatory human approval (Tubebe-Approval); AI agent credentials may not call it. mpesa_stk and
-    card_checkout are asynchronous (DS-173; ADR-RAIL-09): the payer (the buyer) sends only the contact
-    the method needs (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused);
-    the request commits the queued instruction, the sealed contact and the provider attempt together and
-    answers 202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
+    card_checkout are asynchronous: the payer (the buyer) sends only the contact the method needs
+    (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused); the request
+    commits the queued instruction, the sealed contact and the provider attempt together and answers
+    202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
     /payments/{payment_id}). The approval never carries the contact: request it without payer_phone or
     payer_email (422 personal_data_not_allowed otherwise); the call is compared with it without them. A
-    NEW ATTEMPT (DS-174 E-1; automatic re-initiation stays disabled): on a payment that already had an
-    mpesa_stk or card_checkout attempt, the payer may start another one only when the provider's own
-    answer confirmed the latest attempt final and unpaid (payment.initiation.terminal,
-    new_attempt_allowed: Tubebe's STK Query or Paystack Verify, or the provider refusing the request;
-    local expiry or an unknown outcome never does), nothing was received, and the request is a fresh
-    instruction: an Idempotency-Key never used for this payment. The new attempt gets its own number
-    (attempt_no), reference and sealed contact, and the payment returns to awaiting_payment. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (channel not
-    enabled: payment_initiation_enabled off - production - or the contact keys or a collection account
-    not configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required,
-    404 not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
+    NEW ATTEMPT (automatic re-initiation stays disabled): on a payment that already had an mpesa_stk or
+    card_checkout attempt, the payer may start another one only when the provider's own answer confirmed
+    the latest attempt final and unpaid (payment.initiation.terminal, new_attempt_allowed: Tubebe's STK
+    Query or Paystack Verify, or the provider refusing the request; local expiry or an unknown outcome
+    never does), nothing was received, and the request is a fresh instruction: an Idempotency-Key never
+    used for this payment. The new attempt gets its own number (attempt_no), reference and sealed
+    contact, and the payment returns to awaiting_payment. Errors: 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 mode_disabled (channel not enabled:
+    payment_initiation_enabled off - production - or the contact keys or a collection account not
+    configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required, 404
+    not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
     invalid_state, 409 previous_attempt_not_terminal (the latest attempt is not confirmed final by the
     provider), 409 new_attempt_not_allowed (money was reported, the payment is closed, under a money
     review or expired), 409 instruction_not_fresh (the Idempotency-Key was already used for an attempt
@@ -159,23 +159,23 @@ def sync(
 
      Moves the payment to awaiting_payment. An instruction is never evidence of payment. Class A3 with a
     mandatory human approval (Tubebe-Approval); AI agent credentials may not call it. mpesa_stk and
-    card_checkout are asynchronous (DS-173; ADR-RAIL-09): the payer (the buyer) sends only the contact
-    the method needs (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused);
-    the request commits the queued instruction, the sealed contact and the provider attempt together and
-    answers 202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
+    card_checkout are asynchronous: the payer (the buyer) sends only the contact the method needs
+    (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused); the request
+    commits the queued instruction, the sealed contact and the provider attempt together and answers
+    202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
     /payments/{payment_id}). The approval never carries the contact: request it without payer_phone or
     payer_email (422 personal_data_not_allowed otherwise); the call is compared with it without them. A
-    NEW ATTEMPT (DS-174 E-1; automatic re-initiation stays disabled): on a payment that already had an
-    mpesa_stk or card_checkout attempt, the payer may start another one only when the provider's own
-    answer confirmed the latest attempt final and unpaid (payment.initiation.terminal,
-    new_attempt_allowed: Tubebe's STK Query or Paystack Verify, or the provider refusing the request;
-    local expiry or an unknown outcome never does), nothing was received, and the request is a fresh
-    instruction: an Idempotency-Key never used for this payment. The new attempt gets its own number
-    (attempt_no), reference and sealed contact, and the payment returns to awaiting_payment. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (channel not
-    enabled: payment_initiation_enabled off - production - or the contact keys or a collection account
-    not configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required,
-    404 not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
+    NEW ATTEMPT (automatic re-initiation stays disabled): on a payment that already had an mpesa_stk or
+    card_checkout attempt, the payer may start another one only when the provider's own answer confirmed
+    the latest attempt final and unpaid (payment.initiation.terminal, new_attempt_allowed: Tubebe's STK
+    Query or Paystack Verify, or the provider refusing the request; local expiry or an unknown outcome
+    never does), nothing was received, and the request is a fresh instruction: an Idempotency-Key never
+    used for this payment. The new attempt gets its own number (attempt_no), reference and sealed
+    contact, and the payment returns to awaiting_payment. Errors: 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 mode_disabled (channel not enabled:
+    payment_initiation_enabled off - production - or the contact keys or a collection account not
+    configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required, 404
+    not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
     invalid_state, 409 previous_attempt_not_terminal (the latest attempt is not confirmed final by the
     provider), 409 new_attempt_not_allowed (money was reported, the payment is closed, under a money
     review or expired), 409 instruction_not_fresh (the Idempotency-Key was already used for an attempt
@@ -223,23 +223,23 @@ async def asyncio_detailed(
 
      Moves the payment to awaiting_payment. An instruction is never evidence of payment. Class A3 with a
     mandatory human approval (Tubebe-Approval); AI agent credentials may not call it. mpesa_stk and
-    card_checkout are asynchronous (DS-173; ADR-RAIL-09): the payer (the buyer) sends only the contact
-    the method needs (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused);
-    the request commits the queued instruction, the sealed contact and the provider attempt together and
-    answers 202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
+    card_checkout are asynchronous: the payer (the buyer) sends only the contact the method needs
+    (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused); the request
+    commits the queued instruction, the sealed contact and the provider attempt together and answers
+    202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
     /payments/{payment_id}). The approval never carries the contact: request it without payer_phone or
     payer_email (422 personal_data_not_allowed otherwise); the call is compared with it without them. A
-    NEW ATTEMPT (DS-174 E-1; automatic re-initiation stays disabled): on a payment that already had an
-    mpesa_stk or card_checkout attempt, the payer may start another one only when the provider's own
-    answer confirmed the latest attempt final and unpaid (payment.initiation.terminal,
-    new_attempt_allowed: Tubebe's STK Query or Paystack Verify, or the provider refusing the request;
-    local expiry or an unknown outcome never does), nothing was received, and the request is a fresh
-    instruction: an Idempotency-Key never used for this payment. The new attempt gets its own number
-    (attempt_no), reference and sealed contact, and the payment returns to awaiting_payment. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (channel not
-    enabled: payment_initiation_enabled off - production - or the contact keys or a collection account
-    not configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required,
-    404 not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
+    NEW ATTEMPT (automatic re-initiation stays disabled): on a payment that already had an mpesa_stk or
+    card_checkout attempt, the payer may start another one only when the provider's own answer confirmed
+    the latest attempt final and unpaid (payment.initiation.terminal, new_attempt_allowed: Tubebe's STK
+    Query or Paystack Verify, or the provider refusing the request; local expiry or an unknown outcome
+    never does), nothing was received, and the request is a fresh instruction: an Idempotency-Key never
+    used for this payment. The new attempt gets its own number (attempt_no), reference and sealed
+    contact, and the payment returns to awaiting_payment. Errors: 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 mode_disabled (channel not enabled:
+    payment_initiation_enabled off - production - or the contact keys or a collection account not
+    configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required, 404
+    not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
     invalid_state, 409 previous_attempt_not_terminal (the latest attempt is not confirmed final by the
     provider), 409 new_attempt_not_allowed (money was reported, the payment is closed, under a money
     review or expired), 409 instruction_not_fresh (the Idempotency-Key was already used for an attempt
@@ -290,23 +290,23 @@ async def asyncio(
 
      Moves the payment to awaiting_payment. An instruction is never evidence of payment. Class A3 with a
     mandatory human approval (Tubebe-Approval); AI agent credentials may not call it. mpesa_stk and
-    card_checkout are asynchronous (DS-173; ADR-RAIL-09): the payer (the buyer) sends only the contact
-    the method needs (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused);
-    the request commits the queued instruction, the sealed contact and the provider attempt together and
-    answers 202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
+    card_checkout are asynchronous: the payer (the buyer) sends only the contact the method needs
+    (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused); the request
+    commits the queued instruction, the sealed contact and the provider attempt together and answers
+    202; a worker sends the attempt once, and payment.initiation shows how far it got (GET
     /payments/{payment_id}). The approval never carries the contact: request it without payer_phone or
     payer_email (422 personal_data_not_allowed otherwise); the call is compared with it without them. A
-    NEW ATTEMPT (DS-174 E-1; automatic re-initiation stays disabled): on a payment that already had an
-    mpesa_stk or card_checkout attempt, the payer may start another one only when the provider's own
-    answer confirmed the latest attempt final and unpaid (payment.initiation.terminal,
-    new_attempt_allowed: Tubebe's STK Query or Paystack Verify, or the provider refusing the request;
-    local expiry or an unknown outcome never does), nothing was received, and the request is a fresh
-    instruction: an Idempotency-Key never used for this payment. The new attempt gets its own number
-    (attempt_no), reference and sealed contact, and the payment returns to awaiting_payment. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (channel not
-    enabled: payment_initiation_enabled off - production - or the contact keys or a collection account
-    not configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required,
-    404 not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
+    NEW ATTEMPT (automatic re-initiation stays disabled): on a payment that already had an mpesa_stk or
+    card_checkout attempt, the payer may start another one only when the provider's own answer confirmed
+    the latest attempt final and unpaid (payment.initiation.terminal, new_attempt_allowed: Tubebe's STK
+    Query or Paystack Verify, or the provider refusing the request; local expiry or an unknown outcome
+    never does), nothing was received, and the request is a fresh instruction: an Idempotency-Key never
+    used for this payment. The new attempt gets its own number (attempt_no), reference and sealed
+    contact, and the payment returns to awaiting_payment. Errors: 403 mode_disabled while
+    payments_core_enabled is off (production: off). 403 mode_disabled (channel not enabled:
+    payment_initiation_enabled off - production - or the contact keys or a collection account not
+    configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required, 404
+    not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409
     invalid_state, 409 previous_attempt_not_terminal (the latest attempt is not confirmed final by the
     provider), 409 new_attempt_not_allowed (money was reported, the payment is closed, under a money
     review or expired), 409 instruction_not_fresh (the Idempotency-Key was already used for an attempt

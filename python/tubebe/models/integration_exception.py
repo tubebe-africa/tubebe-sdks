@@ -58,10 +58,10 @@ T = TypeVar("T", bound="IntegrationException")
 
 @_attrs_define
 class IntegrationException:
-    """Something a connector could not sync, which a person or a rule must resolve (design section 3.7). It names the
-    connection and direction, the business document by type and number, the stage it failed at, a catalogued code, whose
-    fault it is (source) with the source system's own code kept verbatim, the Tubebe objects involved and the
-    connector's stored message by reference. Trade documents only: never a payment.
+    """Something a connector could not sync, which a person or a rule must resolve. It names the connection and direction,
+    the business document by type and number, the stage it failed at, a catalogued code, whose fault it is (source) with
+    the source system's own code kept verbatim, the Tubebe objects involved and the connector's stored message by
+    reference. Trade documents only: never a payment.
 
     """
 
@@ -86,7 +86,7 @@ class IntegrationException:
     detail: str
     """ What went wrong, for a person. """
     source: IntegrationExceptionSource
-    """ Whose fault it is (CI-29): Tubebe, the connector, or the external system. """
+    """ Whose fault it is: Tubebe, the connector, or the external system. """
     source_code: None | str
     """ The external system's own error code, verbatim. """
     related: list[str]

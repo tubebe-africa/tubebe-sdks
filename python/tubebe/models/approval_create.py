@@ -30,8 +30,8 @@ class ApprovalCreate:
     /payments/{id}/instructions), payment.cash_declare (POST /payments/{id}/cash-declarations),
     payment.confirm_receipt (POST /payments/{id}/confirm-receipt), payment_destination.create (POST /payment-
     destinations), payment_destination.change (POST /payment-destinations/{id}/versions). payment.create,
-    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail,
-    R2-B.1, ADR-RAIL-07). New actions may be added. """
+    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail).
+    New actions may be added. """
     target_id: str | Unset = UNSET
     """ Required for actions on an existing object (invoice.issue, trading_terms.update and end,
     webhook_endpoint.update and delete); omitted for create actions and approval_policy.update. """
@@ -39,7 +39,7 @@ class ApprovalCreate:
     """ The body the operation will receive. Required for create and change actions; optional for trading_terms.end;
     not allowed for invoice.issue and webhook_endpoint.delete. Its fields keep the classes of the operation's own
     body (identifiers.mpesa_phone of a payment destination is C3); the approval stores and shows those masked
-    (Approval.payload, DS-207). """
+    (Approval.payload). """
     reason: str | Unset = UNSET
     metadata: Metadata | Unset = UNSET
     """ Up to 50 caller-defined string pairs for your own references. Never interpreted by Tubebe. """

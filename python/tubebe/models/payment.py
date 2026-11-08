@@ -36,38 +36,37 @@ T = TypeVar("T", bound="Payment")
 
 @_attrs_define
 class Payment:
-    """The Payment trade object (ADR-RAIL-01): one object from request to reconciliation, visible to its buyer and supplier
-    only. It links to the trade (trade_id, once a trade exists) and optionally the invoice. A payment never completes a
-    trade and never changes its value or GTV (ADR-TRD-01).
+    """The Payment trade object: one object from request to reconciliation, visible to its buyer and supplier only. It
+    links to the trade (trade_id, once a trade exists) and optionally the invoice. A payment never completes a trade and
+    never changes its value or GTV.
 
     """
 
     id: str
     object_: Literal["payment"]
     mode: PaymentMode
-    """ ADR-RAIL-01 section 2. Chosen by the server from the flags of the payer, the payee and the environment; a
-    preferred_mode is a hint only. Each mode has its own feature flag, off in production. tubebe_revenue (DS-173): a
-    prepaid top-up paid into Tubebe's own revenue account (never the client-collection account); never chosen for a
-    trade payment. """
+    """ Chosen by the server from the flags of the payer, the payee and the environment; a preferred_mode is a hint
+    only. Each mode has its own feature flag, off in production. tubebe_revenue: a prepaid top-up paid into Tubebe's
+    own revenue account (never the client-collection account); never chosen for a trade payment. """
     purpose: PaymentPurpose
-    """ trade - an invoice or a trade between a buyer and a supplier; prepaid_topup (DS-173, R-6) - a prepaid
-    service-credit top-up paid to Tubebe: the payer is buyer_id, there is no supplier, invoice or trade. Started by
-    the billing top-up flow, never by POST /payments. fee_invoice (migration 0160) - a payment of the payer's month-
-    end Tubebe invoice (invoice_id) to Tubebe's seller organisation (supplier_id), into Tubebe's revenue account;
-    started by POST /billing/invoices/{invoice_id}/payments, never by POST /payments. """
+    """ trade - an invoice or a trade between a buyer and a supplier; prepaid_topup - a prepaid service-credit top-
+    up paid to Tubebe: the payer is buyer_id, there is no supplier, invoice or trade. Started by the billing top-up
+    flow, never by POST /payments. fee_invoice - a payment of the payer's month-end Tubebe invoice (invoice_id) to
+    Tubebe's seller organisation (supplier_id), into Tubebe's revenue account; started by POST
+    /billing/invoices/{invoice_id}/payments, never by POST /payments. """
     status: PaymentStatus
-    """ ADR-RAIL-01 section 3. Paid from recheck_verified (an independent re-query agrees); settled = matched on a
-    bank or provider statement; pending_review (timeout, outage, unknown result, conflicting evidence, late money)
-    is never paid. disputed, refunded and reversed arrive with W1-2b. Clients must tolerate new values. """
+    """ Paid from recheck_verified (an independent re-query agrees); settled = matched on a bank or provider
+    statement; pending_review (timeout, outage, unknown result, conflicting evidence, late money) is never paid.
+    disputed, refunded and reversed arrive in a later release. Clients must tolerate new values. """
     status_label: Label
-    """ User-facing text in English and Kiswahili (advised register """
+    """ User-facing text in English and Kiswahili. Never shown by colour alone. """
     evidence_tier: EvidenceTier | None
     """ The highest tier recorded for the payment; null before any evidence. """
     buyer_id: str
     supplier_id: None | str
     """ The payee organisation; null for a prepaid top-up (Tubebe is the payee). """
     trade_id: None | str
-    """ The one trade ID (DS-156), set once and never changed. """
+    """ The one trade ID, set once and never changed. """
     invoice_id: None | str
     amount: Money
     """ A monetary amount. `amount` is a decimal string, never a float. """

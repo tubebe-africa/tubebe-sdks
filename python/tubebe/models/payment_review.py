@@ -21,14 +21,14 @@ T = TypeVar("T", bound="PaymentReview")
 
 @_attrs_define
 class PaymentReview:
-    """Why a payment is in pending_review, and its bounded inquiry (ADR-RAIL-01 section 3a). It is never paid while here."""
+    """Why a payment is in pending_review, and its bounded inquiry. It is never paid while here."""
 
     reason: PaymentReviewReason
     """ late_after_attempt_terminal - a confirmation for a provider attempt the provider had already confirmed
-    final, or that a newer attempt superseded (DS-174 E-3): a person decides, it is never paid by itself;
-    duplicate_payment - money confirmed for an invoice another payment already paid (G1-TM-11.2);
-    late_after_resolution - evidence arrived after a reviewed resolution (a new review, never an overturn, TM-11.1);
-    late_after_failure - success after a definitive failure (rule R3). """
+    final, or that a newer attempt superseded: a person decides, it is never paid by itself; duplicate_payment -
+    money confirmed for an invoice another payment already paid; late_after_resolution - evidence arrived after a
+    reviewed resolution (a new review, never an overturn); late_after_failure - success after a definitive failure.
+    """
     since: datetime.datetime
     inquiry_attempts: int | Unset = UNSET
     next_inquiry_at: datetime.datetime | None | Unset = UNSET

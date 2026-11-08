@@ -117,12 +117,11 @@ def sync_detailed(
 ) -> Response[DirectoryListingList]:
     """The Partner Directory: published listings (public projection)
 
-     Publicly eligible listings only (the publication predicate, migration 0191: certified for the exact
-    revision, DS-323), as the allowlisted public projection: no contacts, organisation IDs, drafts or
-    review reasons. Sorted by name, then ID: no ownership, popularity or sponsorship factor. Public
-    reads write no per-call audit row (hourly counts instead). While partner_directory_public_enabled is
-    off this operation answers 404 exactly as an unknown path (text, not a problem), before any
-    authentication or database call.
+     Publicly eligible listings only (certified for the exact revision), as the allowlisted public
+    projection: no contacts, organisation IDs, drafts or review reasons. Sorted by name, then ID: no
+    ownership, popularity or sponsorship factor. Public reads write no per-call audit row (hourly counts
+    instead). While partner_directory_public_enabled is off this operation answers 404 exactly as an
+    unknown path (text, not a problem), before any authentication or database call.
 
     Args:
         type_ (ListingType | Unset): The kind of listing. Which types an organisation may create
@@ -181,12 +180,11 @@ def sync(
 ) -> DirectoryListingList | None:
     """The Partner Directory: published listings (public projection)
 
-     Publicly eligible listings only (the publication predicate, migration 0191: certified for the exact
-    revision, DS-323), as the allowlisted public projection: no contacts, organisation IDs, drafts or
-    review reasons. Sorted by name, then ID: no ownership, popularity or sponsorship factor. Public
-    reads write no per-call audit row (hourly counts instead). While partner_directory_public_enabled is
-    off this operation answers 404 exactly as an unknown path (text, not a problem), before any
-    authentication or database call.
+     Publicly eligible listings only (certified for the exact revision), as the allowlisted public
+    projection: no contacts, organisation IDs, drafts or review reasons. Sorted by name, then ID: no
+    ownership, popularity or sponsorship factor. Public reads write no per-call audit row (hourly counts
+    instead). While partner_directory_public_enabled is off this operation answers 404 exactly as an
+    unknown path (text, not a problem), before any authentication or database call.
 
     Args:
         type_ (ListingType | Unset): The kind of listing. Which types an organisation may create
@@ -240,12 +238,11 @@ async def asyncio_detailed(
 ) -> Response[DirectoryListingList]:
     """The Partner Directory: published listings (public projection)
 
-     Publicly eligible listings only (the publication predicate, migration 0191: certified for the exact
-    revision, DS-323), as the allowlisted public projection: no contacts, organisation IDs, drafts or
-    review reasons. Sorted by name, then ID: no ownership, popularity or sponsorship factor. Public
-    reads write no per-call audit row (hourly counts instead). While partner_directory_public_enabled is
-    off this operation answers 404 exactly as an unknown path (text, not a problem), before any
-    authentication or database call.
+     Publicly eligible listings only (certified for the exact revision), as the allowlisted public
+    projection: no contacts, organisation IDs, drafts or review reasons. Sorted by name, then ID: no
+    ownership, popularity or sponsorship factor. Public reads write no per-call audit row (hourly counts
+    instead). While partner_directory_public_enabled is off this operation answers 404 exactly as an
+    unknown path (text, not a problem), before any authentication or database call.
 
     Args:
         type_ (ListingType | Unset): The kind of listing. Which types an organisation may create
@@ -302,12 +299,11 @@ async def asyncio(
 ) -> DirectoryListingList | None:
     """The Partner Directory: published listings (public projection)
 
-     Publicly eligible listings only (the publication predicate, migration 0191: certified for the exact
-    revision, DS-323), as the allowlisted public projection: no contacts, organisation IDs, drafts or
-    review reasons. Sorted by name, then ID: no ownership, popularity or sponsorship factor. Public
-    reads write no per-call audit row (hourly counts instead). While partner_directory_public_enabled is
-    off this operation answers 404 exactly as an unknown path (text, not a problem), before any
-    authentication or database call.
+     Publicly eligible listings only (certified for the exact revision), as the allowlisted public
+    projection: no contacts, organisation IDs, drafts or review reasons. Sorted by name, then ID: no
+    ownership, popularity or sponsorship factor. Public reads write no per-call audit row (hourly counts
+    instead). While partner_directory_public_enabled is off this operation answers 404 exactly as an
+    unknown path (text, not a problem), before any authentication or database call.
 
     Args:
         type_ (ListingType | Unset): The kind of listing. Which types an organisation may create

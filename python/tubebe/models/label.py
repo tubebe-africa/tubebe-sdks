@@ -14,7 +14,7 @@ T = TypeVar("T", bound="Label")
 
 @_attrs_define
 class Label:
-    """User-facing text in English and Kiswahili (advised register"""
+    """User-facing text in English and Kiswahili. Never shown by colour alone."""
 
     en: str
     sw: str

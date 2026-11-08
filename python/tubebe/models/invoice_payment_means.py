@@ -24,8 +24,8 @@ T = TypeVar("T", bound="InvoicePaymentMeans")
 
 @_attrs_define
 class InvoicePaymentMeans:
-    """How to pay (G7; UBL PaymentMeans BT-81–84; eTIMS pmtTyCd; ISO 20022 CdtrAcct). Quote remittance_reference as the
-    payment reference.
+    """How to pay (UBL PaymentMeans BT-81–84; eTIMS pmtTyCd; ISO 20022 CdtrAcct). Quote remittance_reference as the payment
+    reference.
 
     """
 

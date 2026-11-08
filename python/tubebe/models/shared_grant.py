@@ -46,8 +46,7 @@ class SharedGrant:
     period_to: datetime.datetime | None
     include_future: bool
     counterparty: DirectoryParty | None
-    """ coverage counterparty: the organisation whose trades with the grantor are shared (migration 0088); null
-    otherwise. """
+    """ coverage counterparty: the organisation whose trades with the grantor are shared; null otherwise. """
     trade_count: int | None
     status: SharedGrantStatus
     granted_at: datetime.datetime

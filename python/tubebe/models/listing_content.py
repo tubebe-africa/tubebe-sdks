@@ -48,7 +48,7 @@ class ListingContent:
     """ An https URL with a DNS host name (no IP literal, no internationalised or punycode label, no user
     information, no port). """
     version_digest: str | Unset = UNSET
-    """ The release digest you declare; never public in P1A. """
+    """ The release digest you declare; not public at present. """
 
     def to_dict(self) -> dict[str, Any]:
         slug = self.slug

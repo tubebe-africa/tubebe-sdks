@@ -42,15 +42,14 @@ class Entitlements:
 
     object_: Literal["entitlements"]
     plan: EntitlementsPlan
-    """ growth, enterprise and regulated_government are priced for the Mid launch (DS-306) and not sold at Entry
-    (DS-118). """
+    """ growth, enterprise and regulated_government are priced for a later launch stage and not sold yet. """
     state: EntitlementsState
-    """ Governed account states. pending (DS-317): a prepaid-credits contract made from a quote before its first
-    verified top-up; only billing (the top-up) and reads of own data until the top-up makes it active, and nothing
-    is rated. restricted: no new commitments or bookings, running operations continue. suspended and terminated:
-    reads and export of own data only, plus issuing a recall (POST /recalls, a safety action); a suspended (not
-    terminated) account also finishes the deliveries already on the road when the suspension took effect (POST
-    /deliveries, POST /files, POST /shipments/{shipment_id}/tracking-events for those shipments only). """
+    """ Governed account states. pending: a prepaid-credits contract made from a quote before its first verified
+    top-up; only billing (the top-up) and reads of own data until the top-up makes it active, and nothing is rated.
+    restricted: no new commitments or bookings, running operations continue. suspended and terminated: reads and
+    export of own data only, plus issuing a recall (POST /recalls, a safety action); a suspended (not terminated)
+    account also finishes the deliveries already on the road when the suspension took effect (POST /deliveries, POST
+    /files, POST /shipments/{shipment_id}/tracking-events for those shipments only). """
     capabilities: list[EntitlementsCapabilitiesItem]
     scopes: list[str]
     """ The API scopes the capabilities entitle. A key may hold fewer. """
@@ -70,7 +69,7 @@ class Entitlements:
     billing_exemption: BillingExemption | Unset = UNSET
     """ Present when the organisation is billing-exempt now: its usage is measured and reconciled like everyone's,
     but never billed (usage records inside the exemption carry billing_exempt). Set and lifted only by Tubebe, as an
-    owner decision, audited; an organisation cannot change it. Absent when the organisation is billed normally. """
+    audited decision; an organisation cannot change it. Absent when the organisation is billed normally. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

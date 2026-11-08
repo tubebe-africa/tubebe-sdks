@@ -30,10 +30,10 @@ T = TypeVar("T", bound="Trade")
 
 @_attrs_define
 class Trade:
-    """One qualifying trade (DS-156): established when an order is accepted; completed when it is fulfilled, when its
-    remainder is closed, or when it is cancelled after goods were delivered (delivered goods stay a trade, at their
-    delivered value); cancelled with an order that delivered nothing. Every document of the trade links to it while
-    keeping its own ID. Visible to the buyer and the supplier; the linked IDs are those the caller can see.
+    """One qualifying trade: established when an order is accepted; completed when it is fulfilled, when its remainder is
+    closed, or when it is cancelled after goods were delivered (delivered goods stay a trade, at their delivered value);
+    cancelled with an order that delivered nothing. Every document of the trade links to it while keeping its own ID.
+    Visible to the buyer and the supplier; the linked IDs are those the caller can see.
 
     """
 
@@ -52,23 +52,21 @@ class Trade:
     order_number: None | str | Unset = UNSET
     """ The buyer's PO number of the trade's order (Order.number); null when the buyer gave none. """
     buyer: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     supplier: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     value: Money | None | Unset = UNSET
     """ Accepted goods value excluding tax; null while an accepted line is unpriced. Never restated. """
     delivered_value: Money | None | Unset = UNSET
-    """ Delivered goods value excluding tax: delivered quantity × unit price per line, rounded per line (CI-34).
-    Live while the trade is open, fixed when it ends (once): the value GTV recognises (DS-146). Null while a line
-    with delivered goods is unpriced. """
+    """ Delivered goods value excluding tax: delivered quantity × unit price per line, rounded per line. Live while
+    the trade is open, fixed when it ends (once): the value GTV recognises. Null while a line with delivered goods
+    is unpriced. """
     completed_at: datetime.datetime | None | Unset = UNSET
     cancelled_at: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

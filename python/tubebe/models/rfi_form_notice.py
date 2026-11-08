@@ -15,7 +15,7 @@ T = TypeVar("T", bound="RfiFormNotice")
 @_attrs_define
 class RfiFormNotice:
     version: str
-    """ The notice to show (docs/architecture/network-join/notice.md); recorded with the submission. """
+    """ The notice to show; recorded with the submission. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

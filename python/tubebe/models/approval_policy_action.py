@@ -31,16 +31,16 @@ class ApprovalPolicyAction:
     /payments/{id}/instructions), payment.cash_declare (POST /payments/{id}/cash-declarations),
     payment.confirm_receipt (POST /payments/{id}/confirm-receipt), payment_destination.create (POST /payment-
     destinations), payment_destination.change (POST /payment-destinations/{id}/versions). payment.create,
-    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail,
-    R2-B.1, ADR-RAIL-07). New actions may be added. """
+    payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail).
+    New actions may be added. """
     action_class: ActionClass
-    """ AI Action Class (AI Action Policy §3): a0 search, a1 recommend, a2 draft, a3 legal/financial/egress, a4
-    destructive or security. """
+    """ AI Action Class: a0 search, a1 recommend, a2 draft, a3 legal/financial/egress, a4 destructive or security.
+    """
     method: ApprovalPolicyActionMethod
     path: str
     scope: str
     timeout_hours: int
-    """ How long a request waits for a decision, and an approval for its use (DS-067). """
+    """ How long a request waits for a decision, and an approval for its use. """
     required: bool
     """ Whether this organisation has a rule for it (an approval at every amount, or above an amount band). """
     selectable: bool | Unset = UNSET

@@ -47,10 +47,10 @@ class ConsignmentInput:
     """ The buyer's specification (or your profile) for this consignment. """
     order_ids: list[str] | Unset = UNSET
     incoterm: Incoterm | Unset = UNSET
-    """ An Incoterms® 2020 rule with its named place (roadmap 20.25; international_trade_terms_enabled; off, a
-    request that carries one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a
-    custodian, an owner, a price or a payment because of it. On a consignment the trace shows where risk passes
-    under it (risk_transfer). """
+    """ An Incoterms® 2020 rule with its named place (international_trade_terms_enabled; off, a request that carries
+    one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a custodian, an owner, a
+    price or a payment because of it. On a consignment the trace shows where risk passes under it (risk_transfer).
+    """
 
     def to_dict(self) -> dict[str, Any]:
         number = self.number

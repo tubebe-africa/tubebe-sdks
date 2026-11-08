@@ -33,7 +33,7 @@ class UsageRecord:
     environment: str
     occurred_at: datetime.datetime
     trade_ids: list[str] | Unset = UNSET
-    """ The trades the milestone belongs to (DS-156). """
+    """ The trades the milestone belongs to. """
     billing_exempt: bool | Unset = UNSET
     """ The record falls inside one of your billing-exemption periods: measured and reconciled, never billed. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

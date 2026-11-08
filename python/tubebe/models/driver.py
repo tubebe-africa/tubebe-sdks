@@ -19,8 +19,8 @@ T = TypeVar("T", bound="Driver")
 
 @_attrs_define
 class Driver:
-    """A person of your organisation holding the driver role, as a dispatcher assigning a shipment sees them (roadmap
-    11.18): the address only, not their other roles.
+    """A person of your organisation holding the driver role, as a dispatcher assigning a shipment sees them: the address
+    only, not their other roles.
 
     """
 

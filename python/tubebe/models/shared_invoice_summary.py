@@ -34,8 +34,8 @@ T = TypeVar("T", bound="SharedInvoiceSummary")
 @_attrs_define
 class SharedInvoiceSummary:
     """Invoice summary: numbers, dates, totals, status and eTIMS validation. lines only with the opt-in invoice_lines
-    package (unit prices, CA-4); payment only with payment_status. Shared only when every trade the invoice bills is
-    covered by the grant.
+    package (unit prices); payment only with payment_status. Shared only when every trade the invoice bills is covered
+    by the grant.
 
     """
 

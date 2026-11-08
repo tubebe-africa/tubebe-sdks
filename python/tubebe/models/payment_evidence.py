@@ -63,10 +63,10 @@ class PaymentEvidence:
     payment_id: str
     kind: PaymentEvidenceKind
     tier: EvidenceTier
-    """ ADR-RAIL-02, in increasing order of trust. Only recheck_verified and statement_reconciled can make a payment
-    paid. """
+    """ The evidence tiers, in increasing order of trust. Only recheck_verified and statement_reconciled can make a
+    payment paid. """
     tier_label: Label
-    """ User-facing text in English and Kiswahili (advised register """
+    """ User-facing text in English and Kiswahili. Never shown by colour alone. """
     source: PaymentEvidenceSource
     amount: Money
     """ A monetary amount. `amount` is a decimal string, never a float. """

@@ -41,7 +41,7 @@ class OrderLine:
     line_total: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     promised_delivery_date: datetime.date | Unset = UNSET
-    """ Set by the supplier on acceptance (G22). """
+    """ Set by the supplier on acceptance. """
     batch: str | Unset = UNSET
     """ The batch (lot) of this line, when known: requested by the buyer, or allocated by the supplier on
     acceptance. Despatch lines for it must carry this batch. """

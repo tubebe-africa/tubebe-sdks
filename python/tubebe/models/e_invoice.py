@@ -45,7 +45,7 @@ class EInvoice:
     original_e_invoice_id: None | str
     """ Credit notes only: always issued through the same solution as this original. """
     state: EInvoiceState
-    """ Fiscal state (G1 advisory D8). Clients must tolerate unknown values. Only `accepted` means validated by KRA.
+    """ Fiscal state. Clients must tolerate unknown values. Only `accepted` means validated by KRA.
     `not_submitted`: frozen and checked, waiting for its route (no invoice number yet). `queued`: numbered on its
     solution, waiting to be sent. `submitting`: sent (or being processed by the integrator), no answer yet.
     `unknown`: sent without a definitive answer (for example a timeout): Tubebe reconciles it with evidence before

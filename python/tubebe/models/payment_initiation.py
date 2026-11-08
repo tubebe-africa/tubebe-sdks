@@ -34,17 +34,17 @@ T = TypeVar("T", bound="PaymentInitiation")
 
 @_attrs_define
 class PaymentInitiation:
-    """The asynchronous initiation of an M-Pesa prompt or a card checkout (DS-173; ADR-RAIL-09), separate from the
-    payment's status: it says whether the request reached the provider, never whether money moved. queued - committed,
-    nothing sent yet; sending - the worker holds it; sent - the provider accepted it (not evidence of payment); failed -
-    nothing reached the payer; unknown - it may have been sent and no answer came (it is never sent again; the
-    provider's callback, Tubebe's re-query or a review resolves the payment); cancelled - withdrawn before it was sent.
-    A payment may carry more than one provider attempt (DS-174 E-1): never automatically and never two open at once;
-    initiation shows the latest. A new attempt is possible only when the provider's own answer (Tubebe's status inquiry:
-    STK Query or Paystack Verify, or the provider refusing the request) confirmed the previous one final and unpaid
-    (terminal; local expiry or an unknown outcome never does), or, for a Paystack card checkout only, once its checkout
-    has expired (3 days after it was sent) and Tubebe's final Verify found no payment (DS-212), and only on the payer's
-    fresh instruction (POST /payments/{payment_id}/instructions with a new Idempotency-Key).
+    """The asynchronous initiation of an M-Pesa prompt or a card checkout, separate from the payment's status: it says
+    whether the request reached the provider, never whether money moved. queued - committed, nothing sent yet; sending -
+    the worker holds it; sent - the provider accepted it (not evidence of payment); failed - nothing reached the payer;
+    unknown - it may have been sent and no answer came (it is never sent again; the provider's callback, Tubebe's re-
+    query or a review resolves the payment); cancelled - withdrawn before it was sent. A payment may carry more than one
+    provider attempt: never automatically and never two open at once; initiation shows the latest. A new attempt is
+    possible only when the provider's own answer (Tubebe's status inquiry: STK Query or Paystack Verify, or the provider
+    refusing the request) confirmed the previous one final and unpaid (terminal; local expiry or an unknown outcome
+    never does), or, for a Paystack card checkout only, once its checkout has expired (3 days after it was sent) and
+    Tubebe's final Verify found no payment, and only on the payer's fresh instruction (POST
+    /payments/{payment_id}/instructions with a new Idempotency-Key).
 
     """
 
@@ -53,11 +53,10 @@ class PaymentInitiation:
     """ The provider attempt's number on its payment (1, then 2.. for each new attempt; at most 9: the STK account
     reference of attempt n > 1 is the collection reference plus n). """
     terminal: None | PaymentInitiationTerminalType1
-    """ That this attempt is final and unpaid: the provider's own confirmation (DS-174 E-1), Tubebe's request
-    journal proving it was never sent to the provider (DS-181 (1)), or, for a Paystack card checkout only, its
-    checkout's expiry followed by Tubebe's final Verify finding no payment (DS-212 (2)); null while it is not. An
-    attempt whose sending started and got no answer is never final here, except a card checkout once it has expired.
-    """
+    """ That this attempt is final and unpaid: the provider's own confirmation, Tubebe's request journal proving it
+    was never sent to the provider, or, for a Paystack card checkout only, its checkout's expiry followed by
+    Tubebe's final Verify finding no payment; null while it is not. An attempt whose sending started and got no
+    answer is never final here, except a card checkout once it has expired. """
     new_attempt_allowed: bool
     """ Whether the payer may start a new attempt now (the latest attempt is final by the provider's answer, proven
     never sent, or ended by its card checkout's expiry, nothing was received, the payment is open). """
@@ -74,8 +73,8 @@ class PaymentInitiation:
     """ card_checkout: the Paystack hosted checkout, to the payer only and only while the payment awaits payment and
     the checkout has not expired (opening it shows the payer's e-mail; it never carries the e-mail itself). Null in
     events, for the supplier, once purged, and once the checkout has expired: 3 days after sent_at (Paystack's
-    authorization_url lifetime, written 2026-10-22; DS-212 (3)), even before the attempt shows terminal. Present and
-    null, never omitted. """
+    authorization_url lifetime, written 2026-10-22), even before the attempt shows terminal. Present and null, never
+    omitted. """
     sent_at: datetime.datetime | None
     updated_at: datetime.datetime
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

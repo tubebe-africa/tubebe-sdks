@@ -68,11 +68,11 @@ def sync_detailed(
 ) -> Response[WebhookDelivery]:
     """Send a delivery again whatever its outcome (webhook debugger; sandbox)
 
-     The webhook debugger (roadmap 10.5): queues a `succeeded` or `failed` delivery again, due at once,
-    with a fresh 72-hour retry window, as it was recorded (same event `id`). Only while the debugger is
-    on for your organisation (the sandbox; production answers `403 mode_disabled`, because a receiver
-    that does not deduplicate on the event `id` would process a business event twice), for an enabled
-    endpoint and an event within the 90-day replay window. Closed to AI agent credentials.
+     The webhook debugger: queues a `succeeded` or `failed` delivery again, due at once, with a fresh
+    72-hour retry window, as it was recorded (same event `id`). Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`, because a receiver that does not
+    deduplicate on the event `id` would process a business event twice), for an enabled endpoint and an
+    event within the 90-day replay window. Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):
@@ -109,11 +109,11 @@ def sync(
 ) -> WebhookDelivery | None:
     """Send a delivery again whatever its outcome (webhook debugger; sandbox)
 
-     The webhook debugger (roadmap 10.5): queues a `succeeded` or `failed` delivery again, due at once,
-    with a fresh 72-hour retry window, as it was recorded (same event `id`). Only while the debugger is
-    on for your organisation (the sandbox; production answers `403 mode_disabled`, because a receiver
-    that does not deduplicate on the event `id` would process a business event twice), for an enabled
-    endpoint and an event within the 90-day replay window. Closed to AI agent credentials.
+     The webhook debugger: queues a `succeeded` or `failed` delivery again, due at once, with a fresh
+    72-hour retry window, as it was recorded (same event `id`). Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`, because a receiver that does not
+    deduplicate on the event `id` would process a business event twice), for an enabled endpoint and an
+    event within the 90-day replay window. Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):
@@ -145,11 +145,11 @@ async def asyncio_detailed(
 ) -> Response[WebhookDelivery]:
     """Send a delivery again whatever its outcome (webhook debugger; sandbox)
 
-     The webhook debugger (roadmap 10.5): queues a `succeeded` or `failed` delivery again, due at once,
-    with a fresh 72-hour retry window, as it was recorded (same event `id`). Only while the debugger is
-    on for your organisation (the sandbox; production answers `403 mode_disabled`, because a receiver
-    that does not deduplicate on the event `id` would process a business event twice), for an enabled
-    endpoint and an event within the 90-day replay window. Closed to AI agent credentials.
+     The webhook debugger: queues a `succeeded` or `failed` delivery again, due at once, with a fresh
+    72-hour retry window, as it was recorded (same event `id`). Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`, because a receiver that does not
+    deduplicate on the event `id` would process a business event twice), for an enabled endpoint and an
+    event within the 90-day replay window. Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):
@@ -184,11 +184,11 @@ async def asyncio(
 ) -> WebhookDelivery | None:
     """Send a delivery again whatever its outcome (webhook debugger; sandbox)
 
-     The webhook debugger (roadmap 10.5): queues a `succeeded` or `failed` delivery again, due at once,
-    with a fresh 72-hour retry window, as it was recorded (same event `id`). Only while the debugger is
-    on for your organisation (the sandbox; production answers `403 mode_disabled`, because a receiver
-    that does not deduplicate on the event `id` would process a business event twice), for an enabled
-    endpoint and an event within the 90-day replay window. Closed to AI agent credentials.
+     The webhook debugger: queues a `succeeded` or `failed` delivery again, due at once, with a fresh
+    72-hour retry window, as it was recorded (same event `id`). Only while the debugger is on for your
+    organisation (the sandbox; production answers `403 mode_disabled`, because a receiver that does not
+    deduplicate on the event `id` would process a business event twice), for an enabled endpoint and an
+    event within the 90-day replay window. Closed to AI agent credentials.
 
     Args:
         endpoint_id (str):

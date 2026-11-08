@@ -70,8 +70,8 @@ def sync_detailed(
      Accepts the quote on its link, once: the link is used up (by an acceptance or a decline). Records
     the acceptance (the contact Tubebe sent it to, the terms_version shown, the time) and moves the
     request for information to accepted, in one transaction. Creates no organisation, contract or
-    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract
-    (DS-313). 409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
+    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract.
+    409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
     quote_link_gone as for GET /quote; 422 when terms_version is not the one GET /quote shows. The token
     as for GET /quote, or as "token" in the body. Audited (the network range, never the address or the
     token). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
@@ -111,8 +111,8 @@ def sync(
      Accepts the quote on its link, once: the link is used up (by an acceptance or a decline). Records
     the acceptance (the contact Tubebe sent it to, the terms_version shown, the time) and moves the
     request for information to accepted, in one transaction. Creates no organisation, contract or
-    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract
-    (DS-313). 409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
+    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract.
+    409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
     quote_link_gone as for GET /quote; 422 when terms_version is not the one GET /quote shows. The token
     as for GET /quote, or as "token" in the body. Audited (the network range, never the address or the
     token). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
@@ -147,8 +147,8 @@ async def asyncio_detailed(
      Accepts the quote on its link, once: the link is used up (by an acceptance or a decline). Records
     the acceptance (the contact Tubebe sent it to, the terms_version shown, the time) and moves the
     request for information to accepted, in one transaction. Creates no organisation, contract or
-    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract
-    (DS-313). 409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
+    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract.
+    409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
     quote_link_gone as for GET /quote; 422 when terms_version is not the one GET /quote shows. The token
     as for GET /quote, or as "token" in the body. Audited (the network range, never the address or the
     token). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
@@ -186,8 +186,8 @@ async def asyncio(
      Accepts the quote on its link, once: the link is used up (by an acceptance or a decline). Records
     the acceptance (the contact Tubebe sent it to, the terms_version shown, the time) and moves the
     request for information to accepted, in one transaction. Creates no organisation, contract or
-    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract
-    (DS-313). 409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
+    charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract.
+    409 quote_accepted when it was already accepted, quote_declined when it was declined; 410
     quote_link_gone as for GET /quote; 422 when terms_version is not the one GET /quote shows. The token
     as for GET /quote, or as "token" in the body. Audited (the network range, never the address or the
     token). While quotes_enabled is off this operation answers 404 exactly as an unknown path.

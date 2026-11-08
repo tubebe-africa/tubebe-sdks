@@ -14,13 +14,12 @@ T = TypeVar("T", bound="ApprovalPayloadType0")
 
 @_attrs_define
 class ApprovalPayloadType0:
-    """The request body the operation must receive (null when it takes none), as the approver sees it: C0 to C2 values only
-    (DS-207). A body field the operation's contract classes secret, C3 or C4 (the M-Pesa phone of a payment
-    destination), and, when your organisation is a sole trader, a field raised to C3 for one (a destination's
-    display_name and bank account_number), is masked: a phone or number becomes <field>_last3 (its last three
-    characters, for example identifiers.mpesa_phone_last3), anything else is left out. The call must still carry the
-    full approved values: the approval is bound to the full body by a keyed digest, so any other value is refused (409
-    approval_mismatch).
+    """The request body the operation must receive (null when it takes none), as the approver sees it: C0 to C2 values
+    only. A body field the operation's contract classes secret, C3 or C4 (the M-Pesa phone of a payment destination),
+    and, when your organisation is a sole trader, a field raised to C3 for one (a destination's display_name and bank
+    account_number), is masked: a phone or number becomes <field>_last3 (its last three characters, for example
+    identifiers.mpesa_phone_last3), anything else is left out. The call must still carry the full approved values: the
+    approval is bound to the full body by a keyed digest, so any other value is refused (409 approval_mismatch).
 
     """
 

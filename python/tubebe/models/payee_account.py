@@ -22,11 +22,10 @@ class PayeeAccount:
     scheme: PayeeAccountScheme
     identifier: str | Unset = UNSET
     """ Account number, IBAN, paybill or till number. Required in a request (422 otherwise) and always returned,
-    except to an AI agent credential, which gets identifier_last3 instead (agent projection, MCP threat model R-06).
-    """
+    except to an AI agent credential, which gets identifier_last3 instead (agent projection). """
     identifier_last3: str | Unset = UNSET
     """ Only in responses to an AI agent credential, in place of identifier: its last three characters (agent
-    projection, R-06). """
+    projection). """
     name: str | Unset = UNSET
     bank_code: str | Unset = UNSET
     """ Bank and branch code, or BIC. """

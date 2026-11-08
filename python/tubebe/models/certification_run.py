@@ -41,10 +41,10 @@ T = TypeVar("T", bound="CertificationRun")
 @_attrs_define
 class CertificationRun:
     """A certification run of one listing revision, bound to its content digest, its solution version (version_digest) and
-    its declared scopes (ADR-P4). Its results come from the certification harness (13.4) or are recorded by Tubebe;
-    every control is pass or fail against DS-113's pilot thresholds, stored with the run, and the run passes only when
-    every applicable control passes. readiness is advisory and never a certification. A passed run's report is valid for
-    review for 14 days (DS-111; status expired after that).
+    its declared scopes. Its results come from the certification harness or are recorded by Tubebe; every control is
+    pass or fail against the pilot thresholds, stored with the run, and the run passes only when every applicable
+    control passes. readiness is advisory and never a certification. A passed run's report is valid for review for 14
+    days (status expired after that).
 
     """
 
@@ -57,12 +57,12 @@ class CertificationRun:
     scopes: list[str]
     profile: list[CertificationProfile]
     publisher: bool
-    """ CC-24 (supply chain) applies: a software listing. """
+    """ The supply-chain certification control applies: a software listing. """
     regulated: bool
-    """ CC-R1..CC-R6 apply: a payments, lending or insurance offering (DS-329). """
+    """ The regulated-offering certification controls apply: a payments, lending or insurance offering. """
     controls_catalogue: str
     thresholds: CertificationRunThresholds
-    """ DS-113's pilot values this run is judged by. """
+    """ The pilot values this run is judged by. """
     status: CertificationRunStatus
     evidence_file_ids: list[str]
     version: int
@@ -74,7 +74,7 @@ class CertificationRun:
     report_valid_until: datetime.datetime | Unset = UNSET
     results: list[ControlResult] | Unset = UNSET
     readiness: CertificationRunReadiness | Unset = UNSET
-    """ Advisory only (ADR-P4 2.2); never stored on a listing, never public, never a threshold. """
+    """ Advisory only; never stored on a listing, never public, never a threshold. """
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id

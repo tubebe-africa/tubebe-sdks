@@ -38,13 +38,13 @@ class InvoiceCreateLinesItem:
     """ With order_id: the order line this line bills. A commercial invoice never bills more of an order line than
     its invoiceable quantity, counted over every invoice not void (drafts included) less issued credit notes: the
     delivered quantity, or the accepted one under invoice_basis accepted (422 exceeds_invoiceable_quantity on
-    lines[n].quantity.value, DS-284; must_match_ordered_unit on lines[n].quantity.unit). Checked again when the
-    invoice is issued. """
+    lines[n].quantity.value; must_match_ordered_unit on lines[n].quantity.unit). Checked again when the invoice is
+    issued. """
     tax_code: str | Unset = UNSET
     discount: InvoiceCreateLinesItemDiscount | Unset = UNSET
-    """ A rate (percent of the line's gross) or an amount; never more than the gross (G6). """
+    """ A rate (percent of the line's gross) or an amount; never more than the gross. """
     tax_exemption: InvoiceCreateLinesItemTaxExemption | Unset = UNSET
-    """ Required when the tax class is A (exempt) or C (zero-rated) (G4). """
+    """ Required when the tax class is A (exempt) or C (zero-rated). """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

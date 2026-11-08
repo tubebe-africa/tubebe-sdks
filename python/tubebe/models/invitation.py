@@ -46,7 +46,7 @@ class Invitation:
     status: InvitationStatus
     expires_at: datetime.datetime
     invited_by: InvitationInvitedBy
-    """ member: an administrator of your organisation; staff: Tubebe (the first administrator, DS-214). """
+    """ member: an administrator of your organisation; staff: Tubebe (the first administrator). """
     created_at: datetime.datetime
     accepted_at: datetime.datetime | Unset = UNSET
     member_id: str | Unset = UNSET

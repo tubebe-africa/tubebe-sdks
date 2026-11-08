@@ -42,7 +42,7 @@ T = TypeVar("T", bound="Order")
 @_attrs_define
 class Order:
     """A purchase order from buyer to supplier. The supplier's acceptance is the order response. Conversational drafts
-    (WhatsApp, AI assistance) are held outside the Order object; an Order exists only once the buyer confirms (DS-123).
+    (WhatsApp, AI assistance) are held outside the Order object; an Order exists only once the buyer confirms.
 
     """
 
@@ -51,35 +51,32 @@ class Order:
     buyer_id: str
     supplier_id: str
     status: OrderStatus
-    """ submitted → accepted | rejected; accepted → partially_fulfilled → fulfilled. closed (added 2026-10-25,
-    DS-282; "Closed short" in the Workspace): the remainder of a partly delivered order was closed (close-
-    remainder), so it ended with part delivered; its lines show the delivered and cancelled quantities. Cancellable
-    until fulfilled, never while a shipment of it is open (409 shipment_in_flight); a partly delivered order is
-    closed, not cancelled (cancelling one is deprecated: 409 use_close_remainder from 2027-10-25). Clients must
-    tolerate new values. """
+    """ submitted → accepted | rejected; accepted → partially_fulfilled → fulfilled. closed (added 2026-10-25;
+    "Closed short" in the Workspace): the remainder of a partly delivered order was closed (close-remainder), so it
+    ended with part delivered; its lines show the delivered and cancelled quantities. Cancellable until fulfilled,
+    never while a shipment of it is open (409 shipment_in_flight); a partly delivered order is closed, not cancelled
+    (cancelling one is deprecated: 409 use_close_remainder from 2027-10-25). Clients must tolerate new values. """
     lines: list[OrderLine]
     currency: str
     created_at: datetime.datetime
     number: str | Unset = UNSET
     """ Buyer's PO number. """
     buyer: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     supplier: CounterpartySummary | Unset = UNSET
-    """ A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory
-    profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that
-    profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent
-    credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the
-    same way. """
+    """ A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that
+    GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
+    tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
+    projection; a sole trader's name is personal data). Your own organisation appears the same way. """
     ship_to_location_id: str | Unset = UNSET
     requested_delivery_date: datetime.date | Unset = UNSET
     promised_delivery_date: datetime.date | Unset = UNSET
-    """ The supplier's promise, set on acceptance (G22; UBL PromisedDeliveryPeriod). """
+    """ The supplier's promise, set on acceptance (UBL PromisedDeliveryPeriod). """
     trade_id: None | str | Unset = UNSET
-    """ The canonical trade ID (DS-156), assigned when the supplier accepts the order. """
+    """ The canonical trade ID, assigned when the supplier accepts the order. """
     total: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     channel: OrderChannel | Unset = UNSET
@@ -88,35 +85,34 @@ class Order:
     """ The supplier's note to the buyer, given on acceptance (for example what was left out and when it is back in
     stock). Both parties see it; order.accepted carries it. """
     cancellation_reason: str | Unset = UNSET
-    """ Why the order was cancelled (G21). """
+    """ Why the order was cancelled. """
     cancelled_by: OrderCancelledBy | Unset = UNSET
-    """ Which party cancelled the order: a party role, never a person (E-I1, DS-182). Present once the order is
-    cancelled; order.cancelled events logged before it was added (2026-10-21) do not carry it. """
+    """ Which party cancelled the order: a party role, never a person. Present once the order is cancelled;
+    order.cancelled events logged before it was added (2026-10-21) do not carry it. """
     trading_terms_id: None | str | Unset = UNSET
     """ The supplier's trading terms for this buyer in force when the order was placed; null when there were none.
     """
     payment_terms: PaymentTerms | Unset = UNSET
-    """ Payment terms (G7; UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
+    """ Payment terms (UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
     given. """
     auto_acceptance: OrderAutoAcceptance | Unset = UNSET
     """ Present when the supplier's trading terms accept orders automatically. pending: the Order Orchestrator will
     accept the order in full on the supplier's behalf within seconds (order.accepted). accepted: it did. held: the
     order was left for the supplier to answer; reasons say why and are shown to the supplier only. """
     invoice_basis: OrderInvoiceBasis | Unset = UNSET
-    """ What the supplier may invoice per line (DS-284): delivered (the delivered quantity), or accepted (the
-    accepted quantity, less what was closed) when the order was placed under trading terms that invoice on
-    acceptance and that the buyer agreed to. """
+    """ What the supplier may invoice per line: delivered (the delivered quantity), or accepted (the accepted
+    quantity, less what was closed) when the order was placed under trading terms that invoice on acceptance and
+    that the buyer agreed to. """
     remainder_closure: OrderRemainderClosure | Unset = UNSET
-    """ Who closed the order's remainder, when and why (DS-280; POST /orders/{id}/close-remainder). """
+    """ Who closed the order's remainder, when and why (POST /orders/{id}/close-remainder). """
     incoterm: Incoterm | Unset = UNSET
-    """ An Incoterms® 2020 rule with its named place (roadmap 20.25; international_trade_terms_enabled; off, a
-    request that carries one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a
-    custodian, an owner, a price or a payment because of it. On a consignment the trace shows where risk passes
-    under it (risk_transfer). """
-    exchange_rate: str | Unset = UNSET
-    """ Roadmap 20.26: on an order in a currency other than KES, the rate the buyer stated, as KES per one unit of
-    currency, with exchange_rate_date. Shown with the order; no amount is ever converted with it. Absent when none.
+    """ An Incoterms® 2020 rule with its named place (international_trade_terms_enabled; off, a request that carries
+    one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a custodian, an owner, a
+    price or a payment because of it. On a consignment the trace shows where risk passes under it (risk_transfer).
     """
+    exchange_rate: str | Unset = UNSET
+    """ On an order in a currency other than KES, the rate the buyer stated, as KES per one unit of currency, with
+    exchange_rate_date. Shown with the order; no amount is ever converted with it. Absent when none. """
     exchange_rate_date: datetime.date | Unset = UNSET
     """ The date of exchange_rate. """
     promise_history: list[OrderPromiseRevision] | Unset = UNSET
@@ -127,8 +123,8 @@ class Order:
     metadata: Metadata | Unset = UNSET
     """ Up to 50 caller-defined string pairs for your own references. Never interpreted by Tubebe. """
     origin: ObjectOrigin | Unset = UNSET
-    """ Which of your connections created this object (CI-17): set when the write sent the `Tubebe-Connection`
-    header. Shown to the connection's own organisation only (never to a counterparty); absent otherwise. """
+    """ Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown
+    to the connection's own organisation only (never to a counterparty); absent otherwise. """
     updated_at: datetime.datetime | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

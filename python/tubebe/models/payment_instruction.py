@@ -43,14 +43,14 @@ class PaymentInstruction:
     status: PaymentInstructionStatus
     """ queued - an M-Pesa prompt or card checkout accepted for sending, nothing sent yet (follow
     payment.initiation); outcome_unknown - the provider outcome is not known yet; the payment can be neither
-    cancelled nor expired meanwhile (ADR-RAIL-01 section 3a). """
+    cancelled nor expired meanwhile. """
     attempt_no: int
-    """ Provider attempt number on the payment (DS-174 E-1: 2 or more for a new attempt after a provider-confirmed
-    final one); the provider reference is recorded before each call. """
+    """ Provider attempt number on the payment (2 or more for a new attempt after a provider-confirmed final one);
+    the provider reference is recorded before each call. """
     payee_display_name: str
     """ The name the payer should see on the M-Pesa prompt or bank screen. """
     display_text: Label
-    """ User-facing text in English and Kiswahili (advised register """
+    """ User-facing text in English and Kiswahili. Never shown by colour alone. """
     created_at: datetime.datetime
     provider_reference: None | str | Unset = UNSET
     """ CheckoutRequestID, OriginatorConversationID, Jenga or Paystack reference of the current attempt. """

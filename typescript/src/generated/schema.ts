@@ -32,7 +32,7 @@ export interface paths {
         };
         /**
          * What your organisation's contract entitles it to
-         * @description Plan, account state, capabilities (products), the API scopes they unlock, every workspace area with what unlocks it, and allowances. The same entitlements govern the API and the workspace (roadmap 7.1). The response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract entitles.
+         * @description Plan, account state, capabilities (products), the API scopes they unlock, every workspace area with what unlocks it, and allowances. The same entitlements govern the API and the workspace. The response header Tubebe-Effective-Scopes lists the calling key's scopes that the contract entitles.
          */
         get: operations["getEntitlements"];
         put?: never;
@@ -145,9 +145,9 @@ export interface paths {
         };
         /**
          * Resolve a Trade Address (acme@tubebe, acme.orders@tubebe)
-         * @description Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase form (DS-095).
-         *     The holder's legal name (the registered business name for sole traders) is returned for active addresses (DS-099).
-         *     Unknown, reserved, revoked and cooling-off labels all return 404. Addresses of organisations that have left the network return 410 `organization_left_network` for 12 months (DS-100).
+         * @description Input is case-insensitive and folded to lowercase; responses always use the canonical lowercase form.
+         *     The holder's legal name (the registered business name for sole traders) is returned for active addresses.
+         *     Unknown, reserved, revoked and cooling-off labels all return 404. Addresses of organisations that have left the network return 410 `organization_left_network` for 12 months.
          *     URL-encode the `@` if your client requires it.
          */
         get: operations["resolveTradeAddress"];
@@ -406,7 +406,7 @@ export interface paths {
         put?: never;
         /**
          * Agree to the supplier's invoice-on-acceptance terms (buyer only; emits trading_terms.updated)
-         * @description DS-284: accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed. The buyer of active terms with invoice_basis accepted agrees here; orders it places from then on are invoiced on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their basis. Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the buyer; 409 nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when they have ended. Refused to AI agent credentials.
+         * @description Accepted quantities are invoiceable only where invoice on acceptance is explicitly agreed. The buyer of active terms with invoice_basis accepted agrees here; orders it places from then on are invoiced on their accepted quantity (Order.invoice_basis accepted), orders already placed keep their basis. Agreeing again answers with the terms as they are. 403 not_permitted for anyone but the buyer; 409 nothing_to_agree when the terms invoice on the delivered quantity; 409 invalid_state when they have ended. Refused to AI agent credentials.
          */
         post: operations["agreeTradingTermsInvoiceBasis"];
         delete?: never;
@@ -464,7 +464,7 @@ export interface paths {
         put?: never;
         /**
          * Supplier accepts an order in full or in part (emits order.accepted, a billable milestone)
-         * @description While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional chargeable workflow without coverage of its fee is declined before anything is written: 409 coverage_required, with the reason; top up, or arrange credit terms, and retry.
+         * @description While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow without coverage of its fee is declined before anything is written: 409 coverage_required, with the reason; top up, or arrange credit terms, and retry.
          */
         post: operations["acceptOrder"];
         delete?: never;
@@ -501,9 +501,9 @@ export interface paths {
         put?: never;
         /**
          * Buyer or supplier cancels an order before it is fulfilled (emits order.cancelled)
-         * @description Either party, while the order is submitted, accepted or partially fulfilled. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception (DS-283): record the delivery of goods on the road first (its ePOD is always accepted), and have a booked shipment cancelled by its shipper. What was still outstanding on each line becomes its cancelled_quantity.
+         * @description Either party, while the order is submitted, accepted or partially fulfilled. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception: record the delivery of goods on the road first (its ePOD is always accepted), and have a booked shipment cancelled by its shipper. What was still outstanding on each line becomes its cancelled_quantity.
          *
-         *     Deprecated for a partly delivered order (DS-281): use POST /orders/{order_id}/close-remainder, which keeps the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months' notice), cancelling a partially_fulfilled order still works and the answer carries Deprecation and Sunset; the delivered goods stay a completed trade at their delivered value. From the sunset it is refused with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or accepted orders.
+         *     Deprecated for a partly delivered order: use POST /orders/{order_id}/close-remainder, which keeps the delivered part (status closed). Until the sunset, 2027-10-25T00:00:00Z (12 months' notice), cancelling a partially_fulfilled order still works and the answer carries Deprecation and Sunset; the delivered goods stay a completed trade at their delivered value. From the sunset it is refused with 409 use_close_remainder. SDKs: branch on the code; nothing changes for submitted or accepted orders.
          */
         post: operations["cancelOrder"];
         delete?: never;
@@ -523,7 +523,7 @@ export interface paths {
         put?: never;
         /**
          * Buyer or supplier closes what is still outstanding on an order, keeping what was delivered (emits order.remainder_closed)
-         * @description DS-280: either party ends an accepted or partly delivered order whose remainder will not come. Every line's outstanding quantity becomes its cancelled_quantity. When something was delivered the order becomes closed ("Closed short", DS-282) and its trade completes at its delivered value (Trade.delivered_value): order.remainder_closed goes to both parties. When nothing was delivered it is a cancellation (status cancelled, order.cancelled, the trade cancelled). remainder_closure records who, when and why. What was still incoming at the buyer's outlet is cleared, and the reservations that follow the order are released. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception (DS-283), 409 invalid_state for any other status.
+         * @description Either party ends an accepted or partly delivered order whose remainder will not come. Every line's outstanding quantity becomes its cancelled_quantity. When something was delivered the order becomes closed ("Closed short") and its trade completes at its delivered value (Trade.delivered_value): order.remainder_closed goes to both parties. When nothing was delivered it is a cancellation (status cancelled, order.cancelled, the trade cancelled). remainder_closure records who, when and why. What was still incoming at the buyer's outlet is cleared, and the reservations that follow the order are released. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched, in transit or in exception, 409 invalid_state for any other status.
          */
         post: operations["closeOrderRemainder"];
         delete?: never;
@@ -543,7 +543,7 @@ export interface paths {
         put?: never;
         /**
          * Supplier revises promised delivery dates after acceptance (emits order.promise_revised)
-         * @description CI-38 (DS-233, "the remainder will follow"): the supplier moves the order's promised_delivery_date, a line's, or both, on an accepted or partly delivered order, with a reason. Quantities never change here. Each change is added to promise_history with the date it replaced, and both parties are told. 403 not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past, nothing_outstanding (a line already delivered or closed), promised_delivery_date_or_lines.
+         * @description "The remainder will follow": the supplier moves the order's promised_delivery_date, a line's, or both, on an accepted or partly delivered order, with a reason. Quantities never change here. Each change is added to promise_history with the date it replaced, and both parties are told. 403 not_permitted for the buyer; 409 invalid_state for any other status; 422 in_the_past, nothing_outstanding (a line already delivered or closed), promised_delivery_date_or_lines.
          */
         post: operations["reviseOrderPromisedDates"];
         delete?: never;
@@ -567,7 +567,7 @@ export interface paths {
         put?: never;
         /**
          * Book a shipment for accepted orders (emits shipment.booked, a billable milestone)
-         * @description While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional chargeable workflow without coverage of its fee is declined before anything is written: 409 coverage_required, with the reason; top up, or arrange credit terms, and retry.
+         * @description While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow without coverage of its fee is declined before anything is written: 409 coverage_required, with the reason; top up, or arrange credit terms, and retry.
          */
         post: operations["createShipment"];
         delete?: never;
@@ -765,7 +765,7 @@ export interface paths {
         put?: never;
         /**
          * Record the handover with proof (emits delivery.completed, a billable milestone, or delivery.failed)
-         * @description Any party of a dispatched shipment records it: completed, partially_completed or failed. A completed delivery without lines receives what the despatch lines carried, or, for a shipment without despatch lines, everything outstanding on its orders: refused with 422 lines_required while another shipment of those orders is open (DS-278; list the lines received, with status partially_completed for a shortfall; Shipment.open_order_lines lists what is open). A delivery for an order that is no longer open adds nothing to it. Deliveries already on the road never stop: while your account is suspended you may still record the delivery (any outcome) of a shipment you carry, or ship with no carrier named, whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is refused with 403 account_suspended, as are new shipments, dispatches and every other write. The call is audited with the exemption. A terminated account is refused (403 account_terminated); a restricted one delivers as usual.
+         * @description Any party of a dispatched shipment records it: completed, partially_completed or failed. A completed delivery without lines receives what the despatch lines carried, or, for a shipment without despatch lines, everything outstanding on its orders: refused with 422 lines_required while another shipment of those orders is open (list the lines received, with status partially_completed for a shortfall; Shipment.open_order_lines lists what is open). A delivery for an order that is no longer open adds nothing to it. Deliveries already on the road never stop: while your account is suspended you may still record the delivery (any outcome) of a shipment you carry, or ship with no carrier named, whose dispatch Tubebe recorded before the suspension took effect. Any other shipment is refused with 403 account_suspended, as are new shipments, dispatches and every other write. The call is audited with the exemption. A terminated account is refused (403 account_terminated); a restricted one delivers as usual.
          */
         post: operations["createDelivery"];
         delete?: never;
@@ -806,7 +806,7 @@ export interface paths {
         put?: never;
         /**
          * Draft an invoice (emits invoice.created)
-         * @description Lines that name an order line (order_id with order_line_id) bill at most its invoiceable quantity in total across your invoices that are not void, drafts included, less issued credit notes (CI-35, DS-284): the delivered quantity, or the accepted quantity when the order's invoice_basis is accepted. Otherwise 422 exceeds_invoiceable_quantity, so split shipments are never billed twice. Lines without an order line (services, freight) are not counted.
+         * @description Lines that name an order line (order_id with order_line_id) bill at most its invoiceable quantity in total across your invoices that are not void, drafts included, less issued credit notes: the delivered quantity, or the accepted quantity when the order's invoice_basis is accepted. Otherwise 422 exceeds_invoiceable_quantity, so split shipments are never billed twice. Lines without an order line (services, freight) are not counted.
          */
         post: operations["createInvoice"];
         delete?: never;
@@ -878,7 +878,7 @@ export interface paths {
         };
         /**
          * The indicative Central Bank of Kenya rate of a currency on a day
-         * @description Roadmap 20.26 (international_trade_terms_enabled; off: 403 mode_disabled). The Central Bank of Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily table: the newest published on or before `date` (today in Nairobi when omitted), at most 7 days older, else 404. It is labelled "indicative": not the rate of any order or invoice (those carry their own exchange_rate and exchange_rate_date), never stored on a trade and never used to convert an amount. Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's published figures.
+         * @description International trade terms (international_trade_terms_enabled; off: 403 mode_disabled). The Central Bank of Kenya's mean rate (KES per per_units units of the currency) from Tubebe's stored daily table: the newest published on or before `date` (today in Nairobi when omitted), at most 7 days older, else 404. It is labelled "indicative": not the rate of any order or invoice (those carry their own exchange_rate and exchange_rate_date), never stored on a trade and never used to convert an amount. Tubebe's own billing stays KES. The sandbox holds sample values (sample true), not CBK's published figures.
          */
         get: operations["getIndicativeExchangeRate"];
         put?: never;
@@ -904,7 +904,7 @@ export interface paths {
         put?: never;
         /**
          * Request a payment of an invoice or trade (emits payment.requested)
-         * @description Creates the Payment trade object in requested (ADR-RAIL-01). The server resolves the mode from the flags of both parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory human approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided by another principal (403 approval_required otherwise); AI agent credentials may not call it (403 not_available_to_ai). A payment never completes the trade and never changes its value. Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (no mode, or cash on delivery, enabled for both parties), 403 approval_required, 404 not_found (invoice or trade not visible), 409 payment_already_open (an open payment covers the invoice or trade), 409 invalid_state (the invoice is not issued or validated, or already paid; the trade is cancelled), 422 intent_amount_mismatch (more than the amount due), 422 payment_destination_unverified (merchant-direct without a verified destination of the supplier), 422 validation_failed.
+         * @description Creates the Payment trade object in requested. The server resolves the mode from the flags of both parties and the environment; preferred_mode is a hint only. Class A3 with a mandatory human approval: send Tubebe-Approval with an approval of payment.create for this exact body, decided by another principal (403 approval_required otherwise); AI agent credentials may not call it (403 not_available_to_ai). A payment never completes the trade and never changes its value. Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (no mode, or cash on delivery, enabled for both parties), 403 approval_required, 404 not_found (invoice or trade not visible), 409 payment_already_open (an open payment covers the invoice or trade), 409 invalid_state (the invoice is not issued or validated, or already paid; the trade is cancelled), 422 intent_amount_mismatch (more than the amount due), 422 payment_destination_unverified (merchant-direct without a verified destination of the supplier), 422 validation_failed.
          */
         post: operations["createPayment"];
         delete?: never;
@@ -944,7 +944,7 @@ export interface paths {
         put?: never;
         /**
          * Get how to pay - Paybill and reference, a bank reference, cash on delivery, or start an M-Pesa prompt or card checkout (emits payment.instruction_issued)
-         * @description Moves the payment to awaiting_payment. An instruction is never evidence of payment. Class A3 with a mandatory human approval (Tubebe-Approval); AI agent credentials may not call it. mpesa_stk and card_checkout are asynchronous (DS-173; ADR-RAIL-09): the payer (the buyer) sends only the contact the method needs (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused); the request commits the queued instruction, the sealed contact and the provider attempt together and answers 202; a worker sends the attempt once, and payment.initiation shows how far it got (GET /payments/{payment_id}). The approval never carries the contact: request it without payer_phone or payer_email (422 personal_data_not_allowed otherwise); the call is compared with it without them. A NEW ATTEMPT (DS-174 E-1; automatic re-initiation stays disabled): on a payment that already had an mpesa_stk or card_checkout attempt, the payer may start another one only when the provider's own answer confirmed the latest attempt final and unpaid (payment.initiation.terminal, new_attempt_allowed: Tubebe's STK Query or Paystack Verify, or the provider refusing the request; local expiry or an unknown outcome never does), nothing was received, and the request is a fresh instruction: an Idempotency-Key never used for this payment. The new attempt gets its own number (attempt_no), reference and sealed contact, and the payment returns to awaiting_payment. Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (channel not enabled: payment_initiation_enabled off - production - or the contact keys or a collection account not configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required, 404 not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409 invalid_state, 409 previous_attempt_not_terminal (the latest attempt is not confirmed final by the provider), 409 new_attempt_not_allowed (money was reported, the payment is closed, under a money review or expired), 409 instruction_not_fresh (the Idempotency-Key was already used for an attempt of this payment), 409 attempt_limit_reached (attempt 9 was the last), 422 payment_destination_unverified (merchant-direct without a verified destination version), 422 validation_failed (including not_for_this_payment: a prompt or checkout for a payment that is not controlled collection; amount_not_whole_shillings: an M-Pesa prompt for cents).
+         * @description Moves the payment to awaiting_payment. An instruction is never evidence of payment. Class A3 with a mandatory human approval (Tubebe-Approval); AI agent credentials may not call it. mpesa_stk and card_checkout are asynchronous: the payer (the buyer) sends only the contact the method needs (payer_phone for mpesa_stk, payer_email for card_checkout; the other is refused); the request commits the queued instruction, the sealed contact and the provider attempt together and answers 202; a worker sends the attempt once, and payment.initiation shows how far it got (GET /payments/{payment_id}). The approval never carries the contact: request it without payer_phone or payer_email (422 personal_data_not_allowed otherwise); the call is compared with it without them. A NEW ATTEMPT (automatic re-initiation stays disabled): on a payment that already had an mpesa_stk or card_checkout attempt, the payer may start another one only when the provider's own answer confirmed the latest attempt final and unpaid (payment.initiation.terminal, new_attempt_allowed: Tubebe's STK Query or Paystack Verify, or the provider refusing the request; local expiry or an unknown outcome never does), nothing was received, and the request is a fresh instruction: an Idempotency-Key never used for this payment. The new attempt gets its own number (attempt_no), reference and sealed contact, and the payment returns to awaiting_payment. Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 403 mode_disabled (channel not enabled: payment_initiation_enabled off - production - or the contact keys or a collection account not configured), 403 payer_only (the supplier starting a prompt or checkout), 403 approval_required, 404 not_found, 409 instruction_pending (an instruction is already open; never sent twice), 409 invalid_state, 409 previous_attempt_not_terminal (the latest attempt is not confirmed final by the provider), 409 new_attempt_not_allowed (money was reported, the payment is closed, under a money review or expired), 409 instruction_not_fresh (the Idempotency-Key was already used for an attempt of this payment), 409 attempt_limit_reached (attempt 9 was the last), 422 payment_destination_unverified (merchant-direct without a verified destination version), 422 validation_failed (including not_for_this_payment: a prompt or checkout for a payment that is not controlled collection; amount_not_whole_shillings: an M-Pesa prompt for cents).
          */
         post: operations["createPaymentInstruction"];
         delete?: never;
@@ -964,7 +964,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel a payment before any money is received (emits payment.cancelled)
-         * @description Allowed in requested and awaiting_payment only, and only while no instruction has an unknown provider outcome. Cancelling never cancels money at the provider: money arriving afterwards goes to pending_review, and a refund, if one is decided, is a separate approved refund (ADR-RAIL-08). Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409 instruction_outcome_unknown, 409 payment_not_cancellable, 412 precondition_failed (If-Match).
+         * @description Allowed in requested and awaiting_payment only, and only while no instruction has an unknown provider outcome. Cancelling never cancels money at the provider: money arriving afterwards goes to pending_review, and a refund, if one is decided, is a separate approved refund. Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 404 not_found, 409 instruction_outcome_unknown, 409 payment_not_cancellable, 412 precondition_failed (If-Match).
          */
         post: operations["cancelPayment"];
         delete?: never;
@@ -988,7 +988,7 @@ export interface paths {
         put?: never;
         /**
          * Tell us you paid, optionally with a receipt (buyer; tier self_reported or document_supported; emits payment.claimed_unverified)
-         * @description A claim never makes a payment paid: the payment stays received_unverified until a provider confirms it and Tubebe's own re-query agrees (ADR-RAIL-02). The quoted code helps matching only. Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 403 external_payment_disabled (a merchant-direct declaration while external_payment_enabled is off), 403 not_permitted (not the buyer), 404 not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
+         * @description A claim never makes a payment paid: the payment stays received_unverified until a provider confirms it and Tubebe's own re-query agrees. The quoted code helps matching only. Errors: 403 mode_disabled while payments_core_enabled is off (production: off). 403 external_payment_disabled (a merchant-direct declaration while external_payment_enabled is off), 403 not_permitted (not the buyer), 404 not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
          */
         post: operations["submitPaymentEvidence"];
         delete?: never;
@@ -1072,7 +1072,7 @@ export interface paths {
         put?: never;
         /**
          * Register a destination - your own Paybill, Till, bank account or M-Pesa number (emits payment_destination.created)
-         * @description People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and machine client is refused with 403 person_required whatever its token carries, and no key can be issued with this scope; reads stay open to the owning organisation's keys (payment_destinations:read). Version 1 starts pending_verification: it is used for payments or payouts only once Tubebe has verified the ownership evidence (two people: a maker and an external checker-only authoriser, DS-167), confirmed the change out of band through a contact on file before the request, and the cooling-off has passed (ADR-RAIL-07). An approval is needed when the approval policy asks for one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403 mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403 step_up_required, 403 approval_required, 409 invalid_state, 422 validation_failed.
+         * @description People only (no API key may change where money goes): a person signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and machine client is refused with 403 person_required whatever its token carries, and no key can be issued with this scope; reads stay open to the owning organisation's keys (payment_destinations:read). Version 1 starts pending_verification: it is used for payments or payouts only once Tubebe has verified the ownership evidence (two people: a maker and an external checker-only authoriser), confirmed the change out of band through a contact on file before the request, and the cooling-off has passed. An approval is needed when the approval policy asks for one. Errors: 401 fresh_sign_in_required (WWW-Authenticate gives max_age), 403 mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403 step_up_required, 403 approval_required, 409 invalid_state, 422 validation_failed.
          */
         post: operations["createPaymentDestination"];
         delete?: never;
@@ -1116,7 +1116,7 @@ export interface paths {
         put?: never;
         /**
          * Change a destination by creating a new version (emits payment_destination.changed)
-         * @description People only (Tubebe API exposure policy, layer 2: no API key may change where money goes): a person signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and machine client is refused with 403 person_required whatever its token carries, and no key can be issued with this scope; reads stay open to the owning organisation's keys (payment_destinations:read). Send If-Match with the destination's current ETag. Dual approval: the person's step-up, and a mandatory approval of payment_destination.change decided by another principal of your organisation (the requester never counts); then Tubebe's own maker and external checker-only authoriser (DS-167), out-of-band confirmation through a contact on file before the request, alerts to the organisation, and a risk-tiered cooling-off (ADR-RAIL-07). Payments already made keep the version they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403 mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403 step_up_required, 403 approval_required, 404 not_found, 409 destination_change_pending (a version is still being verified), 409 invalid_state (retired), 412 precondition_failed, 422 validation_failed (the scheme is kept).
+         * @description People only (no API key may change where money goes): a person signed in to Tubebe ID (the Workspace) whose role holds payment_destinations:write (finance or admin), with a step-up authentication and a sign-in within the last 15 minutes. Every API key, developer kit key and machine client is refused with 403 person_required whatever its token carries, and no key can be issued with this scope; reads stay open to the owning organisation's keys (payment_destinations:read). Send If-Match with the destination's current ETag. Dual approval: the person's step-up, and a mandatory approval of payment_destination.change decided by another principal of your organisation (the requester never counts); then Tubebe's own maker and external checker-only authoriser, out-of-band confirmation through a contact on file before the request, alerts to the organisation, and a risk-tiered cooling-off. Payments already made keep the version they pinned; nothing is redirected. Errors: 401 fresh_sign_in_required, 403 mode_disabled while payments_core_enabled is off (production: off). 403 person_required, 403 role_not_permitted, 403 step_up_required, 403 approval_required, 404 not_found, 409 destination_change_pending (a version is still being verified), 409 invalid_state (retired), 412 precondition_failed, 422 validation_failed (the scheme is kept).
          */
         post: operations["createPaymentDestinationVersion"];
         delete?: never;
@@ -1134,7 +1134,7 @@ export interface paths {
         };
         /**
          * Fiscal documents (KRA eTIMS) of the invoices and credit notes you issued, or received once issued
-         * @description An e-invoice is the compliance record linked to one invoice or credit note, never a second invoice: invoices are created and issued through /invoices, and issuing creates the e-invoice when eTIMS is on for the seller. Only state accepted means validated by KRA. G2: the sandbox answers through simulated routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
+         * @description An e-invoice is the compliance record linked to one invoice or credit note, never a second invoice: invoices are created and issued through /invoices, and issuing creates the e-invoice when eTIMS is on for the seller. Only state accepted means validated by KRA. The sandbox answers through simulated routes only (route_mode simulated, synthetic fiscal data); production has eTIMS off.
          */
         get: operations["listEInvoices"];
         put?: never;
@@ -1603,7 +1603,7 @@ export interface paths {
         head?: never;
         /**
          * Change your order of funding methods, your threshold or your billing contacts (a new version; emits billing_account.updated)
-         * @description Each new charge is funded by the first method in your order that is eligible at its milestone, so a change applies to new chargeable work only; charges already rated keep the method and rate they locked (ADR-REV-02). A method you may not choose is refused (422 funding_method_unavailable: prepaid credits while prepaid_credits_enabled is off, DS-017; netted fees only under controlled collection, and never as the last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's credit terms, ADR-REV-05). The threshold is at most the credit limit. Billing contacts are references to contacts on file, never copies. Errors: 403 mode_disabled while billing_accounts_enabled is off (production: off). 412 precondition_failed, 422 validation_failed.
+         * @description Each new charge is funded by the first method in your order that is eligible at its milestone, so a change applies to new chargeable work only; charges already rated keep the method and rate they locked. A method you may not choose is refused (422 funding_method_unavailable: prepaid credits while prepaid_credits_enabled is off; netted fees only under controlled collection, and never as the last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's credit terms). The threshold is at most the credit limit. Billing contacts are references to contacts on file, never copies. Errors: 403 mode_disabled while billing_accounts_enabled is off (production: off). 412 precondition_failed, 422 validation_failed.
          */
         patch: operations["updateBillingAccount"];
         trace?: never;
@@ -1677,7 +1677,7 @@ export interface paths {
         };
         /**
          * The event log addressed to your organisation (replay by time or cursor, up to 90 days)
-         * @description The ordered, replayable log (DS-081): at least once, deduplicate on `id`. Events come in commit-safe order (the order their transactions began, roadmap 18.7): a page never ends after an event whose transaction began before one still running, so an event that commits late is never skipped. Such an event becomes visible once the older transactions finish, normally within milliseconds; a page waits up to a second for them, then ends before them. `next_cursor` is the position after the last event returned (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
+         * @description The ordered, replayable log: at least once, deduplicate on `id`. Events come in commit-safe order (the order their transactions began): a page never ends after an event whose transaction began before one still running, so an event that commits late is never skipped. Such an event becomes visible once the older transactions finish, normally within milliseconds; a page waits up to a second for them, then ends before them. `next_cursor` is the position after the last event returned (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
          */
         get: operations["listEvents"];
         put?: never;
@@ -1714,7 +1714,7 @@ export interface paths {
         };
         /**
          * Every webhook delivery of one event, one per endpoint it went to (the event viewer's delivery view)
-         * @description The webhook debugger (roadmap 10.5): for an event addressed to your organisation, its delivery to each of your endpoints (deleted endpoints excluded), with status, attempts and last error; read one delivery's attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that is not yours answers 404.
+         * @description The webhook debugger: for an event addressed to your organisation, its delivery to each of your endpoints (deleted endpoints excluded), with status, attempts and last error; read one delivery's attempts with GET /webhook-endpoints/{endpoint_id}/deliveries/{event_id}. An event that is not yours answers 404.
          */
         get: operations["listEventWebhookDeliveries"];
         put?: never;
@@ -1813,7 +1813,7 @@ export interface paths {
         };
         /**
          * One delivery with every attempt
-         * @description The webhook debugger (roadmap 10.5): each attempt's time, URL, request size, signing time and signature count, HTTP status, latency and error, and (where response capture is on: the sandbox) the start of the receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent credential the receiver's answer is removed (C3).
+         * @description The webhook debugger: each attempt's time, URL, request size, signing time and signature count, HTTP status, latency and error, and (where response capture is on: the sandbox) the start of the receiver's answer. The payload is the event (GET /events/{event_id}). For an AI agent credential the receiver's answer is removed (C3).
          */
         get: operations["getWebhookDelivery"];
         put?: never;
@@ -1855,7 +1855,7 @@ export interface paths {
         put?: never;
         /**
          * Send a delivery again whatever its outcome (webhook debugger; sandbox)
-         * @description The webhook debugger (roadmap 10.5): queues a `succeeded` or `failed` delivery again, due at once, with a fresh 72-hour retry window, as it was recorded (same event `id`). Only while the debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`, because a receiver that does not deduplicate on the event `id` would process a business event twice), for an enabled endpoint and an event within the 90-day replay window. Closed to AI agent credentials.
+         * @description The webhook debugger: queues a `succeeded` or `failed` delivery again, due at once, with a fresh 72-hour retry window, as it was recorded (same event `id`). Only while the debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`, because a receiver that does not deduplicate on the event `id` would process a business event twice), for an enabled endpoint and an event within the 90-day replay window. Closed to AI agent credentials.
          */
         post: operations["replayWebhookDelivery"];
         delete?: never;
@@ -1875,7 +1875,7 @@ export interface paths {
         put?: never;
         /**
          * Send a test event to one endpoint (webhook debugger; sandbox); emits webhook_endpoint.test
-         * @description The webhook debugger (roadmap 10.5): records a `webhook_endpoint.test` event (no business data; `subject` is the endpoint) and delivers it, signed like any event, to this endpoint only, whatever its `event_types`. The delivery is retried, inspected and listed like any other. Only while the debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`) and for an enabled endpoint. Closed to AI agent credentials.
+         * @description The webhook debugger: records a `webhook_endpoint.test` event (no business data; `subject` is the endpoint) and delivers it, signed like any event, to this endpoint only, whatever its `event_types`. The delivery is retried, inspected and listed like any other. Only while the debugger is on for your organisation (the sandbox; production answers `403 mode_disabled`) and for an enabled endpoint. Closed to AI agent credentials.
          */
         post: operations["sendWebhookTestEvent"];
         delete?: never;
@@ -2299,7 +2299,7 @@ export interface paths {
         };
         /**
          * Your own membership, roles and what you may do now (people only)
-         * @description For a person signed in to Tubebe ID (the Workspace): their membership of the organisation, their roles (DS-215) and the effective scopes (the token's scopes within the roles and the organisation's contract). Machine clients have no membership (403 person_required). With X-Tubebe-Organization, the membership of the selected organisation (DS-225). recipient says whether the organisation is itself a registered recipient of shared data, and of which kind (DS-231: a finance partner, insurer, regulator or auditor sees its own menu and dashboard).
+         * @description For a person signed in to Tubebe ID (the Workspace): their membership of the organisation, their roles and the effective scopes (the token's scopes within the roles and the organisation's contract). Machine clients have no membership (403 person_required). With X-Tubebe-Organization, the membership of the selected organisation. recipient says whether the organisation is itself a registered recipient of shared data, and of which kind (a finance partner, insurer, regulator or auditor sees its own menu and dashboard).
          */
         get: operations["getMyMembership"];
         put?: never;
@@ -2319,7 +2319,7 @@ export interface paths {
         };
         /**
          * The organisations you belong to, with your roles in each (people only; company switching)
-         * @description For a person signed in to Tubebe ID: every organisation they are an active member of, oldest membership first, with their roles there (DS-225, company switching; the Workspace's switcher lists these). home marks the organisation the token names (tubebe_org); current marks the one this call acts for. Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even when the person is no longer a member of the token's organisation, so they can still find the others. Machine clients: 403 person_required.
+         * @description For a person signed in to Tubebe ID: every organisation they are an active member of, oldest membership first, with their roles there (company switching; the Workspace's switcher lists these). home marks the organisation the token names (tubebe_org); current marks the one this call acts for. Send another one's ID in X-Tubebe-Organization to act for it. This operation answers even when the person is no longer a member of the token's organisation, so they can still find the others. Machine clients: 403 person_required.
          */
         get: operations["listMyOrganizations"];
         put?: never;
@@ -2356,7 +2356,7 @@ export interface paths {
         };
         /**
          * The people of your organisation who hold the driver role (dispatchers)
-         * @description For assigning a shipment's driver (POST /shipments/{id}/assign-driver; roadmap 11.18): active members holding the driver role, each with their address only. Open to whoever may write shipments (dispatch and admin roles, or a machine client with the scope); the full people list stays the administrator's (GET /people).
+         * @description For assigning a shipment's driver (POST /shipments/{id}/assign-driver): active members holding the driver role, each with their address only. Open to whoever may write shipments (dispatch and admin roles, or a machine client with the scope); the full people list stays the administrator's (GET /people).
          */
         get: operations["listDrivers"];
         put?: never;
@@ -2423,7 +2423,7 @@ export interface paths {
         get: operations["listInvitations"];
         put?: never;
         /**
-         * Invite a colleague with roles (administrators; DS-214)
+         * Invite a colleague with roles (administrators)
          * @description Tubebe e-mails the single-use acceptance link to the address from no-reply@tubebe.africa once the invitation is created, where e-mail is configured; email_delivery says whether it was sent. The answer also carries the link, accept_url, once (delivery manual: your fallback, to pass on when the e-mail was not sent); an idempotent replay of the request does not repeat it (accept_url_withheld: true) and sends no second e-mail. It works until expires_at. One open invitation per address; the people and open invitations together stay within the plan's users allowance (409 users_allowance_reached).
          */
         post: operations["createInvitation"];
@@ -2566,7 +2566,7 @@ export interface paths {
         put?: never;
         /**
          * Share trades with a registered recipient (people only, step-up; emits consent.granted)
-         * @description Admin: any grant. Finance: a grant of exactly one trade (CA-7). A person signed in to Tubebe ID with a step-up authentication (403 step_up_required); never a machine client (403 person_required) or an AI agent. The purpose must be one the recipient may receive and the packages ones the purpose allows (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months (CA-6). The grantor, the grantee and the counterparty of each covered trade are told (consent.granted).
+         * @description Admin: any grant. Finance: a grant of exactly one trade. A person signed in to Tubebe ID with a step-up authentication (403 step_up_required); never a machine client (403 person_required) or an AI agent. The purpose must be one the recipient may receive and the packages ones the purpose allows (the database refuses any other). Every grant ends: by default 90 days from now, at most 12 months. The grantor, the grantee and the counterparty of each covered trade are told (consent.granted).
          */
         post: operations["createConsentGrant"];
         delete?: never;
@@ -2642,7 +2642,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Who a trade you are party to is shared with, by either party, and its reads (option B, CA-1) */
+        /** Who a trade you are party to is shared with, by either party, and its reads */
         get: operations["getTradeSharing"];
         put?: never;
         post?: never;
@@ -2769,7 +2769,7 @@ export interface paths {
         };
         /**
          * The error dictionary (every problem code, public, no token)
-         * @description Every problem `code` the API can answer, ordered by code: its title, the HTTP statuses it is returned with (empty when the code carries the status of the step it reports), its default `error_source` and its `suggested_action`, and `doc_url`, the code's page. Every problem response carries the same `doc_url`, `suggested_action` and `error_source` members (RFC 9457 extension members). The dictionary is generated from the code (`docs/developers/errors.yaml`), is the same in every environment and is not paginated. Limited per address.
+         * @description Every problem `code` the API can answer, ordered by code: its title, the HTTP statuses it is returned with (empty when the code carries the status of the step it reports), its default `error_source` and its `suggested_action`, and `doc_url`, the code's page. Every problem response carries the same `doc_url`, `suggested_action` and `error_source` members (RFC 9457 extension members). The dictionary is generated from the code, is the one the developer portal publishes (Errors), is the same in every environment and is not paginated. Limited per address.
          */
         get: operations["getErrorDictionary"];
         put?: never;
@@ -2831,7 +2831,7 @@ export interface paths {
         put?: never;
         /**
          * Ask for a link to see where your request stands (by reference)
-         * @description Public and unauthenticated (DS-320, G-04). Send the reference from your confirmation e-mail and the contact e-mail you gave. When both match a request, Tubebe e-mails a one-time link to the request's status to the e-mail on record (never to an address sent here): it works for 24 hours, and for 30 minutes once opened. The answer is the same 202 whether or not they matched, and is sent before any e-mail. At most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per reference (429 with Retry-After). Audited (the network range, never the address or the e-mail). While network_join_enabled is off this operation answers 404 exactly as an unknown path.
+         * @description Public and unauthenticated. Send the reference from your confirmation e-mail and the contact e-mail you gave. When both match a request, Tubebe e-mails a one-time link to the request's status to the e-mail on record (never to an address sent here): it works for 24 hours, and for 30 minutes once opened. The answer is the same 202 whether or not they matched, and is sent before any e-mail. At most 5 links a day per request. Limited to 10 per hour per network and 5 per hour per reference (429 with Retry-After). Audited (the network range, never the address or the e-mail). While network_join_enabled is off this operation answers 404 exactly as an unknown path.
          */
         post: operations["requestNetworkRequestStatusLink"];
         delete?: never;
@@ -2971,7 +2971,7 @@ export interface paths {
         put?: never;
         /**
          * Accept the quote (once)
-         * @description Accepts the quote on its link, once: the link is used up (by an acceptance or a decline). Records the acceptance (the contact Tubebe sent it to, the terms_version shown, the time) and moves the request for information to accepted, in one transaction. Creates no organisation, contract or charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract (DS-313). 409 quote_accepted when it was already accepted, quote_declined when it was declined; 410 quote_link_gone as for GET /quote; 422 when terms_version is not the one GET /quote shows. The token as for GET /quote, or as "token" in the body. Audited (the network range, never the address or the token). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
+         * @description Accepts the quote on its link, once: the link is used up (by an acceptance or a decline). Records the acceptance (the contact Tubebe sent it to, the terms_version shown, the time) and moves the request for information to accepted, in one transaction. Creates no organisation, contract or charge: Tubebe completes onboarding and the checks on the business (KYB) next, then the contract. 409 quote_accepted when it was already accepted, quote_declined when it was declined; 410 quote_link_gone as for GET /quote; 422 when terms_version is not the one GET /quote shows. The token as for GET /quote, or as "token" in the body. Audited (the network range, never the address or the token). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
          */
         post: operations["acceptQuoteLink"];
         delete?: never;
@@ -2991,7 +2991,7 @@ export interface paths {
         put?: never;
         /**
          * Decline the quote (once)
-         * @description Declines the quote on its link, with an optional reason in the contact's words (DS-317), under the acceptance's rule: once, and the link is then used up. Records the decline and moves the request for information to declined, which is final, in one transaction. 409 quote_declined when it was already declined, quote_accepted when it was accepted; 410 quote_link_gone as for GET /quote; 422 for a reason over 500 characters. The token as for GET /quote, or as "token" in the body. Audited (the network range, never the address, the token or the reason). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
+         * @description Declines the quote on its link, with an optional reason in the contact's words, under the acceptance's rule: once, and the link is then used up. Records the decline and moves the request for information to declined, which is final, in one transaction. 409 quote_declined when it was already declined, quote_accepted when it was accepted; 410 quote_link_gone as for GET /quote; 422 for a reason over 500 characters. The token as for GET /quote, or as "token" in the body. Audited (the network range, never the address, the token or the reason). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
          */
         post: operations["declineQuoteLink"];
         delete?: never;
@@ -3049,7 +3049,7 @@ export interface paths {
         };
         /**
          * The Partner Directory: published listings (public projection)
-         * @description Publicly eligible listings only (the publication predicate, migration 0191: certified for the exact revision, DS-323), as the allowlisted public projection: no contacts, organisation IDs, drafts or review reasons. Sorted by name, then ID: no ownership, popularity or sponsorship factor. Public reads write no per-call audit row (hourly counts instead). While partner_directory_public_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call.
+         * @description Publicly eligible listings only (certified for the exact revision), as the allowlisted public projection: no contacts, organisation IDs, drafts or review reasons. Sorted by name, then ID: no ownership, popularity or sponsorship factor. Public reads write no per-call audit row (hourly counts instead). While partner_directory_public_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call.
          */
         get: operations["listDirectoryListings"];
         put?: never;
@@ -3114,7 +3114,7 @@ export interface paths {
         };
         /**
          * The certificate signing keys (JWKS)
-         * @description Ed25519 public keys (RFC 8037) that verify certificate signatures (ADR-P6): the active key and the earlier ones still published after a rotation; a revoked key is marked revoked. While certificate_verification_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any database call; it does not depend on partner_directory_public_enabled.
+         * @description Ed25519 public keys (RFC 8037) that verify certificate signatures: the active key and the earlier ones still published after a rotation; a revoked key is marked revoked. While certificate_verification_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any database call; it does not depend on partner_directory_public_enabled.
          */
         get: operations["getCertificationKeys"];
         put?: never;
@@ -3462,7 +3462,7 @@ export interface paths {
         put?: never;
         /**
          * Upload certification evidence (PDF or JSON, at most 20 MiB): quarantined until its malware scan
-         * @description A harness report, an SBOM (SPDX or CycloneDX JSON), a penetration test report (PDF) or a questionnaire export. The type is read from the bytes, never trusted from the header. Refused at once: other types (415), a PDF that declares active content (422 active_content), a file holding personal data (422 personal_data_found: certification evidence holds none, CC-18 and CC-20), more than 20 files waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined: it is malware-scanned before anyone may read it, then clean, rejected (a finding; its content is destroyed) or scan_failed (no verdict after three attempts: never accepted unscanned; upload it again). Administrators signed in as a person only (403 person_required); an active partner profile (403 profile_not_active). 503 not_configured until the scanner and the buckets are set up in this environment. While partner_certification_enabled is off for your organisation this operation answers 404 exactly as an unknown path.
+         * @description A harness report, an SBOM (SPDX or CycloneDX JSON), a penetration test report (PDF) or a questionnaire export. The type is read from the bytes, never trusted from the header. Refused at once: other types (415), a PDF that declares active content (422 active_content), a file holding personal data (422 personal_data_found: certification evidence holds none), more than 20 files waiting for a scan (429 evidence_scan_backlog). Answers 202 with the file quarantined: it is malware-scanned before anyone may read it, then clean, rejected (a finding; its content is destroyed) or scan_failed (no verdict after three attempts: never accepted unscanned; upload it again). Administrators signed in as a person only (403 person_required); an active partner profile (403 profile_not_active). 503 not_configured until the scanner and the buckets are set up in this environment. While partner_certification_enabled is off for your organisation this operation answers 404 exactly as an unknown path.
          */
         post: operations["uploadCertificationEvidence"];
         delete?: never;
@@ -3595,8 +3595,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Ask Tubebe to review a passed run (DS-111: within 14 days)
-         * @description A run that passes now enters Tubebe's review queue by itself (its status becomes consumed and the certificate appears under GET /v1/partner/certificates in pending_review), so this request is needed only when it did not: for example when the revision had another certificate under review or in force at the time. Only a passed run whose report is still valid (14 days, DS-111: 409 report_expired after that; run again) of a revision whose content is still the run's; a run already queued answers 409. Tubebe reviews within 5 business days (an internal target) and issues or rejects the certificate with two people (emits partner_certificate.review_requested). If-Match with the run's ETag. People only. While partner_certification_enabled is off for your organisation this operation answers 404 exactly as an unknown path.
+         * Ask Tubebe to review a passed run (within 14 days)
+         * @description A run that passes now enters Tubebe's review queue by itself (its status becomes consumed and the certificate appears under GET /v1/partner/certificates in pending_review), so this request is needed only when it did not: for example when the revision had another certificate under review or in force at the time. Only a passed run whose report is still valid (14 days: 409 report_expired after that; run again) of a revision whose content is still the run's; a run already queued answers 409. Tubebe reviews within 5 business days (an internal target) and issues or rejects the certificate with two people (emits partner_certificate.review_requested). If-Match with the run's ETag. People only. While partner_certification_enabled is off for your organisation this operation answers 404 exactly as an unknown path.
          */
         post: operations["requestPartnerCertificateReview"];
         delete?: never;
@@ -4517,13 +4517,13 @@ export interface paths {
         };
         /**
          * Your connections to external systems
-         * @description Each connection that names a partner listing (`partner_listing_id`) carries that listing's `certificate`, resolved live, while `certificate_verification_enabled` is on for your organisation (sandbox on, production off); without it the field is absent.
+         * @description Each connection that names a partner listing (`partner_listing_id`) carries that listing's `certificate`, resolved live, while `certificate_verification_enabled` is on for your organisation (sandbox on, production off); without it the field is absent. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         get: operations["listConnections"];
         put?: never;
         /**
          * Register a connection to one of your external systems (no credentials)
-         * @description Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes can carry their origin and its sync failures can be reported as integration exceptions. Tubebe stores no credential of the external system. A second connection with the same display name, while the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a business may name its own listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the same for every listing that cannot be named); the connection stays the business's own and the partner gets no access to it.
+         * @description Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes can carry their origin and its sync failures can be reported as integration exceptions. Tubebe stores no credential of the external system. A second connection with the same display name, while the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a business may name its own listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the same for every listing that cannot be named); the connection stays the business's own and the partner gets no access to it. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         post: operations["createConnection"];
         delete?: never;
@@ -4543,7 +4543,7 @@ export interface paths {
         };
         /**
          * A connection
-         * @description With `partner_listing_id` set, `certificate` is that listing's certificate as the public record shows it, read live on every request, while `certificate_verification_enabled` is on for your organisation (sandbox on, production off); absent otherwise.
+         * @description With `partner_listing_id` set, `certificate` is that listing's certificate as the public record shows it, read live on every request, while `certificate_verification_enabled` is on for your organisation (sandbox on, production off); absent otherwise. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         get: operations["getConnection"];
         put?: never;
@@ -4551,7 +4551,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Rename, pause or resume a connection, record its last sync, or set or clear its partner listing */
+        /**
+         * Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
         patch: operations["updateConnection"];
         trace?: never;
     };
@@ -4566,7 +4569,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Disable a connection for good (its exceptions and origins are kept) */
+        /**
+         * Disable a connection for good (its exceptions and origins are kept)
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
         post: operations["disableConnection"];
         delete?: never;
         options?: never;
@@ -4581,10 +4587,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Integration exceptions to resolve */
+        /**
+         * Integration exceptions to resolve
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
         get: operations["listIntegrationExceptions"];
         put?: never;
-        /** Report what a connector could not sync (emits integration_exception.raised) */
+        /**
+         * Report what a connector could not sync (emits integration_exception.raised)
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
         post: operations["reportIntegrationException"];
         delete?: never;
         options?: never;
@@ -4601,7 +4613,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** An integration exception */
+        /**
+         * An integration exception
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
         get: operations["getIntegrationException"];
         put?: never;
         post?: never;
@@ -4622,7 +4637,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Resolve or ignore an exception (emits integration_exception.resolved) */
+        /**
+         * Resolve or ignore an exception (emits integration_exception.resolved)
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
         post: operations["resolveIntegrationException"];
         delete?: never;
         options?: never;
@@ -4644,7 +4662,7 @@ export interface webhooks {
         /**
          * An event delivered to your endpoint
          * @description Verify before trusting: `Tubebe-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`.
-         *     For up to 24 hours after a secret rotation the header carries two `v1` values (new and old); accept the event if any matches (DS-124).
+         *     For up to 24 hours after a secret rotation the header carries two `v1` values (new and old); accept the event if any matches.
          *     Reject timestamps older than 5 minutes; compare in constant time; deduplicate on the event `id`.
          *     Respond 2xx within 10 seconds; anything else is retried with backoff for up to 72 hours.
          */
@@ -4704,7 +4722,7 @@ export interface components {
             /** @description GS1 Company Prefix licensed to the organisation. Own organisation only. */
             readonly gs1_company_prefix?: string;
             readonly trade_addresses?: string[];
-            /** @description Electronic addresses for document exchange (G15; UBL EndpointID BT-34/49): the Tubebe ID, the GLN (ISO 6523 scheme 0088) when visible to you, and the Trade Addresses. */
+            /** @description Electronic addresses for document exchange (UBL EndpointID BT-34/49): the Tubebe ID, the GLN (ISO 6523 scheme 0088) when visible to you, and the Trade Addresses. */
             readonly endpoints?: {
                 /** @enum {string} */
                 scheme: "tubebe_id" | "0088" | "tubebe_trade_address";
@@ -4755,7 +4773,7 @@ export interface components {
             /** @description The source system's own error code, verbatim (only when `error_source` is `source_system`). */
             source_code?: string;
         };
-        /** @description Present when the organisation is billing-exempt now: its usage is measured and reconciled like everyone's, but never billed (usage records inside the exemption carry billing_exempt). Set and lifted only by Tubebe, as an owner decision, audited; an organisation cannot change it. Absent when the organisation is billed normally. */
+        /** @description Present when the organisation is billing-exempt now: its usage is measured and reconciled like everyone's, but never billed (usage records inside the exemption carry billing_exempt). Set and lifted only by Tubebe, as an audited decision; an organisation cannot change it. Absent when the organisation is billed normally. */
         BillingExemption: {
             /**
              * @description synthetic: a Tubebe monitoring organisation; sponsored: use Tubebe sponsors in full; internal: a Tubebe organisation. Clients should accept values added later.
@@ -4775,12 +4793,12 @@ export interface components {
             /** @description Absent for a sandbox organisation without a contract (treated as a developer). */
             readonly contract_id?: string;
             /**
-             * @description growth, enterprise and regulated_government are priced for the Mid launch (DS-306) and not sold at Entry (DS-118).
+             * @description growth, enterprise and regulated_government are priced for a later launch stage and not sold yet.
              * @enum {string}
              */
             plan: "developer" | "sponsored" | "pilot" | "pay_as_you_go" | "essentials" | "growth" | "enterprise" | "regulated_government";
             /**
-             * @description Governed account states. pending (DS-317): a prepaid-credits contract made from a quote before its first verified top-up; only billing (the top-up) and reads of own data until the top-up makes it active, and nothing is rated. restricted: no new commitments or bookings, running operations continue. suspended and terminated: reads and export of own data only, plus issuing a recall (POST /recalls, a safety action); a suspended (not terminated) account also finishes the deliveries already on the road when the suspension took effect (POST /deliveries, POST /files, POST /shipments/{shipment_id}/tracking-events for those shipments only).
+             * @description Governed account states. pending: a prepaid-credits contract made from a quote before its first verified top-up; only billing (the top-up) and reads of own data until the top-up makes it active, and nothing is rated. restricted: no new commitments or bookings, running operations continue. suspended and terminated: reads and export of own data only, plus issuing a recall (POST /recalls, a safety action); a suspended (not terminated) account also finishes the deliveries already on the road when the suspension took effect (POST /deliveries, POST /files, POST /shipments/{shipment_id}/tracking-events for those shipments only).
              * @enum {string}
              */
             state: "pending" | "active" | "grace" | "restricted" | "suspended" | "terminated";
@@ -4801,7 +4819,7 @@ export interface components {
                  */
                 key: string;
                 /**
-                 * @description The label to show: the Experience Framework navigation names (p.15) where the area is a navigation item (Orders, Shipments, Inventory, Invoices & payments, Authenticity, Insights).
+                 * @description The label to show: the navigation name where the area is a navigation item (Orders, Shipments, Inventory, Invoices & payments, Authenticity, Insights).
                  * @example Shipments
                  */
                 name: string;
@@ -4944,7 +4962,7 @@ export interface components {
              */
             address: string;
             /**
-             * @description The organisation's primary Trade Address. Equals the organisation part of `address` unless the queried label is an alias (DS-101).
+             * @description The organisation's primary Trade Address. Equals the organisation part of `address` unless the queried label is an alias.
              * @example acme@tubebe
              */
             primary_address: string;
@@ -4960,7 +4978,7 @@ export interface components {
             function?: "orders" | "invoices" | "deliveries" | "claims" | "payments";
             accepted_documents?: string[];
             /**
-             * @description Aliases resolve as active; redirected is used only for renames and mergers (DS-101).
+             * @description Aliases resolve as active; redirected is used only for renames and mergers.
              * @enum {string}
              */
             status: "active" | "redirected" | "suspended";
@@ -5011,7 +5029,7 @@ export interface components {
             /** @description On the Kenya Essential Medicines List. */
             keml?: boolean;
         };
-        /** @description Which of your connections created this object (CI-17): set when the write sent the `Tubebe-Connection` header. Shown to the connection's own organisation only (never to a counterparty); absent otherwise. */
+        /** @description Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown to the connection's own organisation only (never to a counterparty); absent otherwise. */
         ObjectOrigin: {
             connection_id: string;
             /** @enum {string} */
@@ -5274,7 +5292,7 @@ export interface components {
         OfferWithdraw: {
             reason?: string;
         };
-        /** @description A party to an order, shipment or invoice, as a list row shows it (DS-231 (1)): only fields of the directory profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent projection; a sole trader's name is personal data, DS-207). Your own organisation appears the same way. */
+        /** @description A party to an order, shipment or invoice, as a list row shows it: only fields of the directory profile that GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent projection; a sole trader's name is personal data). Your own organisation appears the same way. */
         CounterpartySummary: {
             /** @description The organisation ID (the same value as the object's *_id field). */
             id: string;
@@ -5291,7 +5309,7 @@ export interface components {
             /** @enum {string} */
             verification_status?: "unverified" | "pending" | "verified" | "restricted" | "suspended" | "revoked";
         };
-        /** @description One qualifying trade (DS-156): established when an order is accepted; completed when it is fulfilled, when its remainder is closed, or when it is cancelled after goods were delivered (delivered goods stay a trade, at their delivered value); cancelled with an order that delivered nothing. Every document of the trade links to it while keeping its own ID. Visible to the buyer and the supplier; the linked IDs are those the caller can see. */
+        /** @description One qualifying trade: established when an order is accepted; completed when it is fulfilled, when its remainder is closed, or when it is cancelled after goods were delivered (delivered goods stay a trade, at their delivered value); cancelled with an order that delivered nothing. Every document of the trade links to it while keeping its own ID. Visible to the buyer and the supplier; the linked IDs are those the caller can see. */
         Trade: {
             readonly id: string;
             /** @constant */
@@ -5305,13 +5323,13 @@ export interface components {
             order_id: string;
             /** @description The buyer's PO number of the trade's order (Order.number); null when the buyer gave none. */
             order_number?: string | null;
-            /** @description The buyer by name (as on orders, DS-231). In API responses only. */
+            /** @description The buyer by name (as on orders). In API responses only. */
             buyer?: components["schemas"]["CounterpartySummary"];
             /** @description The supplier by name. In API responses only. */
             supplier?: components["schemas"]["CounterpartySummary"];
             /** @description Accepted goods value excluding tax; null while an accepted line is unpriced. Never restated. */
             value?: components["schemas"]["Money"] | null;
-            /** @description Delivered goods value excluding tax: delivered quantity × unit price per line, rounded per line (CI-34). Live while the trade is open, fixed when it ends (once): the value GTV recognises (DS-146). Null while a line with delivered goods is unpriced. */
+            /** @description Delivered goods value excluding tax: delivered quantity × unit price per line, rounded per line. Live while the trade is open, fixed when it ends (once): the value GTV recognises. Null while a line with delivered goods is unpriced. */
             readonly delivered_value?: components["schemas"]["Money"] | null;
             shipment_ids: string[];
             delivery_ids: string[];
@@ -5329,7 +5347,7 @@ export interface components {
             has_more: boolean;
             next_cursor?: string | null;
         };
-        /** @description Payment terms (G7; UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not given. */
+        /** @description Payment terms (UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not given. */
         PaymentTerms: {
             /** @example 30 days net */
             note?: string;
@@ -5342,7 +5360,7 @@ export interface components {
             /** @description One of your outlets: each line is reserved there before acceptance; without enough available stock the order is held for you. Needs Inventory (inventory:write). Shown to the supplier only. */
             reserve_from_location_id?: string | null;
         };
-        /** @description An Incoterms® 2020 rule with its named place (roadmap 20.25; international_trade_terms_enabled; off, a request that carries one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a custodian, an owner, a price or a payment because of it. On a consignment the trace shows where risk passes under it (risk_transfer). */
+        /** @description An Incoterms® 2020 rule with its named place (international_trade_terms_enabled; off, a request that carries one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a custodian, an owner, a price or a payment because of it. On a consignment the trace shows where risk passes under it (risk_transfer). */
         Incoterm: {
             /**
              * @description The Incoterms 2020 rule. FAS, FOB, CFR and CIF are for sea and inland waterway transport only: a consignment by air or road refuses them (422 incoterm_not_for_mode).
@@ -5354,7 +5372,7 @@ export interface components {
             /** @description Optional words for the place within the town or port (e.g. "Pack house, gate 2"). */
             place_detail?: string;
         };
-        /** @description A supplier's trading terms for one buyer, applied by the Order Orchestrator to the orders that buyer places (partner rules, roadmap 6.5). Set, changed and ended by the supplier only; the buyer can read them; nobody else can see that they exist. One active record per supplier and buyer. */
+        /** @description A supplier's trading terms for one buyer, applied by the Order Orchestrator to the orders that buyer places (partner rules). Set, changed and ended by the supplier only; the buyer can read them; nobody else can see that they exist. One active record per supplier and buyer. */
         TradingTerms: {
             readonly id: string;
             /** @constant */
@@ -5379,7 +5397,7 @@ export interface components {
             /** @description Shown to both parties. */
             note?: string | null;
             /**
-             * @description What you may invoice per order line (DS-284): delivered (default) or accepted (invoice on acceptance, for example prepayment). accepted applies to orders placed after the buyer agreed to it (POST /trading-terms/{id}/agree-invoice-basis); changing the basis again clears the agreement.
+             * @description What you may invoice per order line: delivered (default) or accepted (invoice on acceptance, for example prepayment). accepted applies to orders placed after the buyer agreed to it (POST /trading-terms/{id}/agree-invoice-basis); changing the basis again clears the agreement.
              * @enum {string}
              */
             invoice_basis?: "delivered" | "accepted";
@@ -5461,30 +5479,30 @@ export interface components {
              * @enum {string}
              */
             readonly acceptance_reason?: "out_of_stock" | "partial_stock" | "discontinued" | "other";
-            /** @description Accepted (or ordered) quantity × unit price, rounded to 2 decimals (G22; UBL LineExtensionAmount). */
+            /** @description Accepted (or ordered) quantity × unit price, rounded to 2 decimals (UBL LineExtensionAmount). */
             readonly line_total?: components["schemas"]["Money"];
             /**
              * Format: date
-             * @description Set by the supplier on acceptance (G22).
+             * @description Set by the supplier on acceptance.
              */
             readonly promised_delivery_date?: string;
             /** @description The batch (lot) of this line, when known: requested by the buyer, or allocated by the supplier on acceptance. Despatch lines for it must carry this batch. */
             batch?: string;
             /** Format: date */
             expiry_date?: string;
-            /** @description On the despatch lines of this order line's shipments that are not cancelled (booked, on the road or delivered). A shipment without despatch lines adds nothing: dispatched_unknown says one exists (CI-30). */
+            /** @description On the despatch lines of this order line's shipments that are not cancelled (booked, on the road or delivered). A shipment without despatch lines adds nothing: dispatched_unknown says one exists. */
             readonly dispatched_quantity?: components["schemas"]["Quantity"];
             /** @description True when a shipment of this order that is not cancelled declared no despatch lines, so dispatched_quantity may be short of what is on the road. */
             readonly dispatched_unknown?: boolean;
-            /** @description Received on the ePODs, damaged units included: damaged goods are handed over, and so delivered (DS-279); damaged_quantity is the part received damaged. */
+            /** @description Received on the ePODs, damaged units included: damaged goods are handed over, and so delivered; damaged_quantity is the part received damaged. */
             readonly delivered_quantity?: components["schemas"]["Quantity"];
-            /** @description Of delivered_quantity, what the ePODs marked damaged (their condition, kept apart; settled by return or credit note, DS-279). */
+            /** @description Of delivered_quantity, what the ePODs marked damaged (their condition, kept apart; settled by return or credit note). */
             readonly damaged_quantity?: components["schemas"]["Quantity"];
             /** @description Accepted (or ordered, before acceptance) and then closed without delivery: by close-remainder or a cancellation. */
             readonly cancelled_quantity?: components["schemas"]["Quantity"];
             /** @description Still to be delivered: accepted (or ordered, before acceptance) − delivered − cancelled, never below 0; 0 on a rejected order. */
             readonly outstanding_quantity?: components["schemas"]["Quantity"];
-            /** @description On issued commercial invoices that name this order line, less issued credit notes that name it (CI-35). Invoices never bill more than the invoiceable quantity: the delivered quantity, or the accepted one under invoice_basis accepted. */
+            /** @description On issued commercial invoices that name this order line, less issued credit notes that name it. Invoices never bill more than the invoiceable quantity: the delivered quantity, or the accepted one under invoice_basis accepted. */
             readonly invoiced_quantity?: components["schemas"]["Quantity"];
         };
         /** @description Present when the supplier's trading terms accept orders automatically. pending: the Order Orchestrator will accept the order in full on the supplier's behalf within seconds (order.accepted). accepted: it did. held: the order was left for the supplier to answer; reasons say why and are shown to the supplier only. */
@@ -5494,7 +5512,7 @@ export interface components {
             /** @description Supplier only. unpriced_lines, above_auto_accept_limit, auto_accept_off, account_restricted, insufficient_stock, unit_not_stocked, coverage_required (fee_coverage_enforce found no coverage of the acceptance fee). */
             reasons?: string[];
         };
-        /** @description Who closed the order's remainder, when and why (DS-280; POST /orders/{id}/close-remainder). */
+        /** @description Who closed the order's remainder, when and why (POST /orders/{id}/close-remainder). */
         OrderRemainderClosure: {
             /** Format: date-time */
             closed_at: string;
@@ -5529,7 +5547,7 @@ export interface components {
             reason: "supplier_delay" | "buyer_request" | "transport" | "other";
             note?: string;
         };
-        /** @description A purchase order from buyer to supplier. The supplier's acceptance is the order response. Conversational drafts (WhatsApp, AI assistance) are held outside the Order object; an Order exists only once the buyer confirms (DS-123). */
+        /** @description A purchase order from buyer to supplier. The supplier's acceptance is the order response. Conversational drafts (WhatsApp, AI assistance) are held outside the Order object; an Order exists only once the buyer confirms. */
         Order: {
             readonly id: string;
             /** @constant */
@@ -5538,24 +5556,24 @@ export interface components {
             number?: string;
             buyer_id: string;
             supplier_id: string;
-            /** @description The buyer by name (DS-231). In API responses; events carry buyer_id only. */
+            /** @description The buyer by name. In API responses; events carry buyer_id only. */
             buyer?: components["schemas"]["CounterpartySummary"];
-            /** @description The supplier by name (DS-231). In API responses; events carry supplier_id only. */
+            /** @description The supplier by name. In API responses; events carry supplier_id only. */
             supplier?: components["schemas"]["CounterpartySummary"];
             ship_to_location_id?: string;
             /** Format: date */
             requested_delivery_date?: string;
             /**
              * Format: date
-             * @description The supplier's promise, set on acceptance (G22; UBL PromisedDeliveryPeriod).
+             * @description The supplier's promise, set on acceptance (UBL PromisedDeliveryPeriod).
              */
             readonly promised_delivery_date?: string;
             /**
-             * @description submitted → accepted | rejected; accepted → partially_fulfilled → fulfilled. closed (added 2026-10-25, DS-282; "Closed short" in the Workspace): the remainder of a partly delivered order was closed (close-remainder), so it ended with part delivered; its lines show the delivered and cancelled quantities. Cancellable until fulfilled, never while a shipment of it is open (409 shipment_in_flight); a partly delivered order is closed, not cancelled (cancelling one is deprecated: 409 use_close_remainder from 2027-10-25). Clients must tolerate new values.
+             * @description submitted → accepted | rejected; accepted → partially_fulfilled → fulfilled. closed (added 2026-10-25; "Closed short" in the Workspace): the remainder of a partly delivered order was closed (close-remainder), so it ended with part delivered; its lines show the delivered and cancelled quantities. Cancellable until fulfilled, never while a shipment of it is open (409 shipment_in_flight); a partly delivered order is closed, not cancelled (cancelling one is deprecated: 409 use_close_remainder from 2027-10-25). Clients must tolerate new values.
              * @enum {string}
              */
             status: "submitted" | "accepted" | "rejected" | "cancelled" | "partially_fulfilled" | "fulfilled" | "closed";
-            /** @description The canonical trade ID (DS-156), assigned when the supplier accepts the order. */
+            /** @description The canonical trade ID, assigned when the supplier accepts the order. */
             readonly trade_id?: string | null;
             lines: components["schemas"]["OrderLine"][];
             currency: string;
@@ -5565,10 +5583,10 @@ export interface components {
             rejection_reason?: string;
             /** @description The supplier's note to the buyer, given on acceptance (for example what was left out and when it is back in stock). Both parties see it; order.accepted carries it. */
             readonly acceptance_note?: string;
-            /** @description Why the order was cancelled (G21). */
+            /** @description Why the order was cancelled. */
             readonly cancellation_reason?: string;
             /**
-             * @description Which party cancelled the order: a party role, never a person (E-I1, DS-182). Present once the order is cancelled; order.cancelled events logged before it was added (2026-10-21) do not carry it.
+             * @description Which party cancelled the order: a party role, never a person. Present once the order is cancelled; order.cancelled events logged before it was added (2026-10-21) do not carry it.
              * @enum {string}
              */
             readonly cancelled_by?: "buyer" | "supplier";
@@ -5578,14 +5596,14 @@ export interface components {
             readonly payment_terms?: components["schemas"]["PaymentTerms"];
             auto_acceptance?: components["schemas"]["OrderAutoAcceptance"];
             /**
-             * @description What the supplier may invoice per line (DS-284): delivered (the delivered quantity), or accepted (the accepted quantity, less what was closed) when the order was placed under trading terms that invoice on acceptance and that the buyer agreed to.
+             * @description What the supplier may invoice per line: delivered (the delivered quantity), or accepted (the accepted quantity, less what was closed) when the order was placed under trading terms that invoice on acceptance and that the buyer agreed to.
              * @enum {string}
              */
             readonly invoice_basis?: "delivered" | "accepted";
             remainder_closure?: components["schemas"]["OrderRemainderClosure"];
             /** @description The Incoterm of the trading terms in force when the order was placed, or else the one the buyer stated. Absent when none. */
             incoterm?: components["schemas"]["Incoterm"];
-            /** @description Roadmap 20.26: on an order in a currency other than KES, the rate the buyer stated, as KES per one unit of currency, with exchange_rate_date. Shown with the order; no amount is ever converted with it. Absent when none. */
+            /** @description On an order in a currency other than KES, the rate the buyer stated, as KES per one unit of currency, with exchange_rate_date. Shown with the order; no amount is ever converted with it. Absent when none. */
             exchange_rate?: string;
             /**
              * Format: date
@@ -5630,7 +5648,7 @@ export interface components {
             currency: string;
             /** @description Omit it to take the trading terms' Incoterm; under terms that name one, a different one is refused (422 must_match_trading_terms). */
             incoterm?: components["schemas"]["Incoterm"];
-            /** @description Roadmap 20.26 (international_trade_terms_enabled; off: 422 unknown_field): KES per one unit of currency, with exchange_rate_date (422 exchange_rate_and_date_together). Not for a KES order (422 not_for_kes). Shown with the order; nothing is converted. */
+            /** @description International trade terms (international_trade_terms_enabled; off: 422 unknown_field): KES per one unit of currency, with exchange_rate_date (422 exchange_rate_and_date_together). Not for a KES order (422 not_for_kes). Shown with the order; nothing is converted. */
             exchange_rate?: string;
             /** Format: date */
             exchange_rate_date?: string;
@@ -5640,7 +5658,7 @@ export interface components {
         OrderAccept: {
             /**
              * Format: date
-             * @description When you promise to deliver (G22).
+             * @description When you promise to deliver.
              */
             promised_delivery_date?: string;
             /** @description One of your outlets: every accepted line is reserved there (Inventory) at its accepted quantity, all or nothing (409 insufficient_available, whose errors[] name every line that cannot be held: field order_lines[n] is the line's position in the order's lines, the detail its line ID and what is available). Declined lines are not reserved. The reservations follow the order (reference order_id/line_id): what remains of them is released if the order is cancelled. Fulfil them when you despatch. Needs the inventory:write scope. */
@@ -5722,7 +5740,7 @@ export interface components {
             batch?: string;
             /** Format: date */
             expiry_date?: string;
-            /** @description Received against this despatch line on the shipment's deliveries (of its batch, when the delivery named batches; otherwise in despatch order). Absent before a delivery (CI-37). */
+            /** @description Received against this despatch line on the shipment's deliveries (of its batch, when the delivery named batches; otherwise in despatch order). Absent before a delivery. */
             readonly received_quantity?: components["schemas"]["Quantity"];
         };
         UnitContent: {
@@ -5763,7 +5781,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        /** @description The person of the organisation driving the shipment who is assigned to it (roadmap 11.18). A person whose only access to shipments is the driver role sees, and records deliveries for, only the shipments assigned to them. */
+        /** @description The person of the organisation driving the shipment who is assigned to it. A person whose only access to shipments is the driver role sees, and records deliveries for, only the shipments assigned to them. */
         ShipmentDriver: {
             /** @description Their membership (GET /people/drivers). */
             member_id: string;
@@ -5785,16 +5803,16 @@ export interface components {
             carrier_id?: string;
             /** @description Organisation receiving the goods: the buyer of the shipment's orders. */
             readonly consignee_id?: string;
-            /** @description The shipper by name (DS-231). In API responses; events carry the IDs only. */
+            /** @description The shipper by name. In API responses; events carry the IDs only. */
             shipper?: components["schemas"]["CounterpartySummary"];
-            /** @description The carrier by name, once assigned (DS-231). In API responses only. */
+            /** @description The carrier by name, once assigned. In API responses only. */
             carrier?: components["schemas"]["CounterpartySummary"];
-            /** @description The consignee by name (DS-231). In API responses only. */
+            /** @description The consignee by name. In API responses only. */
             consignee?: components["schemas"]["CounterpartySummary"];
             order_ids: string[];
-            /** @description The orders of order_ids, in the same order, with the buyer's PO numbers (test run 2026-10-24). In API responses and in every shipment.* event (CI-03, 2026-10-25), so a receiver can match the PO without reading the order. */
+            /** @description The orders of order_ids, in the same order, with the buyer's PO numbers. In API responses and in every shipment.* event (since 2026-10-25), so a receiver can match the PO without reading the order. */
             readonly orders?: components["schemas"]["OrderReference"][];
-            /** @description The trades this shipment carries (DS-156). */
+            /** @description The trades this shipment carries. */
             readonly trade_ids?: string[];
             origin_location_id?: string;
             destination_location_id?: string;
@@ -5803,22 +5821,22 @@ export interface components {
              * @enum {string}
              */
             status: "booked" | "dispatched" | "in_transit" | "delivered" | "exception" | "cancelled";
-            /** @description The shipper's despatch advice number, unique per shipper (G20; UBL DespatchAdvice ID). */
+            /** @description The shipper's despatch advice number, unique per shipper (UBL DespatchAdvice ID). */
             number?: string;
-            /** @description Waybill or consignment number; the carrier can add it at dispatch (G20). */
+            /** @description Waybill or consignment number; the carrier can add it at dispatch. */
             carrier_reference?: string;
-            /** @description What the shipment carries per order line (G19; UBL DespatchLine). Empty when not declared. */
+            /** @description What the shipment carries per order line (UBL DespatchLine). Empty when not declared. */
             lines?: components["schemas"]["ShipmentLine"][];
-            /** @description Labelled logistic units (pallets, cartons), each with its SSCC (G19). */
+            /** @description Labelled logistic units (pallets, cartons), each with its SSCC. */
             handling_units?: components["schemas"]["HandlingUnit"][];
             /**
-             * @description The status of the shipment's latest delivery (ePOD); null before any. A partially_completed handover leaves the shipment delivered, and lines[].received_quantity shows the variance (CI-37).
+             * @description The status of the shipment's latest delivery (ePOD); null before any. A partially_completed handover leaves the shipment delivered, and lines[].received_quantity shows the variance.
              * @enum {string|null}
              */
             readonly delivery_outcome?: "completed" | "partially_completed" | "failed" | null;
             /** @description Only for a dispatched, in-transit or exception shipment without despatch lines: the lines still open on its orders (quantities and products, never prices), which a partially_completed delivery may name. A completed delivery without lines is refused (422 lines_required) while another shipment of its orders is open. */
             readonly open_order_lines?: components["schemas"]["OpenOrderLine"][];
-            /** @description Why the shipper cancelled (G21). */
+            /** @description Why the shipper cancelled. */
             readonly cancellation_reason?: string;
             /**
              * Format: date-time
@@ -5831,9 +5849,9 @@ export interface components {
             vehicle_registration?: string;
             /** @description E.164 for the shipper; in responses to other parties the middle digits are masked with *, for example +254*******23. Never in a response to an AI agent credential (driver_phone_last3 instead). */
             driver_phone?: string;
-            /** @description Only in responses to an AI agent credential, in place of driver_phone: its last three characters as the caller would see it (agent projection, MCP threat model R-06). */
+            /** @description Only in responses to an AI agent credential, in place of driver_phone: its last three characters as the caller would see it (agent projection). */
             readonly driver_phone_last3?: string;
-            /** @description Whether the organisation that drives the shipment (its carrier, or its shipper when no carrier is named) has assigned one of its drivers (POST /shipments/{id}/assign-driver, roadmap 11.18). Every party sees it; only that organisation sees who (driver). */
+            /** @description Whether the organisation that drives the shipment (its carrier, or its shipper when no carrier is named) has assigned one of its drivers (POST /shipments/{id}/assign-driver). Every party sees it; only that organisation sees who (driver). */
             readonly driver_assigned?: boolean;
             /** @description The assigned driver: only for the organisation that drives the shipment, never for the other parties. Absent when none is assigned. */
             readonly driver?: components["schemas"]["ShipmentDriver"];
@@ -5841,14 +5859,14 @@ export interface components {
             planned_dispatch_at?: string;
             /**
              * Format: date-time
-             * @description When the goods are expected to leave: the planned dispatch (planned_dispatch_at). Pairs with dispatched_at (CI-28).
+             * @description When the goods are expected to leave: the planned dispatch (planned_dispatch_at). Pairs with dispatched_at.
              */
             readonly estimated_dispatch_at?: string;
             /** Format: date-time */
             readonly dispatched_at?: string;
             /**
              * Format: date-time
-             * @description When the goods are expected to arrive: the shipper's estimate when booking, replaced by a new one at dispatch and by every tracking update that gives one (estimated_arrival_at). Pairs with delivered_at (CI-28).
+             * @description When the goods are expected to arrive: the shipper's estimate when booking, replaced by a new one at dispatch and by every tracking update that gives one (estimated_arrival_at). Pairs with delivered_at.
              */
             estimated_delivery_at?: string;
             /** Format: date-time */
@@ -5883,7 +5901,7 @@ export interface components {
             /** @description Your despatch advice number; unique among your shipments. */
             number?: string;
             carrier_reference?: string;
-            /** @description Despatch lines. The total per order line may not exceed what is still open on the order once its other open shipments are counted: accepted − delivered − cancelled − the despatch lines of its shipments booked, dispatched, in transit or in exception (exceeds_open_quantity, CI-31); once declared, deliveries receive at most what was shipped. Dispatching a shipment with despatch lines from one of your outlets fulfils the reservations that follow those order lines there (DS-285). Optional, except that a shipment carrying an open line of a health product must declare its lines (lines required_for_health_products), and each health product line carries a GS1 batch and an expiry date. A batch under an active recall is refused (batch_recalled) unless the consignee is the brand owner that recalled it; a batch the order line names must be the one shipped. */
+            /** @description Despatch lines. The total per order line may not exceed what is still open on the order once its other open shipments are counted: accepted − delivered − cancelled − the despatch lines of its shipments booked, dispatched, in transit or in exception (exceeds_open_quantity); once declared, deliveries receive at most what was shipped. Dispatching a shipment with despatch lines from one of your outlets fulfils the reservations that follow those order lines there. Optional, except that a shipment carrying an open line of a health product must declare its lines (lines required_for_health_products), and each health product line carries a GS1 batch and an expiry date. A batch under an active recall is refused (batch_recalled) unless the consignee is the brand owner that recalled it; a batch the order line names must be the one shipped. */
             lines?: {
                 order_id: string;
                 line_id: string;
@@ -5914,7 +5932,7 @@ export interface components {
              */
             dispatched_at?: string;
             vehicle_registration?: string;
-            /** @description The carrier's waybill or consignment number (G20). */
+            /** @description The carrier's waybill or consignment number. */
             carrier_reference?: string;
             /**
              * Format: date-time
@@ -5967,7 +5985,7 @@ export interface components {
             /** @constant */
             object: "file";
             /**
-             * @description A signature is sensitive personal data: stored as an image only, never analysed (DS-021). compliance_evidence: a scan of a compliance certificate, cited by a credential.
+             * @description A signature is sensitive personal data: stored as an image only, never analysed. compliance_evidence: a scan of a compliance certificate, cited by a credential.
              * @enum {string}
              */
             purpose: "delivery_photo" | "delivery_signature" | "compliance_evidence";
@@ -5982,7 +6000,7 @@ export interface components {
             linked_at?: string | null;
             /**
              * Format: date-time
-             * @description Erased after this date (DS-023): 7 days after upload until a delivery cites the file, then 24 months after that delivery.
+             * @description Erased after this date: 7 days after upload until a delivery cites the file, then 24 months after that delivery.
              */
             retain_until: string;
             /**
@@ -5993,7 +6011,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        /** @description Evidence captured at handover. At least one proof method is required; the consignee's delivery code (otp) is the strongest and the preferred one (DS-021). */
+        /** @description Evidence captured at handover. At least one proof method is required; the consignee's delivery code (otp) is the strongest and the preferred one. */
         ProofOfDelivery: {
             /** @description The 6-digit delivery code the receiver gives the driver (GET /shipments/{id}/delivery-code). Tubebe checks it; 5 wrong codes in an hour lock it for the shipment. */
             otp?: string;
@@ -6014,9 +6032,9 @@ export interface components {
             /** @constant */
             object: "delivery";
             shipment_id: string;
-            /** @description The orders of the delivered shipment, with the buyer's PO numbers, as Shipment.orders. In API responses and in every delivery.* event (CI-03). */
+            /** @description The orders of the delivered shipment, with the buyer's PO numbers, as Shipment.orders. In API responses and in every delivery.* event. */
             readonly orders?: components["schemas"]["OrderReference"][];
-            /** @description The trades delivered (DS-156). */
+            /** @description The trades delivered. */
             readonly trade_ids?: string[];
             /** @enum {string} */
             status: "completed" | "partially_completed" | "failed";
@@ -6026,11 +6044,11 @@ export interface components {
             lines?: {
                 order_id: string;
                 line_id: string;
-                /** @description Everything received, damaged units included; damaged_quantity is the part of it that arrived damaged (G26). */
+                /** @description Everything received, damaged units included; damaged_quantity is the part of it that arrived damaged. */
                 received_quantity: components["schemas"]["Quantity"];
                 damaged_quantity?: components["schemas"]["Quantity"];
                 /**
-                 * @description Why part of the line was refused (G23; UBL RejectReasonCode).
+                 * @description Why part of the line was refused (UBL RejectReasonCode).
                  * @enum {string}
                  */
                 rejection_reason?: "damaged" | "expired" | "short_shelf_life" | "wrong_product" | "not_ordered" | "quality" | "short_delivery" | "other";
@@ -6042,14 +6060,14 @@ export interface components {
                 readonly product_id?: string;
                 /** @description The product's GTIN-14, from the shipment line of the batch. */
                 readonly gtin?: string;
-                /** @description What the shipment's despatch lines carried of this order line (of this batch, when that batch was shipped): shipped − received is the short quantity (UBL ReceiptAdvice ShortQuantity, CI-37). Absent for a shipment without despatch lines and on deliveries recorded before 2026-10-25. */
+                /** @description What the shipment's despatch lines carried of this order line (of this batch, when that batch was shipped): shipped − received is the short quantity (UBL ReceiptAdvice ShortQuantity). Absent for a shipment without despatch lines and on deliveries recorded before 2026-10-25. */
                 readonly shipped_quantity?: components["schemas"]["Quantity"];
             }[];
             proof?: components["schemas"]["ProofOfDelivery"];
             /** @enum {string} */
             failure_reason?: "receiver_absent" | "refused" | "wrong_address" | "damaged" | "other";
             notes?: string;
-            /** @description Where the goods were received, when not at the shipment's destination: one of the consignee's locations. The geofence is checked against it (G23). */
+            /** @description Where the goods were received, when not at the shipment's destination: one of the consignee's locations. The geofence is checked against it. */
             receiver_location_id?: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -6068,12 +6086,12 @@ export interface components {
             lines?: {
                 order_id: string;
                 line_id: string;
-                /** @description Everything received, damaged units included; damaged_quantity is the part of it that arrived damaged (G26). */
+                /** @description Everything received, damaged units included; damaged_quantity is the part of it that arrived damaged. */
                 received_quantity: components["schemas"]["Quantity"];
-                /** @description The part of received_quantity that arrived damaged; at most received_quantity (exceeds_received). Damaged units count as delivered (DS-279). */
+                /** @description The part of received_quantity that arrived damaged; at most received_quantity (exceeds_received). Damaged units count as delivered. */
                 damaged_quantity?: components["schemas"]["Quantity"];
                 /**
-                 * @description Why part of the line was refused (G23; UBL RejectReasonCode).
+                 * @description Why part of the line was refused (UBL RejectReasonCode).
                  * @enum {string}
                  */
                 rejection_reason?: "damaged" | "expired" | "short_shelf_life" | "wrong_product" | "not_ordered" | "quality" | "short_delivery" | "other";
@@ -6089,16 +6107,16 @@ export interface components {
             /** @enum {string} */
             failure_reason?: "receiver_absent" | "refused" | "wrong_address" | "damaged" | "other";
             notes?: string;
-            /** @description Where the goods were received, when not at the shipment's destination: one of the consignee's locations. The geofence is checked against it (G23). */
+            /** @description Where the goods were received, when not at the shipment's destination: one of the consignee's locations. The geofence is checked against it. */
             receiver_location_id?: string;
         };
         /** @description The seller's account to pay into (ISO 20022 CdtrAcct). */
         PayeeAccount: {
             /** @enum {string} */
             scheme: "bank_account" | "iban" | "mpesa_paybill" | "mpesa_till";
-            /** @description Account number, IBAN, paybill or till number. Required in a request (422 otherwise) and always returned, except to an AI agent credential, which gets identifier_last3 instead (agent projection, MCP threat model R-06). */
+            /** @description Account number, IBAN, paybill or till number. Required in a request (422 otherwise) and always returned, except to an AI agent credential, which gets identifier_last3 instead (agent projection). */
             identifier?: string;
-            /** @description Only in responses to an AI agent credential, in place of identifier: its last three characters (agent projection, R-06). */
+            /** @description Only in responses to an AI agent credential, in place of identifier: its last three characters (agent projection). */
             readonly identifier_last3?: string;
             name?: string;
             /** @description Bank and branch code, or BIC. */
@@ -6115,7 +6133,7 @@ export interface components {
             /** @description eTIMS tax class (for example B = 16% VAT). */
             tax_code?: string;
             /**
-             * @description Percent, e.g. "16" (G3; UBL BT-152).
+             * @description Percent, e.g. "16" (UBL BT-152).
              * @example 16
              */
             readonly tax_rate?: string;
@@ -6128,9 +6146,9 @@ export interface components {
             };
             /** @description Net of discount and excluding tax (UBL BT-131). */
             line_total?: components["schemas"]["Money"];
-            /** @description Rounded per line (G3). */
+            /** @description Rounded per line. */
             readonly tax_amount?: components["schemas"]["Money"];
-            /** @description Stated for exempt (A) and zero-rated (C) supplies (G4). */
+            /** @description Stated for exempt (A) and zero-rated (C) supplies. */
             tax_exemption?: {
                 /** @description Exemption reason code (UBL BT-121; eTIMS where applicable). */
                 code: string;
@@ -6150,7 +6168,7 @@ export interface components {
              */
             status?: "not_submitted" | "pending" | "validated" | "rejected";
             /**
-             * @description The e-invoice's state (G1 advisory D8), or not_configured when Tubebe does not submit this invoice (eTIMS off for the seller, or no active fiscal registration). Clients must tolerate unknown values.
+             * @description The e-invoice's state, or not_configured when Tubebe does not submit this invoice (eTIMS off for the seller, or no active fiscal registration). Clients must tolerate unknown values.
              * @enum {string}
              */
             fiscal_state?: "not_configured" | "not_submitted" | "queued" | "submitting" | "accepted" | "rejected" | "unknown" | "correction_required";
@@ -6165,7 +6183,7 @@ export interface components {
             rejection_message?: string;
             /** Format: date-time */
             validated_at?: string;
-            /** @description Sales data controller ID (eTIMS sdcId) (G24). */
+            /** @description Sales data controller ID (eTIMS sdcId). */
             sdc_id?: string;
             /** @description eTIMS rcptNo. */
             receipt_number?: number;
@@ -6188,12 +6206,12 @@ export interface components {
             number?: string;
             readonly seller_id: string;
             buyer_id: string;
-            /** @description The seller by name (DS-231). In API responses; events carry seller_id only. */
+            /** @description The seller by name. In API responses; events carry seller_id only. */
             seller?: components["schemas"]["CounterpartySummary"];
-            /** @description The buyer by name (DS-231). In API responses; events carry buyer_id only. */
+            /** @description The buyer by name. In API responses; events carry buyer_id only. */
             buyer?: components["schemas"]["CounterpartySummary"];
             order_ids?: string[];
-            /** @description The trades invoiced (DS-156); a credit note without orders carries its invoice's. */
+            /** @description The trades invoiced; a credit note without orders carries its invoice's. */
             readonly trade_ids?: string[];
             prices_include_tax?: boolean;
             allowances_charges?: {
@@ -6206,7 +6224,7 @@ export interface components {
                 net_amount?: components["schemas"]["Money"];
                 tax_amount?: components["schemas"]["Money"];
             }[];
-            /** @description Taxable amount and tax per tax class (G2; UBL TaxSubtotal BG-23; eTIMS taxblAmtA–E, taxAmtA–E). */
+            /** @description Taxable amount and tax per tax class (UBL TaxSubtotal BG-23; eTIMS taxblAmtA–E, taxAmtA–E). */
             readonly tax_breakdown?: {
                 tax_code: string;
                 /** @description Percent. */
@@ -6220,12 +6238,12 @@ export interface components {
                 };
             }[];
             prepaid_amount?: components["schemas"]["Money"];
-            /** @description total − prepaid_amount + rounding_amount (G8). */
+            /** @description total − prepaid_amount + rounding_amount. */
             readonly amount_due?: components["schemas"]["Money"];
             buyer_reference?: string;
-            /** @description Quote it when paying (ISO 11649 RF… by default) (G11). */
+            /** @description Quote it when paying (ISO 11649 RF… by default). */
             remittance_reference?: string;
-            /** @description How to pay (G7; UBL PaymentMeans BT-81–84; eTIMS pmtTyCd; ISO 20022 CdtrAcct). Quote remittance_reference as the payment reference. */
+            /** @description How to pay (UBL PaymentMeans BT-81–84; eTIMS pmtTyCd; ISO 20022 CdtrAcct). Quote remittance_reference as the payment reference. */
             payment_means?: {
                 /** @enum {string} */
                 channel: "cash" | "cheque" | "credit_transfer" | "direct_debit" | "card" | "mobile_money" | "other";
@@ -6236,20 +6254,20 @@ export interface components {
                 account?: components["schemas"]["PayeeAccount"];
             };
             payment_terms?: components["schemas"]["PaymentTerms"];
-            /** @description Cash rounding of the amount due, under one unit (G8; UBL BT-114). */
+            /** @description Cash rounding of the amount due, under one unit (UBL BT-114). */
             rounding_amount?: components["schemas"]["Money"];
-            /** @description Tax accounting currency when it differs from the invoice currency (G10; UBL BT-6). */
+            /** @description Tax accounting currency when it differs from the invoice currency (UBL BT-6). */
             tax_currency?: string;
-            /** @description Units of tax_currency per unit of currency (G10). */
+            /** @description Units of tax_currency per unit of currency. */
             exchange_rate?: string;
             /**
              * Format: date
-             * @description Roadmap 20.26: the date of exchange_rate (UBL TaxExchangeRate Date), set by the seller. Absent when not stated.
+             * @description The date of exchange_rate (UBL TaxExchangeRate Date), set by the seller. Absent when not stated.
              */
             exchange_rate_date?: string;
             /** @description tax_total × exchange_rate, rounded to 2 decimals (UBL BT-111). */
             readonly tax_total_in_tax_currency?: components["schemas"]["Money"];
-            /** @description The voided, tax-authority-rejected invoice this one corrects (G26). */
+            /** @description The voided, tax-authority-rejected invoice this one corrects. */
             replaces?: string;
             /** @description On a voided invoice: its correction. */
             readonly replaced_by?: string;
@@ -6263,7 +6281,7 @@ export interface components {
              */
             status: "draft" | "issued" | "validated" | "rejected" | "paid" | "void";
             /**
-             * @description How far payments of this invoice are confirmed (ADR-RAIL-02, Tubebe Rail). paid only when payments at recheck_verified or above (an independent re-query) cover amount_due, and then invoice.paid is emitted once; supplier_acknowledged when the seller acknowledged money received directly - "Marked paid by the supplier (not verified by Tubebe)", never paid. A buyer's claim or a cash declaration changes nothing. A validated invoice becomes status paid with it; an issued one keeps its eTIMS status.
+             * @description How far payments of this invoice are confirmed (Tubebe Rail). paid only when payments at recheck_verified or above (an independent re-query) cover amount_due, and then invoice.paid is emitted once; supplier_acknowledged when the seller acknowledged money received directly - "Marked paid by the supplier (not verified by Tubebe)", never paid. A buyer's claim or a cash declaration changes nothing. A validated invoice becomes status paid with it; an issued one keeps its eTIMS status.
              * @enum {string}
              */
             readonly payment_status?: "unpaid" | "partially_verified" | "paid" | "supplier_acknowledged" | "settled" | "refunded" | "reversed";
@@ -6317,7 +6335,7 @@ export interface components {
             due_date?: string;
             currency: string;
             /**
-             * @description Reverse invoicing (the buyer issuing the tax invoice for its seller; types reverse_invoice, self_billed) is not supported and is refused with 422 reverse_invoicing_not_supported (G1 decision D11).
+             * @description Reverse invoicing (the buyer issuing the tax invoice for its seller; types reverse_invoice, self_billed) is not supported and is refused with 422 reverse_invoicing_not_supported.
              * @default commercial
              * @enum {string}
              */
@@ -6329,11 +6347,11 @@ export interface components {
             /** @description Credit notes: required when eTIMS fiscalises your invoices (KRA reason code). */
             credit_reason_code?: components["schemas"]["CreditReasonCode"];
             /**
-             * @description Unit prices, discounts and charges include tax (Kenyan retail presentation); tax is then extracted per line (G5).
+             * @description Unit prices, discounts and charges include tax (Kenyan retail presentation); tax is then extracted per line.
              * @default false
              */
             prices_include_tax?: boolean;
-            /** @description Header discounts (allowance) and charges such as delivery (charge), each with its own tax class (G6; UBL AllowanceCharge). */
+            /** @description Header discounts (allowance) and charges such as delivery (charge), each with its own tax class (UBL AllowanceCharge). */
             allowances_charges?: {
                 /** @enum {string} */
                 kind: "allowance" | "charge";
@@ -6341,13 +6359,13 @@ export interface components {
                 tax_code: string;
                 reason: string;
             }[];
-            /** @description Already paid; amount_due = total − prepaid (G8). */
+            /** @description Already paid; amount_due = total − prepaid. */
             prepaid_amount?: components["schemas"]["Money"];
-            /** @description The buyer's own reference, e.g. a cost centre or contract (G9; Peppol BT-10). */
+            /** @description The buyer's own reference, e.g. a cost centre or contract (Peppol BT-10). */
             buyer_reference?: string;
-            /** @description Defaults to an ISO 11649 creditor reference (RF…) from the invoice number or ID (G11). */
+            /** @description Defaults to an ISO 11649 creditor reference (RF…) from the invoice number or ID. */
             remittance_reference?: string;
-            /** @description How to pay (G7). credit_transfer needs a bank_account or iban; mobile_money an mpesa_paybill or mpesa_till. */
+            /** @description How to pay. credit_transfer needs a bank_account or iban; mobile_money an mpesa_paybill or mpesa_till. */
             payment_means?: {
                 /** @enum {string} */
                 channel: "cash" | "cheque" | "credit_transfer" | "direct_debit" | "card" | "mobile_money" | "other";
@@ -6355,35 +6373,35 @@ export interface components {
             };
             /** @description Omit to take the payment terms of the orders (from the trading terms), when every order named carries the same. */
             payment_terms?: components["schemas"]["PaymentTerms"];
-            /** @description Cash rounding, under one unit; amount_due = total − prepaid_amount + rounding_amount (G8). */
+            /** @description Cash rounding, under one unit; amount_due = total − prepaid_amount + rounding_amount. */
             rounding_amount?: components["schemas"]["Money"];
-            /** @description With exchange_rate, for an invoice whose tax is accounted in another currency (G10). */
+            /** @description With exchange_rate, for an invoice whose tax is accounted in another currency. */
             tax_currency?: string;
             /** @description Units of tax_currency per unit of currency. */
             exchange_rate?: string;
             /**
              * Format: date
-             * @description Roadmap 20.26 (international_trade_terms_enabled; off: 422 unknown_field): the date of exchange_rate; needs it (422 needs_exchange_rate). Shown with the rate; nothing is converted.
+             * @description International trade terms (international_trade_terms_enabled; off: 422 unknown_field): the date of exchange_rate; needs it (422 needs_exchange_rate). Shown with the rate; nothing is converted.
              */
             exchange_rate_date?: string;
-            /** @description Correct an invoice the tax authority rejected: void it, then create its correction with replaces (same buyer and type; the number may be reused) (G26). */
+            /** @description Correct an invoice the tax authority rejected: void it, then create its correction with replaces (same buyer and type; the number may be reused). */
             replaces?: string;
             lines: {
                 line_id: string;
                 product_id?: string;
                 order_id?: string;
-                /** @description With order_id: the order line this line bills. A commercial invoice never bills more of an order line than its invoiceable quantity, counted over every invoice not void (drafts included) less issued credit notes: the delivered quantity, or the accepted one under invoice_basis accepted (422 exceeds_invoiceable_quantity on lines[n].quantity.value, DS-284; must_match_ordered_unit on lines[n].quantity.unit). Checked again when the invoice is issued. */
+                /** @description With order_id: the order line this line bills. A commercial invoice never bills more of an order line than its invoiceable quantity, counted over every invoice not void (drafts included) less issued credit notes: the delivered quantity, or the accepted one under invoice_basis accepted (422 exceeds_invoiceable_quantity on lines[n].quantity.value; must_match_ordered_unit on lines[n].quantity.unit). Checked again when the invoice is issued. */
                 order_line_id?: string;
                 description: string;
                 quantity: components["schemas"]["Quantity"];
                 unit_price: components["schemas"]["Money"];
                 tax_code?: string;
-                /** @description A rate (percent of the line's gross) or an amount; never more than the gross (G6). */
+                /** @description A rate (percent of the line's gross) or an amount; never more than the gross. */
                 discount?: {
                     rate?: string;
                     amount?: components["schemas"]["Money"];
                 };
-                /** @description Required when the tax class is A (exempt) or C (zero-rated) (G4). */
+                /** @description Required when the tax class is A (exempt) or C (zero-rated). */
                 tax_exemption?: {
                     /** @description Exemption reason code (UBL BT-121; eTIMS where applicable). */
                     code: string;
@@ -6396,7 +6414,7 @@ export interface components {
         InvoiceVoid: {
             reason: string;
         };
-        /** @description The Central Bank of Kenya's indicative mean rate of a currency on a day (roadmap 20.26): KES per per_units units. Reference data, shown beside a document's own rate and labelled "indicative"; never the rate of an order or invoice, never stored on a trade, never used to convert an amount. */
+        /** @description The Central Bank of Kenya's indicative mean rate of a currency on a day: KES per per_units units. Reference data, shown beside a document's own rate and labelled "indicative"; never the rate of an order or invoice, never stored on a trade, never used to convert an amount. */
         IndicativeExchangeRate: {
             /** @constant */
             object: "indicative_exchange_rate";
@@ -6422,27 +6440,27 @@ export interface components {
             notice: string;
         };
         /**
-         * @description ADR-RAIL-01 section 3. Paid from recheck_verified (an independent re-query agrees); settled = matched on a bank or provider statement; pending_review (timeout, outage, unknown result, conflicting evidence, late money) is never paid. disputed, refunded and reversed arrive with W1-2b. Clients must tolerate new values.
+         * @description Paid from recheck_verified (an independent re-query agrees); settled = matched on a bank or provider statement; pending_review (timeout, outage, unknown result, conflicting evidence, late money) is never paid. disputed, refunded and reversed arrive in a later release. Clients must tolerate new values.
          * @enum {string}
          */
         PaymentStatus: "requested" | "awaiting_payment" | "received_unverified" | "provider_confirmed" | "recheck_verified" | "partially_verified" | "settled" | "pending_review" | "disputed" | "refunded" | "reversed" | "expired" | "cancelled" | "failed";
         /**
-         * @description ADR-RAIL-01 section 2. Chosen by the server from the flags of the payer, the payee and the environment; a preferred_mode is a hint only. Each mode has its own feature flag, off in production. tubebe_revenue (DS-173): a prepaid top-up paid into Tubebe's own revenue account (never the client-collection account); never chosen for a trade payment.
+         * @description Chosen by the server from the flags of the payer, the payee and the environment; a preferred_mode is a hint only. Each mode has its own feature flag, off in production. tubebe_revenue: a prepaid top-up paid into Tubebe's own revenue account (never the client-collection account); never chosen for a trade payment.
          * @enum {string}
          */
         PaymentMode: "controlled_collection" | "card_split" | "merchant_direct" | "tubebe_revenue";
         /**
-         * @description trade - an invoice or a trade between a buyer and a supplier; prepaid_topup (DS-173, R-6) - a prepaid service-credit top-up paid to Tubebe: the payer is buyer_id, there is no supplier, invoice or trade. Started by the billing top-up flow, never by POST /payments. fee_invoice (migration 0160) - a payment of the payer's month-end Tubebe invoice (invoice_id) to Tubebe's seller organisation (supplier_id), into Tubebe's revenue account; started by POST /billing/invoices/{invoice_id}/payments, never by POST /payments.
+         * @description trade - an invoice or a trade between a buyer and a supplier; prepaid_topup - a prepaid service-credit top-up paid to Tubebe: the payer is buyer_id, there is no supplier, invoice or trade. Started by the billing top-up flow, never by POST /payments. fee_invoice - a payment of the payer's month-end Tubebe invoice (invoice_id) to Tubebe's seller organisation (supplier_id), into Tubebe's revenue account; started by POST /billing/invoices/{invoice_id}/payments, never by POST /payments.
          * @enum {string}
          */
         PaymentPurpose: "trade" | "prepaid_topup" | "fee_invoice";
-        /** @description User-facing text in English and Kiswahili (advised register */
+        /** @description User-facing text in English and Kiswahili. Never shown by colour alone. */
         Label: {
             en: string;
             sw: string;
         };
         /**
-         * @description ADR-RAIL-02, in increasing order of trust. Only recheck_verified and statement_reconciled can make a payment paid.
+         * @description The evidence tiers, in increasing order of trust. Only recheck_verified and statement_reconciled can make a payment paid.
          * @enum {string}
          */
         EvidenceTier: "self_reported" | "document_supported" | "cash_attested" | "supplier_confirmed" | "provider_confirmed" | "recheck_verified" | "statement_reconciled";
@@ -6450,10 +6468,10 @@ export interface components {
             destination_id: string;
             version: number;
         };
-        /** @description Why a payment is in pending_review, and its bounded inquiry (ADR-RAIL-01 section 3a). It is never paid while here. */
+        /** @description Why a payment is in pending_review, and its bounded inquiry. It is never paid while here. */
         PaymentReview: {
             /**
-             * @description late_after_attempt_terminal - a confirmation for a provider attempt the provider had already confirmed final, or that a newer attempt superseded (DS-174 E-3): a person decides, it is never paid by itself; duplicate_payment - money confirmed for an invoice another payment already paid (G1-TM-11.2); late_after_resolution - evidence arrived after a reviewed resolution (a new review, never an overturn, TM-11.1); late_after_failure - success after a definitive failure (rule R3).
+             * @description late_after_attempt_terminal - a confirmation for a provider attempt the provider had already confirmed final, or that a newer attempt superseded: a person decides, it is never paid by itself; duplicate_payment - money confirmed for an invoice another payment already paid; late_after_resolution - evidence arrived after a reviewed resolution (a new review, never an overturn); late_after_failure - success after a definitive failure.
              * @enum {string}
              */
             reason: "validation_timeout" | "stk_outcome_unknown" | "inquiry_timeout" | "inquiry_exhausted" | "unknown_result_code" | "provider_outage" | "evidence_conflict" | "late_after_expiry" | "late_after_cancel" | "late_after_failure" | "late_after_resolution" | "expiry_with_open_instruction" | "duplicate_payment" | "late_after_attempt_terminal";
@@ -6465,17 +6483,17 @@ export interface components {
             /** Format: date-time */
             inquiry_deadline?: string | null;
         };
-        /** @description The asynchronous initiation of an M-Pesa prompt or a card checkout (DS-173; ADR-RAIL-09), separate from the payment's status: it says whether the request reached the provider, never whether money moved. queued - committed, nothing sent yet; sending - the worker holds it; sent - the provider accepted it (not evidence of payment); failed - nothing reached the payer; unknown - it may have been sent and no answer came (it is never sent again; the provider's callback, Tubebe's re-query or a review resolves the payment); cancelled - withdrawn before it was sent. A payment may carry more than one provider attempt (DS-174 E-1): never automatically and never two open at once; initiation shows the latest. A new attempt is possible only when the provider's own answer (Tubebe's status inquiry: STK Query or Paystack Verify, or the provider refusing the request) confirmed the previous one final and unpaid (terminal; local expiry or an unknown outcome never does), or, for a Paystack card checkout only, once its checkout has expired (3 days after it was sent) and Tubebe's final Verify found no payment (DS-212), and only on the payer's fresh instruction (POST /payments/{payment_id}/instructions with a new Idempotency-Key). */
+        /** @description The asynchronous initiation of an M-Pesa prompt or a card checkout, separate from the payment's status: it says whether the request reached the provider, never whether money moved. queued - committed, nothing sent yet; sending - the worker holds it; sent - the provider accepted it (not evidence of payment); failed - nothing reached the payer; unknown - it may have been sent and no answer came (it is never sent again; the provider's callback, Tubebe's re-query or a review resolves the payment); cancelled - withdrawn before it was sent. A payment may carry more than one provider attempt: never automatically and never two open at once; initiation shows the latest. A new attempt is possible only when the provider's own answer (Tubebe's status inquiry: STK Query or Paystack Verify, or the provider refusing the request) confirmed the previous one final and unpaid (terminal; local expiry or an unknown outcome never does), or, for a Paystack card checkout only, once its checkout has expired (3 days after it was sent) and Tubebe's final Verify found no payment, and only on the payer's fresh instruction (POST /payments/{payment_id}/instructions with a new Idempotency-Key). */
         PaymentInitiation: {
             instruction_id: string;
             /** @description The provider attempt's number on its payment (1, then 2.. for each new attempt; at most 9: the STK account reference of attempt n > 1 is the collection reference plus n). */
             attempt_no: number;
-            /** @description That this attempt is final and unpaid: the provider's own confirmation (DS-174 E-1), Tubebe's request journal proving it was never sent to the provider (DS-181 (1)), or, for a Paystack card checkout only, its checkout's expiry followed by Tubebe's final Verify finding no payment (DS-212 (2)); null while it is not. An attempt whose sending started and got no answer is never final here, except a card checkout once it has expired. */
+            /** @description That this attempt is final and unpaid: the provider's own confirmation, Tubebe's request journal proving it was never sent to the provider, or, for a Paystack card checkout only, its checkout's expiry followed by Tubebe's final Verify finding no payment; null while it is not. An attempt whose sending started and got no answer is never final here, except a card checkout once it has expired. */
             terminal: null | {
                 /** Format: date-time */
                 at: string;
                 /**
-                 * @description Whose answer: Tubebe's STK Query, Tubebe's Paystack Verify, the provider refusing the request itself, never_sent: Tubebe's request journal holds no request for the attempt, so the provider never received it (DS-181 (1)), or checkout_expired: a Paystack card checkout whose authorization_url expired (3 days, Paystack in writing) and whose final Verify by Tubebe reported no payment (DS-212 (2)); money reported for the attempt afterwards goes to review, never paid automatically. Clients must tolerate new values.
+                 * @description Whose answer: Tubebe's STK Query, Tubebe's Paystack Verify, the provider refusing the request itself, never_sent: Tubebe's request journal holds no request for the attempt, so the provider never received it, or checkout_expired: a Paystack card checkout whose authorization_url expired (3 days, Paystack in writing) and whose final Verify by Tubebe reported no payment; money reported for the attempt afterwards goes to review, never paid automatically. Clients must tolerate new values.
                  * @enum {string}
                  */
                 basis: "stk_query" | "paystack_verify" | "provider_refused" | "never_sent" | "checkout_expired";
@@ -6498,7 +6516,7 @@ export interface components {
             error_code: string | null;
             /**
              * Format: uri
-             * @description card_checkout: the Paystack hosted checkout, to the payer only and only while the payment awaits payment and the checkout has not expired (opening it shows the payer's e-mail; it never carries the e-mail itself). Null in events, for the supplier, once purged, and once the checkout has expired: 3 days after sent_at (Paystack's authorization_url lifetime, written 2026-10-22; DS-212 (3)), even before the attempt shows terminal. Present and null, never omitted.
+             * @description card_checkout: the Paystack hosted checkout, to the payer only and only while the payment awaits payment and the checkout has not expired (opening it shows the payer's e-mail; it never carries the e-mail itself). Null in events, for the supplier, once purged, and once the checkout has expired: 3 days after sent_at (Paystack's authorization_url lifetime, written 2026-10-22), even before the attempt shows terminal. Present and null, never omitted.
              */
             checkout_url: string | null;
             /** Format: date-time */
@@ -6507,7 +6525,7 @@ export interface components {
             updated_at: string;
         };
         /**
-         * @description The Payment trade object (ADR-RAIL-01): one object from request to reconciliation, visible to its buyer and supplier only. It links to the trade (trade_id, once a trade exists) and optionally the invoice. A payment never completes a trade and never changes its value or GTV (ADR-TRD-01).
+         * @description The Payment trade object: one object from request to reconciliation, visible to its buyer and supplier only. It links to the trade (trade_id, once a trade exists) and optionally the invoice. A payment never completes a trade and never changes its value or GTV.
          * @example {
          *       "id": "pay_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
          *       "object": "payment",
@@ -6561,7 +6579,7 @@ export interface components {
             readonly buyer_id: string;
             /** @description The payee organisation; null for a prepaid top-up (Tubebe is the payee). */
             readonly supplier_id: string | null;
-            /** @description The one trade ID (DS-156), set once and never changed. */
+            /** @description The one trade ID, set once and never changed. */
             readonly trade_id: string | null;
             readonly invoice_id: string | null;
             /** @description Amount requested: at most the currency's minor-unit digits (KES 2). */
@@ -6630,15 +6648,15 @@ export interface components {
          */
         PaymentInstructionCreate: {
             /**
-             * @description mpesa_stk and card_checkout are asynchronous (DS-173): by the payer, for a controlled-collection payment, answered 202 with the queued instruction (payment_initiation_enabled; sandbox only). cash_on_delivery is for cash-on-delivery payments only.
+             * @description mpesa_stk and card_checkout are asynchronous: by the payer, for a controlled-collection payment, answered 202 with the queued instruction (payment_initiation_enabled; sandbox only). cash_on_delivery is for cash-on-delivery payments only.
              * @enum {string}
              */
             channel: "mpesa_paybill_manual" | "bank_transfer" | "mpesa_stk" | "card_checkout" | "cash_on_delivery";
-            /** @description mpesa_stk only (required there; refused for any other channel): the payer's M-Pesa phone that receives the prompt. Purpose: the prompt needs it. Sealed at rest, never logged, never in an event, a URL or an approval; the last 3 digits are shown; deleted 30 days after the payment resolves (provisional, ADR-RAIL-09). */
+            /** @description mpesa_stk only (required there; refused for any other channel): the payer's M-Pesa phone that receives the prompt. Purpose: the prompt needs it. Sealed at rest, never logged, never in an event, a URL or an approval; the last 3 digits are shown; deleted 30 days after the payment resolves (provisional). */
             payer_phone?: string;
             /**
              * Format: email
-             * @description card_checkout only (required there; refused for any other channel): the card payer's e-mail, which Paystack requires. Purpose: the checkout needs it. Sealed at rest, never logged, never in an event, a URL or an approval; deleted 30 days after the payment resolves (provisional, ADR-RAIL-09).
+             * @description card_checkout only (required there; refused for any other channel): the card payer's e-mail, which Paystack requires. Purpose: the checkout needs it. Sealed at rest, never logged, never in an event, a URL or an approval; deleted 30 days after the payment resolves (provisional).
              */
             payer_email?: string;
             /**
@@ -6662,11 +6680,11 @@ export interface components {
             /** @enum {string} */
             channel: "mpesa_paybill_manual" | "bank_transfer" | "mpesa_stk" | "card_checkout" | "cash_on_delivery";
             /**
-             * @description queued - an M-Pesa prompt or card checkout accepted for sending, nothing sent yet (follow payment.initiation); outcome_unknown - the provider outcome is not known yet; the payment can be neither cancelled nor expired meanwhile (ADR-RAIL-01 section 3a).
+             * @description queued - an M-Pesa prompt or card checkout accepted for sending, nothing sent yet (follow payment.initiation); outcome_unknown - the provider outcome is not known yet; the payment can be neither cancelled nor expired meanwhile.
              * @enum {string}
              */
             status: "queued" | "issued" | "prompt_sent" | "prompt_failed" | "outcome_unknown" | "expired";
-            /** @description Provider attempt number on the payment (DS-174 E-1: 2 or more for a new attempt after a provider-confirmed final one); the provider reference is recorded before each call. */
+            /** @description Provider attempt number on the payment (2 or more for a new attempt after a provider-confirmed final one); the provider reference is recorded before each call. */
             readonly attempt_no: number;
             /** @description CheckoutRequestID, OriginatorConversationID, Jenga or Paystack reference of the current attempt. */
             readonly provider_reference?: string | null;
@@ -6798,7 +6816,7 @@ export interface components {
             tier: components["schemas"]["EvidenceTier"] | null;
             summary: components["schemas"]["Label"];
             event_id: string | null;
-            /** @description Server-generated (owner decision 2026-10-19), never a provider's or a caller's ID. */
+            /** @description Server-generated, never a provider's or a caller's ID. */
             correlation_id: string | null;
         };
         /** @description Everything that happened to a payment, oldest first, with the tier at each step. Provider raw payloads and ledger internals are never shown. */
@@ -6822,7 +6840,7 @@ export interface components {
             mpesa_phone?: string;
             readonly mpesa_phone_last3?: string;
         };
-        /** @description One immutable version of a destination. It receives payments or payouts only once verified (ownership evidence checked and decided by two Tubebe operators), confirmed out of band through a contact on file before the request, and past its cooling-off (ADR-RAIL-07). */
+        /** @description One immutable version of a destination. It receives payments or payouts only once verified (ownership evidence checked and decided by two Tubebe operators), confirmed out of band through a contact on file before the request, and past its cooling-off. */
         PaymentDestinationVersion: {
             version: number;
             identifiers: components["schemas"]["DestinationIdentifiers"];
@@ -6837,7 +6855,7 @@ export interface components {
             /** Format: date-time */
             out_of_band_confirmed_at?: string | null;
             /**
-             * @description Sets the cooling-off (ADR-RAIL-07).
+             * @description Sets the cooling-off.
              * @enum {string|null}
              */
             risk_tier?: "low" | "medium" | "high" | null;
@@ -6903,7 +6921,7 @@ export interface components {
             next_cursor: string | null;
         };
         /**
-         * @description Fiscal state (G1 advisory D8). Clients must tolerate unknown values. Only `accepted` means validated by KRA.
+         * @description Fiscal state. Clients must tolerate unknown values. Only `accepted` means validated by KRA.
          *     `not_submitted`: frozen and checked, waiting for its route (no invoice number yet). `queued`: numbered on its
          *     solution, waiting to be sent. `submitting`: sent (or being processed by the integrator), no answer yet.
          *     `unknown`: sent without a definitive answer (for example a timeout): Tubebe reconciles it with evidence before
@@ -7076,7 +7094,7 @@ export interface components {
             below_reorder_point: boolean;
             /** Format: date-time */
             last_movement_at?: string | null;
-            /** @description The stock item's change counter (the number in its ETag): greater after every later change. Events carry absolute balances, so a consumer of stock_item.updated keeps the balances with the highest sequence it has seen and ignores an older one that arrives late (CI-01). */
+            /** @description The stock item's change counter (the number in its ETag): greater after every later change. Events carry absolute balances, so a consumer of stock_item.updated keeps the balances with the highest sequence it has seen and ignores an older one that arrives late. */
             readonly sequence?: number;
             /**
              * Format: date-time
@@ -7272,7 +7290,7 @@ export interface components {
                 problem?: components["schemas"]["Problem"];
             }[];
         };
-        /** @description Available stock held for an order taken in another channel (DS-150). Creating one raises `reserved` (refused when not enough is available, DS-151); fulfilling records a sale that lowers on hand and reserved together; releasing or expiry gives back what remains. */
+        /** @description Available stock held for an order taken in another channel. Creating one raises `reserved` (refused when not enough is available); fulfilling records a sale that lowers on hand and reserved together; releasing or expiry gives back what remains. */
         StockReservation: {
             readonly id: string;
             /** @constant */
@@ -7290,10 +7308,10 @@ export interface components {
             channel: "storefront" | "whatsapp" | "order" | "pos" | "other";
             reference?: string | null;
             order_id?: string | null;
-            /** @description The order line this reservation holds stock for: set when an acceptance reserves its accepted lines (follows_order); null for a reservation you make yourself (CI-02). */
+            /** @description The order line this reservation holds stock for: set when an acceptance reserves its accepted lines (follows_order); null for a reservation you make yourself. */
             readonly order_line_id?: string | null;
             readonly trade_id?: string | null;
-            /** @description Made when the order was accepted (reserve_from_location_id, or automatic acceptance): what remains is released automatically if the order is cancelled or its remainder closed. Dispatching a shipment of the order from this outlet fulfils it by despatch line, at most what remains (DS-285; only where Tubebe is the outlet's stock of record): nothing you fulfilled yourself is consumed twice. */
+            /** @description Made when the order was accepted (reserve_from_location_id, or automatic acceptance): what remains is released automatically if the order is cancelled or its remainder closed. Dispatching a shipment of the order from this outlet fulfils it by despatch line, at most what remains (only where Tubebe is the outlet's stock of record): nothing you fulfilled yourself is consumed twice. */
             readonly follows_order?: boolean;
             operation_id: string;
             /** Format: date-time */
@@ -7370,7 +7388,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        /** @description Something a person must reconcile after a sync (DS-151). negative_available: a movement took available stock below zero. late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received, sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or return it as the recall says. */
+        /** @description Something a person must reconcile after a sync. negative_available: a movement took available stock below zero. late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received, sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or return it as the recall says. */
         InventoryException: {
             readonly id: string;
             /** @constant */
@@ -7401,7 +7419,7 @@ export interface components {
             /** @description What was found and done (record any correcting count or adjustment as its own movement). */
             resolution: string;
         };
-        /** @description A retailer's explicit, scoped, revocable permission for one supplier to see the stock of that supplier's own products at chosen outlets (DS-152). Sales, movements, reservations, prices, customers and other suppliers' products are never shared. Only the retailer (grantor) grants and revokes; the supplier (grantee) can read it. */
+        /** @description A retailer's explicit, scoped, revocable permission for one supplier to see the stock of that supplier's own products at chosen outlets. Sales, movements, reservations, prices, customers and other suppliers' products are never shared. Only the retailer (grantor) grants and revokes; the supplier (grantee) can read it. */
         InventoryAuthorization: {
             readonly id: string;
             /** @constant */
@@ -7499,7 +7517,7 @@ export interface components {
                 /** @description What is left of the inclusion this month (included minus quantity, in whole units); never negative: 0 once usage reaches the inclusion, after which usage is charged. Null when included is null. Always sent (optional in the schema only so that the change is additive). */
                 remaining?: number | null;
             }[];
-            /** @description The outlets that count as active this month (DS-149), with how many qualifying movements each recorded. */
+            /** @description The outlets that count as active this month, with how many qualifying movements each recorded. */
             active_outlets: {
                 location_id: string;
                 movements: number;
@@ -7514,7 +7532,7 @@ export interface components {
             event_id: string;
             /** @description The object it concerns (order, shipment, delivery, invoice). */
             subject: string;
-            /** @description The trades the milestone belongs to (DS-156). */
+            /** @description The trades the milestone belongs to. */
             trade_ids?: string[];
             quantity: string;
             environment: string;
@@ -7529,7 +7547,7 @@ export interface components {
             next_cursor?: string | null;
         };
         /**
-         * @description How a fee is paid (ADR-REV-02): it selects the rate row in the approved price version. Clients must tolerate new values.
+         * @description How a fee is paid: it selects the rate row in the approved price version. Clients must tolerate new values.
          * @enum {string}
          */
         FundingMethod: "prepaid_credits" | "netted_from_collection" | "postpaid_invoice" | "threshold_auto_collect" | "sponsor_invoice";
@@ -7538,7 +7556,7 @@ export interface components {
             /** @description Whether you may choose it now. */
             available: boolean;
             /**
-             * @description mode_disabled (its feature flag is off: prepaid credits until the counsel and accountant memos, DS-017; netted fees only under controlled collection, DS-163), credit_not_approved (postpaid and threshold need contracted credit terms, ADR-REV-05), no_sponsor_agreement. Clients must tolerate new values.
+             * @description mode_disabled (its feature flag is off: prepaid credits until Tubebe enables them; netted fees only under controlled collection), credit_not_approved (postpaid and threshold need contracted credit terms), no_sponsor_agreement. Clients must tolerate new values.
              * @example credit_not_approved
              */
             unavailable_reason: string | null;
@@ -7550,7 +7568,7 @@ export interface components {
             /** @description One of your locations (type location only). */
             location_id?: string;
         };
-        /** @description Tubebe's contracted credit terms of your account (ADR-REV-05 section 2a). Set by Tubebe (two people); read-only here. */
+        /** @description Tubebe's contracted credit terms of your account. Set by Tubebe (two people); read-only here. */
         CreditTerms: {
             /** @description The participant agreement that contracts them. */
             agreement_ref: string;
@@ -7568,11 +7586,11 @@ export interface components {
             /** @constant */
             currency: "KES";
             /**
-             * @description Billing periods are calendar months in East Africa Time (DS-170).
+             * @description Billing periods are calendar months in East Africa Time.
              * @enum {string}
              */
             billing_period: "eat_month";
-            /** @description Your order. Each new charge is funded by the first preferred method that is eligible at its milestone; it takes effect for new chargeable work only (R-F2). Defaults to postpaid_invoice (DS-017). */
+            /** @description Your order. Each new charge is funded by the first preferred method that is eligible at its milestone; it takes effect for new chargeable work only. Defaults to postpaid_invoice. */
             preferred_methods: components["schemas"]["FundingMethod"][];
             /** @description Every funding method and whether you may choose it now. */
             methods: components["schemas"]["MethodOption"][];
@@ -7631,7 +7649,7 @@ export interface components {
             tax: components["schemas"]["Money"];
             amount: components["schemas"]["Money"];
         };
-        /** @description The charge breakdown behind one Tubebe invoice to you: a monthly close of an EAT month, or a threshold close when accrued fees reached your threshold. It is not an invoice and has no legal status of its own: once issued, invoice_id is the one money-module invoice it breaks down (Tubebe the seller, you the buyer; its eTIMS status is the invoice's, G1-D13). */
+        /** @description The charge breakdown behind one Tubebe invoice to you: a monthly close of an EAT month, or a threshold close when accrued fees reached your threshold. It is not an invoice and has no legal status of its own: once issued, invoice_id is the one money-module invoice it breaks down (Tubebe the seller, you the buyer; its eTIMS status is the invoice's). */
         BillingDocument: {
             readonly id: string;
             /** @constant */
@@ -7673,7 +7691,7 @@ export interface components {
             net: components["schemas"]["Money"];
             tax: components["schemas"]["Money"];
             total: components["schemas"]["Money"];
-            /** @description The method mix (R-F6). */
+            /** @description The method mix: the totals per funding method. */
             totals_by_method: components["schemas"]["MethodTotal"][];
             /** @description The charges by fee and rate: the lines of the invoice. */
             summary: components["schemas"]["BillingDocumentGroup"][];
@@ -7750,7 +7768,7 @@ export interface components {
             datacontenttype: "application/json";
             /**
              * Format: uri
-             * @description Not sent yet: from when the developer docs host serves the event schemas (D1-6), the schema of this type and schema version, https://developers.tubebe.africa/schemas/events/<type>/v<tubebeschemaversion>.json.
+             * @description Not sent yet: from when the developer docs host serves the event schemas, the schema of this type and schema version, https://developers.tubebe.africa/schemas/events/<type>/v<tubebeschemaversion>.json.
              */
             dataschema?: string;
             /** @description CloudEvents extension: the organisation this delivery is addressed to. */
@@ -7772,7 +7790,7 @@ export interface components {
              * @example 8ebeec0e3a17b41d5d3b5b2c20a9111d
              */
             tubebecorrelationid?: string;
-            /** @description CloudEvents extension (2026-10-25): the Trade Transaction ID (DS-156) when the subject belongs to exactly one trade (an accepted order, its shipment, delivery, invoice and payments). Absent when it belongs to none (an order not yet accepted, a stock item) or to several (a shipment of several orders): data.object.trade_ids then lists them, and GET /events?trade_id= still finds the event. */
+            /** @description CloudEvents extension (2026-10-25): the Trade Transaction ID when the subject belongs to exactly one trade (an accepted order, its shipment, delivery, invoice and payments). Absent when it belongs to none (an order not yet accepted, a stock item) or to several (a shipment of several orders): data.object.trade_ids then lists them, and GET /events?trade_id= still finds the event. */
             tubebetradeid?: string;
             /** @description CloudEvents extension (2026-10-25): the subject's business document number when it has one: Order.number (the buyer's PO number), Shipment.number (the despatch advice number) or Invoice.number. Lets a consumer route without reading data. */
             tubebedocnumber?: string;
@@ -7785,7 +7803,7 @@ export interface components {
                 previous_attributes?: {
                     [key: string]: unknown;
                 };
-                /** @description EPCIS 2.0 ObjectEvent / AggregationEvent / TransactionEvent (JSON-LD), or an EPCISDocument when one event needs two (received units split into good and damaged). Sent with shipment.dispatched and delivery.completed (2026-10-25), as api/mappings/epcis.md fills it; never personal data. */
+                /** @description EPCIS 2.0 ObjectEvent / AggregationEvent / TransactionEvent (JSON-LD), or an EPCISDocument when one event needs two (received units split into good and damaged). Sent with shipment.dispatched and delivery.completed (2026-10-25); never personal data. */
                 epcis?: {
                     [key: string]: unknown;
                 };
@@ -8228,12 +8246,12 @@ export interface components {
             next_cursor?: string | null;
         };
         /**
-         * @description A gateable action: invoice.issue (POST /invoices/{id}/issue), trading_terms.create (POST /trading-terms), trading_terms.update (PATCH /trading-terms/{id}), trading_terms.end (POST /trading-terms/{id}/end), webhook_endpoint.create (POST /webhook-endpoints), webhook_endpoint.update (PATCH /webhook-endpoints/{id}), webhook_endpoint.delete (DELETE /webhook-endpoints/{id}), approval_policy.update (PATCH /approval-policy, when it loosens the policy), payment.create (POST /payments), payment_instruction.create (POST /payments/{id}/instructions), payment.cash_declare (POST /payments/{id}/cash-declarations), payment.confirm_receipt (POST /payments/{id}/confirm-receipt), payment_destination.create (POST /payment-destinations), payment_destination.change (POST /payment-destinations/{id}/versions). payment.create, payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail, R2-B.1, ADR-RAIL-07). New actions may be added.
+         * @description A gateable action: invoice.issue (POST /invoices/{id}/issue), trading_terms.create (POST /trading-terms), trading_terms.update (PATCH /trading-terms/{id}), trading_terms.end (POST /trading-terms/{id}/end), webhook_endpoint.create (POST /webhook-endpoints), webhook_endpoint.update (PATCH /webhook-endpoints/{id}), webhook_endpoint.delete (DELETE /webhook-endpoints/{id}), approval_policy.update (PATCH /approval-policy, when it loosens the policy), payment.create (POST /payments), payment_instruction.create (POST /payments/{id}/instructions), payment.cash_declare (POST /payments/{id}/cash-declarations), payment.confirm_receipt (POST /payments/{id}/confirm-receipt), payment_destination.create (POST /payment-destinations), payment_destination.change (POST /payment-destinations/{id}/versions). payment.create, payment_instruction.create, payment.cash_declare and payment_destination.change always need one (Tubebe Rail). New actions may be added.
          * @enum {string}
          */
         ApprovalAction: "invoice.issue" | "trading_terms.create" | "trading_terms.update" | "trading_terms.end" | "webhook_endpoint.create" | "webhook_endpoint.update" | "webhook_endpoint.delete" | "approval_policy.update" | "payment.create" | "payment_instruction.create" | "payment.cash_declare" | "payment.confirm_receipt" | "payment_destination.create" | "payment_destination.change";
         /**
-         * @description AI Action Class (AI Action Policy §3): a0 search, a1 recommend, a2 draft, a3 legal/financial/egress, a4 destructive or security.
+         * @description AI Action Class: a0 search, a1 recommend, a2 draft, a3 legal/financial/egress, a4 destructive or security.
          * @enum {string}
          */
         ActionClass: "a0" | "a1" | "a2" | "a3" | "a4";
@@ -8255,18 +8273,18 @@ export interface components {
             /** @description The version approved; if the object changes, the approval is void. */
             etag: string;
         };
-        /** @description Who acted: the OAuth client and the token subject. At Entry every caller is an API client of the organisation (a machine identity); human users arrive with Tubebe ID roles (Stage 11). */
+        /** @description Who acted: the OAuth client and the token subject. At launch every caller is an API client of the organisation (a machine identity); human users arrive with Tubebe ID roles. */
         ApprovalPrincipal: {
             client_id: string;
-            /** @description The token subject (a service account at Entry). */
+            /** @description The token subject (a service account at launch). */
             subject: string;
             /** @description true for an AI agent credential (one carrying ai_class_ceiling). */
             agent: boolean;
-            /** @description The agent credential's ceiling (DS-064); null for other credentials. */
+            /** @description The agent credential's ceiling; null for other credentials. */
             ai_class_ceiling?: components["schemas"]["ActionClass"] | null;
         };
         /**
-         * @description Why an approver rejected a request (AI-4.6).
+         * @description Why an approver rejected a request.
          * @enum {string}
          */
         ApprovalReasonCode: "wrong_data" | "wrong_amount" | "not_needed" | "suspicious" | "other";
@@ -8276,7 +8294,7 @@ export interface components {
             decided_by: components["schemas"]["ApprovalPrincipal"];
             /** Format: date-time */
             decided_at: string;
-            /** @description On a rejection (AI-4.6). */
+            /** @description On a rejection. */
             reason_code?: components["schemas"]["ApprovalReasonCode"] | null;
             reason?: string | null;
         };
@@ -8302,11 +8320,11 @@ export interface components {
             operation: components["schemas"]["ApprovalOperation"];
             /** @description Null for an action that creates an object. */
             target?: components["schemas"]["ApprovalTarget"] | null;
-            /** @description The request body the operation must receive (null when it takes none), as the approver sees it: C0 to C2 values only (DS-207). A body field the operation's contract classes secret, C3 or C4 (the M-Pesa phone of a payment destination), and, when your organisation is a sole trader, a field raised to C3 for one (a destination's display_name and bank account_number), is masked: a phone or number becomes <field>_last3 (its last three characters, for example identifiers.mpesa_phone_last3), anything else is left out. The call must still carry the full approved values: the approval is bound to the full body by a keyed digest, so any other value is refused (409 approval_mismatch). */
+            /** @description The request body the operation must receive (null when it takes none), as the approver sees it: C0 to C2 values only. A body field the operation's contract classes secret, C3 or C4 (the M-Pesa phone of a payment destination), and, when your organisation is a sole trader, a field raised to C3 for one (a destination's display_name and bank account_number), is masked: a phone or number becomes <field>_last3 (its last three characters, for example identifiers.mpesa_phone_last3), anything else is left out. The call must still carry the full approved values: the approval is bound to the full body by a keyed digest, so any other value is refused (409 approval_mismatch). */
             payload?: {
                 [key: string]: unknown;
             } | null;
-            /** @description The target as it was when the approval was requested, for the approver (AI-4.1). C0 to C2 values only, masked as payload is. */
+            /** @description The target as it was when the approval was requested, for the approver. C0 to C2 values only, masked as payload is. */
             evidence?: {
                 [key: string]: unknown;
             } | null;
@@ -8360,7 +8378,7 @@ export interface components {
             action: components["schemas"]["ApprovalAction"];
             /** @description Required for actions on an existing object (invoice.issue, trading_terms.update and end, webhook_endpoint.update and delete); omitted for create actions and approval_policy.update. */
             target_id?: string;
-            /** @description The body the operation will receive. Required for create and change actions; optional for trading_terms.end; not allowed for invoice.issue and webhook_endpoint.delete. Its fields keep the classes of the operation's own body (identifiers.mpesa_phone of a payment destination is C3); the approval stores and shows those masked (Approval.payload, DS-207). */
+            /** @description The body the operation will receive. Required for create and change actions; optional for trading_terms.end; not allowed for invoice.issue and webhook_endpoint.delete. Its fields keep the classes of the operation's own body (identifiers.mpesa_phone of a payment destination is C3); the approval stores and shows those masked (Approval.payload). */
             payload?: {
                 [key: string]: unknown;
             };
@@ -8399,7 +8417,7 @@ export interface components {
             /** @example /v1/invoices/{invoice_id}/issue */
             path: string;
             scope: string;
-            /** @description How long a request waits for a decision, and an approval for its use (DS-067). */
+            /** @description How long a request waits for a decision, and an approval for its use. */
             timeout_hours: number;
             /** @description Whether this organisation has a rule for it (an approval at every amount, or above an amount band). */
             required: boolean;
@@ -8408,7 +8426,7 @@ export interface components {
             /** @description The amount a rule's amount_bands are compared with; null when the action has no amount (amount bands are then refused). */
             amount_basis?: string | null;
         };
-        /** @description The organisation's approval policy: which gateable actions need an approval (default none), from how many distinct approvers and above which amounts (rules). Agent credentials need one for every A3 action regardless (AI-3.1). Tightening applies at once; loosening (an action removed, a lower quorum, a higher or removed threshold) is itself an approval (approval_policy.update) by a second principal. */
+        /** @description The organisation's approval policy: which gateable actions need an approval (default none), from how many distinct approvers and above which amounts (rules). Agent credentials need one for every A3 action regardless. Tightening applies at once; loosening (an action removed, a lower quorum, a higher or removed threshold) is itself an approval (approval_policy.update) by a second principal. */
         ApprovalPolicy: {
             /** @constant */
             object: "approval_policy";
@@ -8433,7 +8451,7 @@ export interface components {
             rules?: components["schemas"]["ApprovalRule"][];
         };
         /**
-         * @description A role in the organisation (DS-215, DS-216; the set may be extended): admin (everything, plus people and settings; webhooks and usage are the administrator's only), orders (orders and the catalogue, and inventory), finance (invoices, payments, approvals; reads orders and shipments), dispatch (shipments and deliveries; reads orders, products and inventory), driver (deliveries: read them and record proof of delivery, for the shipments assigned to them; GET /people/drivers), viewer (read only). What a person may do is their roles within what the organisation's contract entitles.
+         * @description A role in the organisation (the set may be extended): admin (everything, plus people and settings; webhooks and usage are the administrator's only), orders (orders and the catalogue, and inventory), finance (invoices, payments, approvals; reads orders and shipments), dispatch (shipments and deliveries; reads orders, products and inventory), driver (deliveries: read them and record proof of delivery, for the shipments assigned to them; GET /people/drivers), viewer (read only). What a person may do is their roles within what the organisation's contract entitles.
          * @enum {string}
          */
         Role: "admin" | "orders" | "finance" | "dispatch" | "driver" | "viewer";
@@ -8462,7 +8480,7 @@ export interface components {
             /** Format: date-time */
             removed_at?: string;
             /**
-             * @description After a removal: whether Tubebe ID has been updated (the person's account disabled, never deleted, and its organisation cleared; their sessions ended). A person still in another organisation (DS-225) keeps their account and sessions for it; if this was their home organisation, the home moves to another of theirs. pending when it could not be reached; the removal stands either way.
+             * @description After a removal: whether Tubebe ID has been updated (the person's account disabled, never deleted, and its organisation cleared; their sessions ended). A person still in another organisation keeps their account and sessions for it; if this was their home organisation, the home moves to another of theirs. pending when it could not be reached; the removal stands either way.
              * @enum {string}
              */
             identity_sync?: "done" | "pending";
@@ -8486,12 +8504,12 @@ export interface components {
             object: "member_context";
             member: components["schemas"]["Member"];
             effective_scopes: string[];
-            /** @description Whether approvals go to this person (finance and admin; DS-215). */
+            /** @description Whether approvals go to this person (finance and admin). */
             may_decide_approvals: boolean;
-            /** @description The organisation's own registration as a recipient of shared data (Sharing, DS-226, DS-228), or null when it is not a registered recipient or Sharing is off in this environment. The Workspace shows a recipient its own menu and dashboard (DS-231); the shared reads enforce access regardless. */
+            /** @description The organisation's own registration as a recipient of shared data (Sharing), or null when it is not a registered recipient or Sharing is off in this environment. The Workspace shows a recipient its own menu and dashboard; the shared reads enforce access regardless. */
             recipient?: null | components["schemas"]["OwnRecipient"];
         };
-        /** @description One organisation the signed-in person is an active member of, with their roles there (DS-225). Each organisation gives its own roles: what the person may do in one never carries to another. */
+        /** @description One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its own roles: what the person may do in one never carries to another. */
         OrganizationMembership: {
             /** @constant */
             object: "organization_membership";
@@ -8522,7 +8540,7 @@ export interface components {
             has_more: boolean;
             next_cursor?: string | null;
         };
-        /** @description A person of your organisation holding the driver role, as a dispatcher assigning a shipment sees them (roadmap 11.18): the address only, not their other roles. */
+        /** @description A person of your organisation holding the driver role, as a dispatcher assigning a shipment sees them: the address only, not their other roles. */
         Driver: {
             /** @example mbr_01J9Z3K8Q4W7T2M5N6P8R0S1V3 */
             id: string;
@@ -8553,7 +8571,7 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
             /**
-             * @description member: an administrator of your organisation; staff: Tubebe (the first administrator, DS-214).
+             * @description member: an administrator of your organisation; staff: Tubebe (the first administrator).
              * @enum {string}
              */
             invited_by: "member" | "staff";
@@ -8615,7 +8633,7 @@ export interface components {
             next_step: "check_email" | "sign_in";
         };
         /**
-         * @description The Workspace role whose work the key does (people.yaml Role): orders, finance, dispatch or viewer. Never admin: a key never manages people, keys, webhooks or usage.
+         * @description The Workspace role whose work the key does (the Role schema): orders, finance, dispatch or viewer. Never admin: a key never manages people, keys, webhooks or usage.
          * @enum {string}
          */
         ApiKeyRole: "orders" | "finance" | "dispatch" | "viewer";
@@ -8650,7 +8668,7 @@ export interface components {
             /** Format: date-time */
             revoked_at: string | null;
             revoked_by: components["schemas"]["ApiKeyActor"] | null;
-            /** @description The Tubebe-Version this key's calls are served in when they send no Tubebe-Version header (DS-125): the latest version when the key was made. A rolled key keeps the version of the key it replaces. */
+            /** @description The Tubebe-Version this key's calls are served in when they send no Tubebe-Version header: the latest version when the key was made. A rolled key keeps the version of the key it replaces. */
             api_version: string;
         };
         ApiKeyList: {
@@ -8686,11 +8704,11 @@ export interface components {
             token_url: string;
         };
         /**
-         * @description What a grantee sees (design A3). trade_summary is always included. order_lines and shipment_status are in the design and refused by this sandbox slice (422 package_not_available_yet).
+         * @description What a grantee sees. trade_summary is always included. order_lines and shipment_status are planned and refused by this sandbox slice (422 package_not_available_yet).
          * @enum {string}
          */
         Package: "trade_summary" | "order_lines" | "shipment_status" | "epod_summary" | "invoice_summary" | "invoice_lines" | "payment_status" | "compliance_overview";
-        /** @description A Tubebe-registered recipient (CA-3) and, per purpose it may receive, the packages that purpose allows. */
+        /** @description A Tubebe-registered recipient and, per purpose it may receive, the packages that purpose allows. */
         EligibleGrantee: {
             id: string;
             /** @constant */
@@ -8727,7 +8745,7 @@ export interface components {
             /** @description Accepted goods value excluding tax; null while a line is unpriced. */
             value: components["schemas"]["Money"] | null;
         };
-        /** @description The sentence the grantor confirmed, in English and Kiswahili, stored with the grant (DG-5.3). */
+        /** @description The sentence the grantor confirmed, in English and Kiswahili, stored with the grant. */
         GrantSummary: {
             en: string;
             sw: string;
@@ -8744,7 +8762,7 @@ export interface components {
             coverage: "trades" | "counterparty" | "all";
             /** @description coverage trades: the trades listed. */
             trade_ids: string[];
-            /** @description The trades of trade_ids by order number, other party and value (test run 2026-10-24), in the same order. */
+            /** @description The trades of trade_ids by order number, other party and value, in the same order. */
             trades: components["schemas"]["GrantTrade"][];
             counterparty_id: string | null;
             /** @description coverage counterparty: that organisation by name; null otherwise. */
@@ -8809,14 +8827,14 @@ export interface components {
             scopes: components["schemas"]["Package"][];
             /**
              * Format: date-time
-             * @description Default 90 days from now; at most 12 months (CA-6).
+             * @description Default 90 days from now; at most 12 months.
              */
             expires_at?: string;
         };
         ConsentGrantRevoke: {
             reason?: string;
         };
-        /** @description One read of your shared data by a recipient ("who accessed my data", NR-7.6): the organisation, the reader's roles and a pseudonymous reference to the person (stable per recipient; CA-9), never their name. */
+        /** @description One read of your shared data by a recipient ("who accessed my data", NR-7.6): the organisation, the reader's roles and a pseudonymous reference to the person (stable per recipient), never their name. */
         AccessEvent: {
             id: string;
             /** @constant */
@@ -8844,7 +8862,7 @@ export interface components {
             name_withheld: boolean;
             trade_address: string | null;
         };
-        /** @description Who a trade you are party to is shared with, by either party (option B, CA-1): recipient, purpose, packages, dates, and the reads of this trade. Nothing about either party's other trades or grants. */
+        /** @description Who a trade you are party to is shared with, by either party: recipient, purpose, packages, dates, and the reads of this trade. Nothing about either party's other trades or grants. */
         TradeSharing: {
             /** @constant */
             object: "trade_sharing";
@@ -8895,7 +8913,7 @@ export interface components {
             /** Format: date-time */
             period_to: string | null;
             include_future: boolean;
-            /** @description coverage counterparty: the organisation whose trades with the grantor are shared (migration 0088); null otherwise. */
+            /** @description coverage counterparty: the organisation whose trades with the grantor are shared; null otherwise. */
             counterparty: components["schemas"]["DirectoryParty"] | null;
             trade_count: number | null;
             /** @enum {string} */
@@ -8928,7 +8946,7 @@ export interface components {
             id: string;
             /** @constant */
             object: "shared_trade_summary";
-            /** @description The buyer's PO number of the trade's order (migration 0088), so a recipient can tell trades apart; null when the buyer gave none. */
+            /** @description The buyer's PO number of the trade's order, so a recipient can tell trades apart; null when the buyer gave none. */
             order_number: string | null;
             /** @enum {string} */
             status: "open" | "completed" | "cancelled";
@@ -8977,7 +8995,7 @@ export interface components {
             /** Format: date-time */
             settled_at: string | null;
         };
-        /** @description Invoice summary: numbers, dates, totals, status and eTIMS validation. lines only with the opt-in invoice_lines package (unit prices, CA-4); payment only with payment_status. Shared only when every trade the invoice bills is covered by the grant. */
+        /** @description Invoice summary: numbers, dates, totals, status and eTIMS validation. lines only with the opt-in invoice_lines package (unit prices); payment only with payment_status. Shared only when every trade the invoice bills is covered by the grant. */
         SharedInvoiceSummary: {
             id: string;
             /** @constant */
@@ -9067,7 +9085,7 @@ export interface components {
             /** @description Disputes are not tracked yet: always null. */
             open_disputes: number | null;
         };
-        /** @description Compliance overview (design B8): one row per consenting participant. A cross-participant total only with at least 5 participants, none above 50% of the trades and the top two at most 75% (DS-031, DG-12.2; CA-11); otherwise total is null and total_suppressed_reason says why. Shared by participants under consent: this view is not a channel for statutory demands (CA-2). */
+        /** @description Compliance overview: one row per consenting participant. A cross-participant total only with at least 5 participants, none above 50% of the trades and the top two at most 75%; otherwise total is null and total_suppressed_reason says why. Shared by participants under consent: this view is not a channel for statutory demands. */
         SharedCompliance: {
             /** @constant */
             object: "shared_compliance_overview";
@@ -9120,16 +9138,16 @@ export interface components {
             data: components["schemas"]["ErrorDictionaryEntry"][];
         };
         /**
-         * @description A role of the organisation (several may be selected). manufacturer; producer (farms, growers, processors); consolidator (buys from farmers or producers and consolidates); distributor; wholesaler; retailer (shops, supermarkets, pharmacies); exporter; importer; freight_forwarder (clearing and forwarding); warehouse; transport_3pl (transporters, fleets, third-party logistics); bank_lender (banks, SACCOs, microfinance, lenders); insurer; regulator; government; trade_body (standards, chambers, associations); auditor; other. Banks, lenders, insurers, regulators, government and trade bodies and auditors are reviewed by a person first (regulated review). importer, distributor and retailer include businesses abroad that buy from Kenyan exporters (an importer in the United Kingdom, a distributor in the Netherlands, a supermarket chain in the Gulf): they choose their roles like any other organisation, with country set to where they are registered (ADR-EXP-02).
+         * @description A role of the organisation (several may be selected). manufacturer; producer (farms, growers, processors); consolidator (buys from farmers or producers and consolidates); distributor; wholesaler; retailer (shops, supermarkets, pharmacies); exporter; importer; freight_forwarder (clearing and forwarding); warehouse; transport_3pl (transporters, fleets, third-party logistics); bank_lender (banks, SACCOs, microfinance, lenders); insurer; regulator; government; trade_body (standards, chambers, associations); auditor; other. Banks, lenders, insurers, regulators, government and trade bodies and auditors are reviewed by a person first (regulated review). importer, distributor and retailer include businesses abroad that buy from Kenyan exporters (an importer in the United Kingdom, a distributor in the Netherlands, a supermarket chain in the Gulf): they choose their roles like any other organisation, with country set to where they are registered.
          * @enum {string}
          */
         NetworkStakeholderRole: "manufacturer" | "producer" | "consolidator" | "distributor" | "wholesaler" | "retailer" | "exporter" | "importer" | "freight_forwarder" | "warehouse" | "transport_3pl" | "bank_lender" | "insurer" | "regulator" | "government" | "trade_body" | "auditor" | "other";
         /**
-         * @description Version 1's single business type, still accepted: it is added to stakeholder_roles (logistics as transport_3pl, finance as bank_lender, every other type as itself). The platform's business types (DS-223) and other.
+         * @description Version 1's single business type, still accepted: it is added to stakeholder_roles (logistics as transport_3pl, finance as bank_lender, every other type as itself). The platform's business types and other.
          * @enum {string}
          */
         BusinessType: "manufacturer" | "importer" | "exporter" | "consolidator" | "distributor" | "retailer" | "logistics" | "finance" | "insurer" | "regulator" | "auditor" | "other";
-        /** @description ISO 3166-1 alpha-2. Any country: organisations registered outside Kenya (an importer, distributor or retailer that buys from Kenyan exporters) may ask to join, and a person reviews every request (ADR-EXP-02). */
+        /** @description ISO 3166-1 alpha-2. Any country: organisations registered outside Kenya (an importer, distributor or retailer that buys from Kenyan exporters) may ask to join, and a person reviews every request. */
         CountryCode: string;
         NetworkCountryList: components["schemas"]["CountryCode"][];
         /**
@@ -9142,7 +9160,7 @@ export interface components {
         /** @enum {string} */
         NetworkExportSource: "own_production" | "consolidated_from_producers" | "both";
         /**
-         * @description An overseas buyer's answer to "Do you buy from Kenyan exporters?" (ADR-EXP-02 C6).
+         * @description An overseas buyer's answer to "Do you buy from Kenyan exporters?"
          * @enum {string}
          */
         NetworkSourcesFromKenyanExporters: "yes" | "no" | "planning";
@@ -9299,7 +9317,7 @@ export interface components {
             /** @description The Cloudflare Turnstile token, required when the environment has a challenge configured. */
             turnstile_token?: string;
         };
-        /** @description The J10 hand-off into the signed-in partner application (partner journey P1-6): a single-use token for the developer portal's "Continue" button. Put it in the URL fragment of the portal link (for example `#handoff=<token>`), never in a query string; the page that reads it removes it from the address bar, sends Referrer-Policy no-referrer, keeps it in memory only (never in storage, a log or analytics) and presents it once the person is signed in, as handoff_token when opening (or submitting) a partner application draft. It prefills the draft with this request's non-identity answers and records the request on the application; it grants nothing and bypasses no review. It works once, for the first signed-in person who presents it, for 7 days; an unknown, used or expired token answers 422 handoff_unavailable. Shown once: a replay of the request (same Idempotency-Key and body) carries token_withheld instead. */
+        /** @description The J10 hand-off into the signed-in partner application: a single-use token for the developer portal's "Continue" button. Put it in the URL fragment of the portal link (for example `#handoff=<token>`), never in a query string; the page that reads it removes it from the address bar, sends Referrer-Policy no-referrer, keeps it in memory only (never in storage, a log or analytics) and presents it once the person is signed in, as handoff_token when opening (or submitting) a partner application draft. It prefills the draft with this request's non-identity answers and records the request on the application; it grants nothing and bypasses no review. It works once, for the first signed-in person who presents it, for 7 days; an unknown, used or expired token answers 422 handoff_unavailable. Shown once: a replay of the request (same Idempotency-Key and body) carries token_withheld instead. */
         NetworkHandoff: {
             /** @constant */
             object: "partner_handoff";
@@ -9553,7 +9571,7 @@ export interface components {
             /** @description The Join request (set by Tubebe; never sent). */
             readonly join_reference?: string;
             /**
-             * @description KRA eTIMS registration (Kenya). While join_cross_border_enabled is on (ADR-EXP-02), an organisation registered outside Kenya is not asked: the form has no such question, a submission does not need it, and an autosave that sends it is refused (422 not_asked).
+             * @description KRA eTIMS registration (Kenya). While join_cross_border_enabled is on, an organisation registered outside Kenya is not asked: the form has no such question, a submission does not need it, and an autosave that sends it is refused (422 not_asked).
              * @enum {string}
              */
             etims_registered?: "yes" | "no" | "not_sure";
@@ -9612,7 +9630,7 @@ export interface components {
             /** @description rfs_ once submitted. */
             submission_id: string | null;
             notice: {
-                /** @description The notice to show (docs/architecture/network-join/notice.md); recorded with the submission. */
+                /** @description The notice to show; recorded with the submission. */
                 version: string;
             };
             form: components["schemas"]["RfiFormDefinition"];
@@ -9666,11 +9684,11 @@ export interface components {
             /** Format: date-time */
             submitted_at: string | null;
             submission_id: string | null;
-            /** @description Reserved for the quote to accept (the pricing lane's quote API, docs/architecture/network-join/rfi.md section 7): null until it exists. */
+            /** @description Reserved for the quote to accept, once a quote API exists: null until then. */
             quote: null;
         };
         /**
-         * @description sent: awaiting an answer; accepted; declined (DS-317); expired: past valid_until unanswered.
+         * @description sent: awaiting an answer; accepted; declined; expired: past valid_until unanswered.
          * @enum {string}
          */
         QuoteLinkStatus: "sent" | "accepted" | "declined" | "expired";
@@ -9707,7 +9725,7 @@ export interface components {
              * @enum {string}
              */
             funding_method: "postpaid_invoice" | "prepaid_credits";
-            /** @description You asked to pay in advance (prepaid credits), which is not available yet: this quote is on a monthly invoice (DS-319). */
+            /** @description You asked to pay in advance (prepaid credits), which is not available yet: this quote is on a monthly invoice. */
             prepaid_not_available?: boolean;
             status: components["schemas"]["QuoteLinkStatus"];
             /**
@@ -9737,7 +9755,7 @@ export interface components {
                 accepted_at?: string;
                 terms_version?: string;
             } | null;
-            /** @description null until declined (DS-317). */
+            /** @description null until declined. */
             declined: {
                 /** Format: date-time */
                 declined_at?: string;
@@ -10042,7 +10060,7 @@ export interface components {
          * @enum {string}
          */
         DataCategory: "contacts" | "deliveries" | "inventory" | "invoices" | "locations" | "orders" | "organisation" | "payments" | "prices" | "products" | "proof_of_delivery" | "serials" | "shipments" | "temperature_readings" | "trace_records";
-        /** @description The public projection: exactly these fields (an allowlist), built field by field. The publisher's legal name comes from the onboarded organisation, never from the listing. A listing is shown only while the publication eligibility predicate holds (migration 0191: KYB, an active profile, the publisher's authority, a valid certificate of the exact revision, editorial approval, nothing suspended, and for a regulated offering its licence check), so listing_basis is certified_integration (DS-323). marks carries the two existing marks only (DS-327). */
+        /** @description The public projection: exactly these fields (an allowlist), built field by field. The publisher's legal name comes from the onboarded organisation, never from the listing. A listing is shown only while the publication eligibility predicate holds (KYB, an active profile, the publisher's authority, a valid certificate of the exact revision, editorial approval, nothing suspended, and for a regulated offering its licence check), so listing_basis is certified_integration. marks carries the two existing marks only. */
         DirectoryListing: {
             /** @constant */
             object: "directory_listing";
@@ -10073,7 +10091,7 @@ export interface components {
                 url: string;
             };
             /**
-             * @description certified_integration: shown on a valid certificate of the exact revision (DS-323). Clients tolerate new values.
+             * @description certified_integration: shown on a valid certificate of the exact revision. Clients tolerate new values.
              * @enum {string}
              */
             listing_basis: "editorial_review" | "certified_integration";
@@ -10088,7 +10106,7 @@ export interface components {
                 /** @description The public certificate record (verify its signature there). */
                 href: string;
             };
-            /** @description The two existing marks only (DS-327, Brand Bible section 51): computed, never stored or partner-typed. */
+            /** @description The two existing marks only: computed, never stored or partner-typed. */
             marks: {
                 built_on_tubebe: {
                     certificate_id: string;
@@ -10104,7 +10122,7 @@ export interface components {
         };
         /** @enum {string} */
         CertificationProfile: "buyer" | "supplier" | "carrier" | "invoicing";
-        /** @description A detached JWS (ADR-P6): verify jws over the claims bytes (claims is their base64url) with the key named kid from GET /directory/certification-keys. */
+        /** @description A detached JWS: verify jws over the claims bytes (claims is their base64url) with the key named kid from GET /directory/certification-keys. */
         CertificateSeal: {
             /** @constant */
             alg: "EdDSA";
@@ -10112,7 +10130,7 @@ export interface components {
             jws: string;
             claims: string;
         };
-        /** @description The public verification record of an issued certificate (ADR-P4 section 5): the source of truth for its status. A signature says only what was true when it was made: check status here. Never evidence, reviewers or requesters. */
+        /** @description The public verification record of an issued certificate: the source of truth for its status. A signature says only what was true when it was made: check status here. Never evidence, reviewers or requesters. */
         CertificateRecord: {
             /** @constant */
             object: "certificate_record";
@@ -10145,7 +10163,7 @@ export interface components {
             status_reason?: "security" | "licence" | "policy";
             /** @enum {string} */
             mark?: "built_on_tubebe";
-            /** @description The signature (ADR-P6), as a detached JWS. */
+            /** @description The signature, as a detached JWS. */
             seal: components["schemas"]["CertificateSeal"];
             verify: string;
         };
@@ -10258,7 +10276,7 @@ export interface components {
                 note?: string;
             };
             support_url?: components["schemas"]["HttpsUrl"];
-            /** @description The release digest you declare; never public in P1A. */
+            /** @description The release digest you declare; not public at present. */
             version_digest?: string;
         };
         ListingCreate: {
@@ -10356,7 +10374,7 @@ export interface components {
         };
         /** @enum {string} */
         EvidenceKind: "harness_report" | "sbom" | "penetration_test" | "questionnaire" | "other";
-        /** @description A certification evidence file (ADR-P7): quarantined until a malware scan, then clean (readable by you and Tubebe's certification reviewers only, never public), rejected (scan_finding names what was found; the content is destroyed) or scan_failed (no verdict after three attempts; upload it again). sha256 is computed by the server over the bytes uploaded. */
+        /** @description A certification evidence file: quarantined until a malware scan, then clean (readable by you and Tubebe's certification reviewers only, never public), rejected (scan_finding names what was found; the content is destroyed) or scan_failed (no verdict after three attempts; upload it again). sha256 is computed by the server over the bytes uploaded. */
         CertificationEvidence: {
             id: string;
             /** @constant */
@@ -10374,7 +10392,7 @@ export interface components {
             scanned_at: string | null;
             /**
              * Format: date-time
-             * @description Uncited evidence is kept for a period counsel sets (a placeholder of 24 months until then).
+             * @description Uncited evidence is kept for 24 months for now; the period is still to be fixed.
              */
             retain_until: string;
             /** @description The content is destroyed (a refused file, or past retention); the record stays. */
@@ -10391,13 +10409,13 @@ export interface components {
             control: string;
             /** @enum {string} */
             result: "pass" | "fail" | "not_applicable";
-            /** @description What was measured (the DS-113 controls are judged from these values against the run's thresholds). */
+            /** @description What was measured (the controls are judged from these values against the run's thresholds). */
             observed: Record<string, never>;
             /** @description Request IDs, event IDs or evidence file IDs. */
             evidence: string[];
             note?: string;
         };
-        /** @description A certification run of one listing revision, bound to its content digest, its solution version (version_digest) and its declared scopes (ADR-P4). Its results come from the certification harness (13.4) or are recorded by Tubebe; every control is pass or fail against DS-113's pilot thresholds, stored with the run, and the run passes only when every applicable control passes. readiness is advisory and never a certification. A passed run's report is valid for review for 14 days (DS-111; status expired after that). */
+        /** @description A certification run of one listing revision, bound to its content digest, its solution version (version_digest) and its declared scopes. Its results come from the certification harness or are recorded by Tubebe; every control is pass or fail against the pilot thresholds, stored with the run, and the run passes only when every applicable control passes. readiness is advisory and never a certification. A passed run's report is valid for review for 14 days (status expired after that). */
         CertificationRun: {
             id: string;
             /** @constant */
@@ -10408,12 +10426,12 @@ export interface components {
             version_digest: string;
             scopes: string[];
             profile: components["schemas"]["CertificationProfile"][];
-            /** @description CC-24 (supply chain) applies: a software listing. */
+            /** @description The supply-chain certification control applies: a software listing. */
             publisher: boolean;
-            /** @description CC-R1..CC-R6 apply: a payments, lending or insurance offering (DS-329). */
+            /** @description The regulated-offering certification controls apply: a payments, lending or insurance offering. */
             regulated: boolean;
             controls_catalogue: string;
-            /** @description DS-113's pilot values this run is judged by. */
+            /** @description The pilot values this run is judged by. */
             thresholds: Record<string, never>;
             /** @enum {string} */
             status: "queued" | "passed" | "failed" | "errored" | "cancelled" | "consumed" | "expired";
@@ -10426,7 +10444,7 @@ export interface components {
             /** Format: date-time */
             report_valid_until?: string;
             results?: components["schemas"]["ControlResult"][];
-            /** @description Advisory only (ADR-P4 2.2); never stored on a listing, never public, never a threshold. */
+            /** @description Advisory only; never stored on a listing, never public, never a threshold. */
             readiness?: {
                 label: string;
                 score: number;
@@ -10446,12 +10464,12 @@ export interface components {
             listing_id: string;
             /** @description A revision whose content is frozen (submitted, in screening or approved), with its version_digest declared. */
             revision_id: string;
-            /** @description The roles you certify (AC-4.2). */
+            /** @description The roles you certify. */
             profile: components["schemas"]["CertificationProfile"][];
             /** @description Clean certification evidence of your organisation; at most 200 MiB in all. */
             evidence_file_ids?: string[];
         };
-        /** @description An "Integration Certified" certificate of one listing revision, its solution version and its declared scopes. Issued by Tubebe with four-eyes, signed (ADR-P6), valid 12 months (DS-112), with a 30-day probation (DS-230). Suspension and revocation take effect at once. mark is the only certification mark: built_on_tubebe, while the certificate is in force (DS-327). */
+        /** @description An "Integration Certified" certificate of one listing revision, its solution version and its declared scopes. Issued by Tubebe with four-eyes, signed, valid 12 months, with a 30-day probation. Suspension and revocation take effect at once. mark is the only certification mark: built_on_tubebe, while the certificate is in force. */
         Certificate: {
             id: string;
             /** @constant */
@@ -10488,7 +10506,7 @@ export interface components {
             revoked_at?: string;
             /** @enum {string} */
             mark?: "built_on_tubebe";
-            /** @description The signature (ADR-P6), as a detached JWS. */
+            /** @description The signature, as a detached JWS. */
             seal?: components["schemas"]["CertificateSeal"];
             version: number;
             /** Format: date-time */
@@ -10742,17 +10760,17 @@ export interface components {
             outputs: components["schemas"]["LotQuantity"][];
         };
         /**
-         * @description CBV 2.0 business steps. shipping and stocking (ADR-EXP-02) are recorded only as a consignment's onward events, while trace_onward_legs_enabled is on: stocking with sellable_accessible is "on shelf".
+         * @description CBV 2.0 business steps. shipping and stocking are recorded only as a consignment's onward events, while trace_onward_legs_enabled is on: stocking with sellable_accessible is "on shelf".
          * @enum {string}
          */
         BizStep: "inspecting" | "loading" | "unloading" | "departing" | "arriving" | "receiving" | "storing" | "holding" | "sampling" | "transporting" | "staging_outbound" | "accepting" | "packing" | "sensor_reporting" | "shipping" | "stocking" | "other";
         /**
-         * @description CBV 2.0 dispositions. sellable_not_accessible (ADR-EXP-02) only on a consignment's onward events, while trace_onward_legs_enabled is on.
+         * @description CBV 2.0 dispositions. sellable_not_accessible only on a consignment's onward events, while trace_onward_legs_enabled is on.
          * @enum {string}
          */
         Disposition: "in_progress" | "in_transit" | "conformant" | "non_conformant" | "damaged" | "expired" | "container_closed" | "container_open" | "sellable_accessible" | "sellable_not_accessible" | "unknown";
         /**
-         * @description Who holds the goods. importer, distributor and retailer (ADR-EXP-02) are accepted only on a consignment's onward events, while trace_onward_legs_enabled is on; device assignments and handover readings do not take them yet.
+         * @description Who holds the goods. importer, distributor and retailer are accepted only on a consignment's onward events, while trace_onward_legs_enabled is on; device assignments and handover readings do not take them yet.
          * @enum {string}
          */
         CustodianRole: "exporter" | "pack_house" | "carrier" | "airline" | "shipping_line" | "port" | "cold_store" | "buyer" | "importer" | "distributor" | "retailer" | "other";
@@ -10790,7 +10808,7 @@ export interface components {
             /** @enum {string|null} */
             correction_reason?: "did_not_occur" | "incorrect_data" | null;
             note?: string | null;
-            /** @description Recorded on the consignment after the buyer's receipt closed it (ADR-EXP-02: onward distribution, a distribution centre's or store's receipt, on shelf). Shown in the owner's trace and EPCIS only, never in a shared view. */
+            /** @description Recorded on the consignment after the buyer's receipt closed it (onward distribution: a distribution centre's or store's receipt, on shelf). Shown in the owner's trace and EPCIS only, never in a shared view. */
             onward?: boolean;
         };
         TraceEventList: {
@@ -10859,7 +10877,7 @@ export interface components {
             temperature_profile_id?: string | null;
             order_ids?: string[];
             cancellation_reason?: string | null;
-            /** @description Roadmap 20.25: the Incoterm of the sale; null without one. Fixed once the consignment is ready. */
+            /** @description The Incoterm of the sale; null without one. Fixed once the consignment is ready. */
             incoterm?: components["schemas"]["Incoterm"] | null;
             lots: {
                 lot_id?: string;
@@ -10938,7 +10956,7 @@ export interface components {
             issuer?: string;
             issued_on?: components["schemas"]["Date"];
         };
-        /** @description A port, airline or buyer step. departing moves a ready consignment in transit, arriving to arrived, receiving (the buyer's receipt) closes it. Without lots, the event is about every lot on the consignment. While trace_onward_legs_enabled is on (ADR-EXP-02), a closed consignment takes onward events (the importer's onward shipping, a distribution centre's or store's receiving, storing, stocking: on shelf), which change no status and are shown to the owner only; shipping, stocking, sellable_not_accessible and the custodians importer, distributor and retailer are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt). */
+        /** @description A port, airline or buyer step. departing moves a ready consignment in transit, arriving to arrived, receiving (the buyer's receipt) closes it. Without lots, the event is about every lot on the consignment. While trace_onward_legs_enabled is on, a closed consignment takes onward events (the importer's onward shipping, a distribution centre's or store's receiving, storing, stocking: on shelf), which change no status and are shown to the owner only; shipping, stocking, sellable_not_accessible and the custodians importer, distributor and retailer are accepted only then (422 unknown_value while the flag is off, 409 invalid_state before the receipt). */
         ConsignmentEventCreate: {
             /** @enum {string} */
             action?: "ADD" | "OBSERVE" | "DELETE";
@@ -11660,7 +11678,7 @@ export interface components {
             valid_until: string | null;
             /**
              * Format: date-time
-             * @description The end of the first 30 days after issue (DS-230).
+             * @description The end of the first 30 days after issue.
              */
             probation_until: string | null;
             /**
@@ -11761,7 +11779,7 @@ export interface components {
             id?: string;
             sha256?: string;
         };
-        /** @description Something a connector could not sync, which a person or a rule must resolve (design section 3.7). It names the connection and direction, the business document by type and number, the stage it failed at, a catalogued code, whose fault it is (source) with the source system's own code kept verbatim, the Tubebe objects involved and the connector's stored message by reference. Trade documents only: never a payment. */
+        /** @description Something a connector could not sync, which a person or a rule must resolve. It names the connection and direction, the business document by type and number, the stage it failed at, a catalogued code, whose fault it is (source) with the source system's own code kept verbatim, the Tubebe objects involved and the connector's stored message by reference. Trade documents only: never a payment. */
         IntegrationException: {
             readonly id: string;
             /** @constant */
@@ -11788,7 +11806,7 @@ export interface components {
             /** @description What went wrong, for a person. */
             detail: string;
             /**
-             * @description Whose fault it is (CI-29): Tubebe, the connector, or the external system.
+             * @description Whose fault it is: Tubebe, the connector, or the external system.
              * @enum {string}
              */
             source: "tubebe" | "connection" | "source_system";
@@ -12019,7 +12037,7 @@ export interface components {
         };
     };
     parameters: {
-        /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+        /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
         TubebeVersion: string;
         Limit: number;
         /** @description Opaque cursor from `next_cursor` of the previous page. */
@@ -12028,11 +12046,11 @@ export interface components {
         IdempotencyKey: string;
         /** @description ETag of the version being updated (optimistic concurrency). */
         IfMatch: string;
-        /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin` (CI-17). One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. */
+        /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
         TubebeConnection: string;
-        /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+        /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
         TubebeApproval: string;
-        /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents, DS-207). Name matching considers at most 1,000 organisations; a longer text narrows it. */
+        /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents). Name matching considers at most 1,000 organisations; a longer text narrows it. */
         Search: string;
         /** @description Only objects on which this organisation is the other party (any party but you). */
         Counterparty: string;
@@ -12048,7 +12066,7 @@ export interface components {
         AmountMax: string;
         /** @description Only objects in this ISO 4217 currency. */
         Currency: string;
-        /** @description People only (DS-225, company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+        /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
         TubebeOrganization: string;
         /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
         IfMatchRequired: string;
@@ -12057,7 +12075,7 @@ export interface components {
     headers: {
         /** @description The correlation ID Tubebe assigned to this call: every event the call causes carries it as `tubebecorrelationid`. Always Tubebe's own (never the `X-Request-Id` you send), new for every call, an idempotent replay included (the replayed call's events carry the original call's ID). */
         CorrelationId: string;
-        /** @description The dated API version this call was served in (DS-125): the request's Tubebe-Version header, else the version pinned to the API key, else the latest. Sent on every response, errors included (a 400 unsupported_version is written in the latest version). */
+        /** @description The dated API version this call was served in: the request's Tubebe-Version header, else the version pinned to the API key, else the latest. Sent on every response, errors included (a 400 unsupported_version is written in the latest version). */
         TubebeVersion: string;
         /** @description The client's burst (the most requests it can make at once with a full bucket). Sent on every authenticated response. */
         RateLimitLimit: number;
@@ -12090,7 +12108,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12123,7 +12141,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12160,7 +12178,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12201,7 +12219,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12237,7 +12255,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12278,7 +12296,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12316,7 +12334,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12352,7 +12370,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12394,7 +12412,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12433,7 +12451,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12476,7 +12494,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12518,7 +12536,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12554,9 +12572,9 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin` (CI-17). One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12600,9 +12618,9 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin` (CI-17). One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12642,7 +12660,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12681,7 +12699,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12730,7 +12748,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12766,7 +12784,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12809,7 +12827,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -12849,7 +12867,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12888,7 +12906,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12934,7 +12952,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -12983,7 +13001,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -13017,7 +13035,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13061,7 +13079,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -13095,11 +13113,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -13141,7 +13159,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13178,11 +13196,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13226,11 +13244,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13276,7 +13294,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13318,7 +13336,7 @@ export interface operations {
                 /** @description Only orders in any of these statuses; repeat the parameter for each (status_in=a&status_in=b). */
                 status_in?: ("submitted" | "accepted" | "rejected" | "cancelled" | "partially_fulfilled" | "fulfilled" | "closed")[];
                 role?: "buyer" | "supplier";
-                /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents, DS-207). Name matching considers at most 1,000 organisations; a longer text narrows it. */
+                /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents). Name matching considers at most 1,000 organisations; a longer text narrows it. */
                 q?: components["parameters"]["Search"];
                 /** @description Only objects on which this organisation is the other party (any party but you). */
                 counterparty?: components["parameters"]["Counterparty"];
@@ -13341,7 +13359,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -13377,9 +13395,9 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin` (CI-17). One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -13421,7 +13439,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13460,7 +13478,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13506,7 +13524,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13552,7 +13570,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13599,7 +13617,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13645,7 +13663,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13694,9 +13712,9 @@ export interface operations {
                 /** @description Only shipments on which you are this party. */
                 role?: "shipper" | "carrier" | "consignee";
                 order_id?: string;
-                /** @description Only shipments with (true) or without (false) an assigned driver (roadmap 11.18): with status_in=booked&status_in=dispatched, the shipments still waiting for a driver. */
+                /** @description Only shipments with (true) or without (false) an assigned driver: with status_in=booked&status_in=dispatched, the shipments still waiting for a driver. */
                 driver_assigned?: boolean;
-                /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents, DS-207). Name matching considers at most 1,000 organisations; a longer text narrows it. */
+                /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents). Name matching considers at most 1,000 organisations; a longer text narrows it. */
                 q?: components["parameters"]["Search"];
                 /** @description Only objects on which this organisation is the other party (any party but you). */
                 counterparty?: components["parameters"]["Counterparty"];
@@ -13713,7 +13731,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -13749,7 +13767,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -13791,7 +13809,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13830,7 +13848,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13876,7 +13894,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13923,7 +13941,7 @@ export interface operations {
                 "If-Match"?: components["parameters"]["IfMatch"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -13972,7 +13990,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14011,7 +14029,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14056,7 +14074,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14097,7 +14115,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -14153,7 +14171,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14189,7 +14207,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14232,7 +14250,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -14268,7 +14286,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -14309,7 +14327,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14349,7 +14367,7 @@ export interface operations {
                 status_in?: ("draft" | "issued" | "validated" | "rejected" | "paid" | "void")[];
                 role?: "seller" | "buyer";
                 type?: "commercial" | "credit_note";
-                /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents, DS-207). Name matching considers at most 1,000 organisations; a longer text narrows it. */
+                /** @description Free-text search, case-insensitive, within the objects you can see (row-level security applies as to every list): a part of the object's number or reference, its exact ID, or a part of a counterparty's legal name, trading name or Trade Address. Counterparty names are not matched for AI agent credentials (they are withheld from agents). Name matching considers at most 1,000 organisations; a longer text narrows it. */
                 q?: components["parameters"]["Search"];
                 /** @description Only objects on which this organisation is the other party (any party but you). */
                 counterparty?: components["parameters"]["Counterparty"];
@@ -14378,7 +14396,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -14414,7 +14432,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -14456,7 +14474,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14493,11 +14511,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14539,7 +14557,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14586,7 +14604,7 @@ export interface operations {
                 date?: string;
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14634,7 +14652,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -14668,11 +14686,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -14715,7 +14733,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14752,11 +14770,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14823,7 +14841,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14867,7 +14885,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14906,7 +14924,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -14951,13 +14969,13 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15002,11 +15020,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15055,7 +15073,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15097,7 +15115,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15131,11 +15149,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15177,7 +15195,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15218,7 +15236,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15255,13 +15273,13 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15317,7 +15335,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15351,7 +15369,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15392,7 +15410,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15431,7 +15449,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15478,7 +15496,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15514,7 +15532,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15556,7 +15574,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15595,7 +15613,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15647,7 +15665,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15683,9 +15701,9 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin` (CI-17). One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15743,7 +15761,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -15781,9 +15799,9 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin` (CI-17). One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15824,7 +15842,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15872,7 +15890,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15908,7 +15926,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -15966,7 +15984,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16004,7 +16022,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16049,7 +16067,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16094,7 +16112,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16152,7 +16170,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16194,7 +16212,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16228,7 +16246,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16266,7 +16284,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16315,7 +16333,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16351,7 +16369,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16393,7 +16411,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16432,7 +16450,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16485,7 +16503,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16522,7 +16540,7 @@ export interface operations {
                 month?: string;
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16563,7 +16581,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16597,7 +16615,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16633,7 +16651,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16679,7 +16697,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16713,7 +16731,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16751,7 +16769,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16798,7 +16816,7 @@ export interface operations {
                 type?: string;
                 /** @description Object ID. */
                 subject?: string;
-                /** @description Every event of one trade (DS-156): the dispute view. */
+                /** @description Every event of one trade: the dispute view. */
                 trade_id?: string;
                 created_after?: components["parameters"]["CreatedAfter"];
                 created_before?: components["parameters"]["CreatedBefore"];
@@ -16807,7 +16825,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -16841,7 +16859,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -16950,7 +16968,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -17026,7 +17044,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
             };
             path: {
@@ -17061,7 +17079,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
             };
             path: {
@@ -17426,7 +17444,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17462,7 +17480,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17503,7 +17521,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -17544,7 +17562,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -17583,7 +17601,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -17628,7 +17646,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17687,7 +17705,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -17725,7 +17743,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17789,7 +17807,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17825,7 +17843,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17866,7 +17884,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -17910,7 +17928,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17946,7 +17964,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -17988,7 +18006,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18026,7 +18044,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18080,7 +18098,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18121,7 +18139,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18157,7 +18175,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18200,7 +18218,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18241,7 +18259,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18290,7 +18308,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18337,7 +18355,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18376,7 +18394,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18412,9 +18430,9 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The ID of an approved approval for this exact call (roadmap 12.2, docs/architecture/approvals.md). Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
+                /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
                 "Tubebe-Approval"?: components["parameters"]["TubebeApproval"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18455,9 +18473,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
-                /** @description People only (DS-225, company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+                /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
                 "X-Tubebe-Organization"?: components["parameters"]["TubebeOrganization"];
             };
             path?: never;
@@ -18491,9 +18509,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
-                /** @description People only (DS-225, company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+                /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
                 "X-Tubebe-Organization"?: components["parameters"]["TubebeOrganization"];
             };
             path?: never;
@@ -18532,7 +18550,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18570,7 +18588,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18604,7 +18622,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18643,7 +18661,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18691,7 +18709,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18736,7 +18754,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18772,7 +18790,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18815,7 +18833,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18849,7 +18867,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18890,7 +18908,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -18930,7 +18948,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -18965,7 +18983,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19008,7 +19026,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -19046,7 +19064,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19084,7 +19102,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19120,7 +19138,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19162,7 +19180,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -19201,7 +19219,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -19252,7 +19270,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19286,7 +19304,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -19322,7 +19340,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19360,7 +19378,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19398,7 +19416,7 @@ export interface operations {
                 grant_id?: string;
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -19436,7 +19454,7 @@ export interface operations {
                 grant_id?: string;
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -19474,7 +19492,7 @@ export interface operations {
                 grant_id?: string;
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -19514,7 +19532,7 @@ export interface operations {
                 to?: string;
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19522,7 +19540,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One row per consenting participant; a total only above the DS-031 thresholds. */
+            /** @description One row per consenting participant; a total only where the privacy thresholds are met. */
             200: {
                 headers: {
                     "X-Correlation-Id": components["headers"]["CorrelationId"];
@@ -19549,7 +19567,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19579,7 +19597,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19614,7 +19632,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19647,7 +19665,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19680,7 +19698,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19711,7 +19729,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19742,7 +19760,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19780,7 +19798,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19819,7 +19837,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19850,7 +19868,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19881,7 +19899,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19918,7 +19936,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19957,7 +19975,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -19992,7 +20010,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20034,7 +20052,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20066,7 +20084,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20101,7 +20119,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20134,7 +20152,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20164,7 +20182,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20203,7 +20221,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20239,7 +20257,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20281,7 +20299,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20323,7 +20341,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20359,7 +20377,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20401,7 +20419,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20442,7 +20460,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20483,7 +20501,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
                 "If-Match": components["parameters"]["IfMatchRequired"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20530,7 +20548,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20570,7 +20588,7 @@ export interface operations {
             header: {
                 /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
                 "If-Match": components["parameters"]["IfMatchRequired"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20620,7 +20638,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
                 "If-Match": components["parameters"]["IfMatchRequired"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20667,7 +20685,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
                 "If-Match": components["parameters"]["IfMatchRequired"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20718,7 +20736,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
                 "If-Match": components["parameters"]["IfMatchRequired"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20765,7 +20783,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
                 "If-Match": components["parameters"]["IfMatchRequired"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20815,7 +20833,7 @@ export interface operations {
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
                 "If-Match": components["parameters"]["IfMatchRequired"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20861,7 +20879,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20900,7 +20918,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -20941,7 +20959,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -20978,7 +20996,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21036,7 +21054,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21071,7 +21089,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21114,7 +21132,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21149,7 +21167,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21192,7 +21210,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21232,7 +21250,7 @@ export interface operations {
                 "If-Match"?: components["parameters"]["IfMatch"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21277,7 +21295,7 @@ export interface operations {
                 "If-Match"?: components["parameters"]["IfMatch"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21323,7 +21341,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21356,7 +21374,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21392,7 +21410,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21430,7 +21448,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21475,7 +21493,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21522,7 +21540,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21559,7 +21577,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21602,7 +21620,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21642,7 +21660,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21688,7 +21706,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21736,7 +21754,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21773,7 +21791,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21816,7 +21834,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21856,7 +21874,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -21907,7 +21925,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21944,7 +21962,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -21986,7 +22004,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22025,7 +22043,7 @@ export interface operations {
                 direction?: "upstream" | "downstream";
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22064,7 +22082,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22111,7 +22129,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22148,7 +22166,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22194,7 +22212,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22231,7 +22249,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22274,7 +22292,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22314,7 +22332,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22360,7 +22378,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22406,7 +22424,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22452,7 +22470,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22500,7 +22518,7 @@ export interface operations {
                 "If-Match"?: components["parameters"]["IfMatch"];
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22542,7 +22560,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22588,7 +22606,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22632,7 +22650,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22669,7 +22687,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22706,7 +22724,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22743,7 +22761,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22780,7 +22798,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22824,7 +22842,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22872,7 +22890,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22909,7 +22927,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -22952,7 +22970,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -22992,7 +23010,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23038,7 +23056,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23084,7 +23102,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23132,7 +23150,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23169,7 +23187,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23212,7 +23230,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23253,7 +23271,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23303,7 +23321,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23347,7 +23365,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23398,7 +23416,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23435,7 +23453,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23478,7 +23496,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23515,7 +23533,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23556,7 +23574,7 @@ export interface operations {
                 to?: string;
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23624,7 +23642,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23663,7 +23681,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23708,7 +23726,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23747,7 +23765,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23782,7 +23800,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23819,7 +23837,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -23914,7 +23932,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23949,7 +23967,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -23991,7 +24009,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -24029,7 +24047,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -24075,7 +24093,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -24125,7 +24143,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -24160,7 +24178,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path?: never;
@@ -24201,7 +24219,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {
@@ -24238,7 +24256,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The dated API version to serve this call in (DS-125), for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
             path: {

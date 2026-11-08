@@ -18,7 +18,7 @@ class ApiKeyCreate:
     name: str
     """ Your name for it: the system that will use it. """
     role: ApiKeyRole
-    """ The Workspace role whose work the key does (people.yaml Role): orders, finance, dispatch or viewer. Never
+    """ The Workspace role whose work the key does (the Role schema): orders, finance, dispatch or viewer. Never
     admin: a key never manages people, keys, webhooks or usage. """
 
     def to_dict(self) -> dict[str, Any]:

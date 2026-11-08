@@ -14,7 +14,7 @@ T = TypeVar("T", bound="CertificationRunThresholds")
 
 @_attrs_define
 class CertificationRunThresholds:
-    """DS-113's pilot values this run is judged by."""
+    """The pilot values this run is judged by."""
 
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

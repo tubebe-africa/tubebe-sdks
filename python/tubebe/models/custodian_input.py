@@ -19,9 +19,8 @@ class CustodianInput:
     organization_id: str | Unset = UNSET
     name: str | Unset = UNSET
     role: CustodianRole | Unset = UNSET
-    """ Who holds the goods. importer, distributor and retailer (ADR-EXP-02) are accepted only on a consignment's
-    onward events, while trace_onward_legs_enabled is on; device assignments and handover readings do not take them
-    yet. """
+    """ Who holds the goods. importer, distributor and retailer are accepted only on a consignment's onward events,
+    while trace_onward_legs_enabled is on; device assignments and handover readings do not take them yet. """
 
     def to_dict(self) -> dict[str, Any]:
         organization_id = self.organization_id

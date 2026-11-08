@@ -49,7 +49,7 @@ class StockItem:
     sequence: int | Unset = UNSET
     """ The stock item's change counter (the number in its ETag): greater after every later change. Events carry
     absolute balances, so a consumer of stock_item.updated keeps the balances with the highest sequence it has seen
-    and ignores an older one that arrives late (CI-01). """
+    and ignores an older one that arrives late. """
     as_of: datetime.datetime | Unset = UNSET
     """ When these balances were read. Every change committed before this instant is included. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)

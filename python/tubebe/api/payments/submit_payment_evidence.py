@@ -79,10 +79,10 @@ def sync_detailed(
     payment.claimed_unverified)
 
      A claim never makes a payment paid: the payment stays received_unverified until a provider confirms
-    it and Tubebe's own re-query agrees (ADR-RAIL-02). The quoted code helps matching only. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 external_payment_disabled (a
-    merchant-direct declaration while external_payment_enabled is off), 403 not_permitted (not the
-    buyer), 404 not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
+    it and Tubebe's own re-query agrees. The quoted code helps matching only. Errors: 403 mode_disabled
+    while payments_core_enabled is off (production: off). 403 external_payment_disabled (a merchant-
+    direct declaration while external_payment_enabled is off), 403 not_permitted (not the buyer), 404
+    not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
 
     Args:
         payment_id (str):
@@ -124,10 +124,10 @@ def sync(
     payment.claimed_unverified)
 
      A claim never makes a payment paid: the payment stays received_unverified until a provider confirms
-    it and Tubebe's own re-query agrees (ADR-RAIL-02). The quoted code helps matching only. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 external_payment_disabled (a
-    merchant-direct declaration while external_payment_enabled is off), 403 not_permitted (not the
-    buyer), 404 not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
+    it and Tubebe's own re-query agrees. The quoted code helps matching only. Errors: 403 mode_disabled
+    while payments_core_enabled is off (production: off). 403 external_payment_disabled (a merchant-
+    direct declaration while external_payment_enabled is off), 403 not_permitted (not the buyer), 404
+    not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
 
     Args:
         payment_id (str):
@@ -164,10 +164,10 @@ async def asyncio_detailed(
     payment.claimed_unverified)
 
      A claim never makes a payment paid: the payment stays received_unverified until a provider confirms
-    it and Tubebe's own re-query agrees (ADR-RAIL-02). The quoted code helps matching only. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 external_payment_disabled (a
-    merchant-direct declaration while external_payment_enabled is off), 403 not_permitted (not the
-    buyer), 404 not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
+    it and Tubebe's own re-query agrees. The quoted code helps matching only. Errors: 403 mode_disabled
+    while payments_core_enabled is off (production: off). 403 external_payment_disabled (a merchant-
+    direct declaration while external_payment_enabled is off), 403 not_permitted (not the buyer), 404
+    not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
 
     Args:
         payment_id (str):
@@ -207,10 +207,10 @@ async def asyncio(
     payment.claimed_unverified)
 
      A claim never makes a payment paid: the payment stays received_unverified until a provider confirms
-    it and Tubebe's own re-query agrees (ADR-RAIL-02). The quoted code helps matching only. Errors: 403
-    mode_disabled while payments_core_enabled is off (production: off). 403 external_payment_disabled (a
-    merchant-direct declaration while external_payment_enabled is off), 403 not_permitted (not the
-    buyer), 404 not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
+    it and Tubebe's own re-query agrees. The quoted code helps matching only. Errors: 403 mode_disabled
+    while payments_core_enabled is off (production: off). 403 external_payment_disabled (a merchant-
+    direct declaration while external_payment_enabled is off), 403 not_permitted (not the buyer), 404
+    not_found, 409 evidence_duplicate, 409 invalid_state, 422 validation_failed.
 
     Args:
         payment_id (str):

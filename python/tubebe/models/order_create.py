@@ -32,14 +32,14 @@ class OrderCreate:
     ship_to_location_id: str | Unset = UNSET
     requested_delivery_date: datetime.date | Unset = UNSET
     incoterm: Incoterm | Unset = UNSET
-    """ An Incoterms® 2020 rule with its named place (roadmap 20.25; international_trade_terms_enabled; off, a
-    request that carries one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a
-    custodian, an owner, a price or a payment because of it. On a consignment the trace shows where risk passes
-    under it (risk_transfer). """
+    """ An Incoterms® 2020 rule with its named place (international_trade_terms_enabled; off, a request that carries
+    one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a custodian, an owner, a
+    price or a payment because of it. On a consignment the trace shows where risk passes under it (risk_transfer).
+    """
     exchange_rate: str | Unset = UNSET
-    """ Roadmap 20.26 (international_trade_terms_enabled; off: 422 unknown_field): KES per one unit of currency,
-    with exchange_rate_date (422 exchange_rate_and_date_together). Not for a KES order (422 not_for_kes). Shown with
-    the order; nothing is converted. """
+    """ International trade terms (international_trade_terms_enabled; off: 422 unknown_field): KES per one unit of
+    currency, with exchange_rate_date (422 exchange_rate_and_date_together). Not for a KES order (422 not_for_kes).
+    Shown with the order; nothing is converted. """
     exchange_rate_date: datetime.date | Unset = UNSET
     custom_fields: CustomFields | Unset = UNSET
     """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's

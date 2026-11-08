@@ -36,7 +36,7 @@ class TradingTermsCreate:
     min_order_value: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     payment_terms: PaymentTerms | Unset = UNSET
-    """ Payment terms (G7; UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
+    """ Payment terms (UBL PaymentTerms BT-20). net_days sets due_date from the issue date when due_date is not
     given. """
     auto_accept: TradingTermsAutoAccept | Unset = UNSET
     """ Standing acceptance: an order that passes the terms, has every line priced and is at most max_order_value is
@@ -46,10 +46,10 @@ class TradingTermsCreate:
     note: str | Unset = UNSET
     invoice_basis: TradingTermsCreateInvoiceBasis | Unset = "delivered"
     incoterm: Incoterm | Unset = UNSET
-    """ An Incoterms® 2020 rule with its named place (roadmap 20.25; international_trade_terms_enabled; off, a
-    request that carries one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a
-    custodian, an owner, a price or a payment because of it. On a consignment the trace shows where risk passes
-    under it (risk_transfer). """
+    """ An Incoterms® 2020 rule with its named place (international_trade_terms_enabled; off, a request that carries
+    one is refused with 422 unknown_field). Information on the trade: Tubebe never changes a custodian, an owner, a
+    price or a payment because of it. On a consignment the trace shows where risk passes under it (risk_transfer).
+    """
 
     def to_dict(self) -> dict[str, Any]:
         buyer_id = self.buyer_id

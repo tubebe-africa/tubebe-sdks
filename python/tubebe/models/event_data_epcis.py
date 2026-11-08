@@ -15,8 +15,8 @@ T = TypeVar("T", bound="EventDataEpcis")
 @_attrs_define
 class EventDataEpcis:
     """EPCIS 2.0 ObjectEvent / AggregationEvent / TransactionEvent (JSON-LD), or an EPCISDocument when one event needs two
-    (received units split into good and damaged). Sent with shipment.dispatched and delivery.completed (2026-10-25), as
-    api/mappings/epcis.md fills it; never personal data.
+    (received units split into good and damaged). Sent with shipment.dispatched and delivery.completed (2026-10-25);
+    never personal data.
 
     """
 

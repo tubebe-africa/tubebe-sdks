@@ -78,9 +78,9 @@ def sync_detailed(
 ) -> Response[Order]:
     """Supplier accepts an order in full or in part (emits order.accepted, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         order_id (str):
@@ -120,9 +120,9 @@ def sync(
 ) -> Order | None:
     """Supplier accepts an order in full or in part (emits order.accepted, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         order_id (str):
@@ -157,9 +157,9 @@ async def asyncio_detailed(
 ) -> Response[Order]:
     """Supplier accepts an order in full or in part (emits order.accepted, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         order_id (str):
@@ -197,9 +197,9 @@ async def asyncio(
 ) -> Order | None:
     """Supplier accepts an order in full or in part (emits order.accepted, a billable milestone)
 
-     While fee_coverage_enforce is on for the payer (off everywhere; ADR-REV-05 section 3) a new optional
-    chargeable workflow without coverage of its fee is declined before anything is written: 409
-    coverage_required, with the reason; top up, or arrange credit terms, and retry.
+     While fee_coverage_enforce is on for the payer (off everywhere) a new optional chargeable workflow
+    without coverage of its fee is declined before anything is written: 409 coverage_required, with the
+    reason; top up, or arrange credit terms, and retry.
 
     Args:
         order_id (str):

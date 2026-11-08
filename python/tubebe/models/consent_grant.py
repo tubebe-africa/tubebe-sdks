@@ -56,7 +56,7 @@ class ConsentGrant:
     trade_ids: list[str]
     """ coverage trades: the trades listed. """
     trades: list[GrantTrade]
-    """ The trades of trade_ids by order number, other party and value (test run 2026-10-24), in the same order. """
+    """ The trades of trade_ids by order number, other party and value, in the same order. """
     counterparty_id: None | str
     counterparty: CounterpartySummary | None
     """ coverage counterparty: that organisation by name; null otherwise. """
@@ -69,7 +69,7 @@ class ConsentGrant:
     expires_at: datetime.datetime
     wording_version: str
     summary: GrantSummary
-    """ The sentence the grantor confirmed, in English and Kiswahili, stored with the grant (DG-5.3). """
+    """ The sentence the grantor confirmed, in English and Kiswahili, stored with the grant. """
     granted_by_member: None | str
     """ Your member who granted it; null for a demo-network seed. """
     granted_via: ConsentGrantGrantedVia

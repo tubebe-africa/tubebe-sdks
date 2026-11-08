@@ -92,8 +92,8 @@ class StockMovement:
     """ The batch (lot) moved (PPB batch level). """
     expiry_date: datetime.date | None | Unset = UNSET
     origin: ObjectOrigin | Unset = UNSET
-    """ Which of your connections created this object (CI-17): set when the write sent the `Tubebe-Connection`
-    header. Shown to the connection's own organisation only (never to a counterparty); absent otherwise. """
+    """ Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown
+    to the connection's own organisation only (never to a counterparty); absent otherwise. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

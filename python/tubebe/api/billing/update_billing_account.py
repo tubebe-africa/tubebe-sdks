@@ -75,12 +75,12 @@ def sync_detailed(
 
      Each new charge is funded by the first method in your order that is eligible at its milestone, so a
     change applies to new chargeable work only; charges already rated keep the method and rate they
-    locked (ADR-REV-02). A method you may not choose is refused (422 funding_method_unavailable: prepaid
-    credits while prepaid_credits_enabled is off, DS-017; netted fees only under controlled collection,
-    and never as the last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's
-    credit terms, ADR-REV-05). The threshold is at most the credit limit. Billing contacts are
-    references to contacts on file, never copies. Errors: 403 mode_disabled while
-    billing_accounts_enabled is off (production: off). 412 precondition_failed, 422 validation_failed.
+    locked. A method you may not choose is refused (422 funding_method_unavailable: prepaid credits
+    while prepaid_credits_enabled is off; netted fees only under controlled collection, and never as the
+    last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's credit terms). The
+    threshold is at most the credit limit. Billing contacts are references to contacts on file, never
+    copies. Errors: 403 mode_disabled while billing_accounts_enabled is off (production: off). 412
+    precondition_failed, 422 validation_failed.
 
     Args:
         if_match (str | Unset):
@@ -121,12 +121,12 @@ def sync(
 
      Each new charge is funded by the first method in your order that is eligible at its milestone, so a
     change applies to new chargeable work only; charges already rated keep the method and rate they
-    locked (ADR-REV-02). A method you may not choose is refused (422 funding_method_unavailable: prepaid
-    credits while prepaid_credits_enabled is off, DS-017; netted fees only under controlled collection,
-    and never as the last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's
-    credit terms, ADR-REV-05). The threshold is at most the credit limit. Billing contacts are
-    references to contacts on file, never copies. Errors: 403 mode_disabled while
-    billing_accounts_enabled is off (production: off). 412 precondition_failed, 422 validation_failed.
+    locked. A method you may not choose is refused (422 funding_method_unavailable: prepaid credits
+    while prepaid_credits_enabled is off; netted fees only under controlled collection, and never as the
+    last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's credit terms). The
+    threshold is at most the credit limit. Billing contacts are references to contacts on file, never
+    copies. Errors: 403 mode_disabled while billing_accounts_enabled is off (production: off). 412
+    precondition_failed, 422 validation_failed.
 
     Args:
         if_match (str | Unset):
@@ -162,12 +162,12 @@ async def asyncio_detailed(
 
      Each new charge is funded by the first method in your order that is eligible at its milestone, so a
     change applies to new chargeable work only; charges already rated keep the method and rate they
-    locked (ADR-REV-02). A method you may not choose is refused (422 funding_method_unavailable: prepaid
-    credits while prepaid_credits_enabled is off, DS-017; netted fees only under controlled collection,
-    and never as the last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's
-    credit terms, ADR-REV-05). The threshold is at most the credit limit. Billing contacts are
-    references to contacts on file, never copies. Errors: 403 mode_disabled while
-    billing_accounts_enabled is off (production: off). 412 precondition_failed, 422 validation_failed.
+    locked. A method you may not choose is refused (422 funding_method_unavailable: prepaid credits
+    while prepaid_credits_enabled is off; netted fees only under controlled collection, and never as the
+    last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's credit terms). The
+    threshold is at most the credit limit. Billing contacts are references to contacts on file, never
+    copies. Errors: 403 mode_disabled while billing_accounts_enabled is off (production: off). 412
+    precondition_failed, 422 validation_failed.
 
     Args:
         if_match (str | Unset):
@@ -206,12 +206,12 @@ async def asyncio(
 
      Each new charge is funded by the first method in your order that is eligible at its milestone, so a
     change applies to new chargeable work only; charges already rated keep the method and rate they
-    locked (ADR-REV-02). A method you may not choose is refused (422 funding_method_unavailable: prepaid
-    credits while prepaid_credits_enabled is off, DS-017; netted fees only under controlled collection,
-    and never as the last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's
-    credit terms, ADR-REV-05). The threshold is at most the credit limit. Billing contacts are
-    references to contacts on file, never copies. Errors: 403 mode_disabled while
-    billing_accounts_enabled is off (production: off). 412 precondition_failed, 422 validation_failed.
+    locked. A method you may not choose is refused (422 funding_method_unavailable: prepaid credits
+    while prepaid_credits_enabled is off; netted fees only under controlled collection, and never as the
+    last method, netted_needs_a_fallback; postpaid and threshold only under Tubebe's credit terms). The
+    threshold is at most the credit limit. Billing contacts are references to contacts on file, never
+    copies. Errors: 403 mode_disabled while billing_accounts_enabled is off (production: off). 412
+    precondition_failed, 422 validation_failed.
 
     Args:
         if_match (str | Unset):

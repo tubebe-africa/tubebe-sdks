@@ -78,15 +78,14 @@ def sync_detailed(
     """Buyer or supplier closes what is still outstanding on an order, keeping what was delivered (emits
     order.remainder_closed)
 
-     DS-280: either party ends an accepted or partly delivered order whose remainder will not come. Every
-    line's outstanding quantity becomes its cancelled_quantity. When something was delivered the order
-    becomes closed ("Closed short", DS-282) and its trade completes at its delivered value
-    (Trade.delivered_value): order.remainder_closed goes to both parties. When nothing was delivered it
-    is a cancellation (status cancelled, order.cancelled, the trade cancelled). remainder_closure
-    records who, when and why. What was still incoming at the buyer's outlet is cleared, and the
-    reservations that follow the order are released. Refused with 409 shipment_in_flight while a
-    shipment of the order is booked, dispatched, in transit or in exception (DS-283), 409 invalid_state
-    for any other status.
+     Either party ends an accepted or partly delivered order whose remainder will not come. Every line's
+    outstanding quantity becomes its cancelled_quantity. When something was delivered the order becomes
+    closed ("Closed short") and its trade completes at its delivered value (Trade.delivered_value):
+    order.remainder_closed goes to both parties. When nothing was delivered it is a cancellation (status
+    cancelled, order.cancelled, the trade cancelled). remainder_closure records who, when and why. What
+    was still incoming at the buyer's outlet is cleared, and the reservations that follow the order are
+    released. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched,
+    in transit or in exception, 409 invalid_state for any other status.
 
     Args:
         order_id (str):
@@ -127,15 +126,14 @@ def sync(
     """Buyer or supplier closes what is still outstanding on an order, keeping what was delivered (emits
     order.remainder_closed)
 
-     DS-280: either party ends an accepted or partly delivered order whose remainder will not come. Every
-    line's outstanding quantity becomes its cancelled_quantity. When something was delivered the order
-    becomes closed ("Closed short", DS-282) and its trade completes at its delivered value
-    (Trade.delivered_value): order.remainder_closed goes to both parties. When nothing was delivered it
-    is a cancellation (status cancelled, order.cancelled, the trade cancelled). remainder_closure
-    records who, when and why. What was still incoming at the buyer's outlet is cleared, and the
-    reservations that follow the order are released. Refused with 409 shipment_in_flight while a
-    shipment of the order is booked, dispatched, in transit or in exception (DS-283), 409 invalid_state
-    for any other status.
+     Either party ends an accepted or partly delivered order whose remainder will not come. Every line's
+    outstanding quantity becomes its cancelled_quantity. When something was delivered the order becomes
+    closed ("Closed short") and its trade completes at its delivered value (Trade.delivered_value):
+    order.remainder_closed goes to both parties. When nothing was delivered it is a cancellation (status
+    cancelled, order.cancelled, the trade cancelled). remainder_closure records who, when and why. What
+    was still incoming at the buyer's outlet is cleared, and the reservations that follow the order are
+    released. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched,
+    in transit or in exception, 409 invalid_state for any other status.
 
     Args:
         order_id (str):
@@ -171,15 +169,14 @@ async def asyncio_detailed(
     """Buyer or supplier closes what is still outstanding on an order, keeping what was delivered (emits
     order.remainder_closed)
 
-     DS-280: either party ends an accepted or partly delivered order whose remainder will not come. Every
-    line's outstanding quantity becomes its cancelled_quantity. When something was delivered the order
-    becomes closed ("Closed short", DS-282) and its trade completes at its delivered value
-    (Trade.delivered_value): order.remainder_closed goes to both parties. When nothing was delivered it
-    is a cancellation (status cancelled, order.cancelled, the trade cancelled). remainder_closure
-    records who, when and why. What was still incoming at the buyer's outlet is cleared, and the
-    reservations that follow the order are released. Refused with 409 shipment_in_flight while a
-    shipment of the order is booked, dispatched, in transit or in exception (DS-283), 409 invalid_state
-    for any other status.
+     Either party ends an accepted or partly delivered order whose remainder will not come. Every line's
+    outstanding quantity becomes its cancelled_quantity. When something was delivered the order becomes
+    closed ("Closed short") and its trade completes at its delivered value (Trade.delivered_value):
+    order.remainder_closed goes to both parties. When nothing was delivered it is a cancellation (status
+    cancelled, order.cancelled, the trade cancelled). remainder_closure records who, when and why. What
+    was still incoming at the buyer's outlet is cleared, and the reservations that follow the order are
+    released. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched,
+    in transit or in exception, 409 invalid_state for any other status.
 
     Args:
         order_id (str):
@@ -218,15 +215,14 @@ async def asyncio(
     """Buyer or supplier closes what is still outstanding on an order, keeping what was delivered (emits
     order.remainder_closed)
 
-     DS-280: either party ends an accepted or partly delivered order whose remainder will not come. Every
-    line's outstanding quantity becomes its cancelled_quantity. When something was delivered the order
-    becomes closed ("Closed short", DS-282) and its trade completes at its delivered value
-    (Trade.delivered_value): order.remainder_closed goes to both parties. When nothing was delivered it
-    is a cancellation (status cancelled, order.cancelled, the trade cancelled). remainder_closure
-    records who, when and why. What was still incoming at the buyer's outlet is cleared, and the
-    reservations that follow the order are released. Refused with 409 shipment_in_flight while a
-    shipment of the order is booked, dispatched, in transit or in exception (DS-283), 409 invalid_state
-    for any other status.
+     Either party ends an accepted or partly delivered order whose remainder will not come. Every line's
+    outstanding quantity becomes its cancelled_quantity. When something was delivered the order becomes
+    closed ("Closed short") and its trade completes at its delivered value (Trade.delivered_value):
+    order.remainder_closed goes to both parties. When nothing was delivered it is a cancellation (status
+    cancelled, order.cancelled, the trade cancelled). remainder_closure records who, when and why. What
+    was still incoming at the buyer's outlet is cleared, and the reservations that follow the order are
+    released. Refused with 409 shipment_in_flight while a shipment of the order is booked, dispatched,
+    in transit or in exception, 409 invalid_state for any other status.
 
     Args:
         order_id (str):

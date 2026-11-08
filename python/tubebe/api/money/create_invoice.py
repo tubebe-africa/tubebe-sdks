@@ -73,10 +73,10 @@ def sync_detailed(
     """Draft an invoice (emits invoice.created)
 
      Lines that name an order line (order_id with order_line_id) bill at most its invoiceable quantity in
-    total across your invoices that are not void, drafts included, less issued credit notes (CI-35,
-    DS-284): the delivered quantity, or the accepted quantity when the order's invoice_basis is
-    accepted. Otherwise 422 exceeds_invoiceable_quantity, so split shipments are never billed twice.
-    Lines without an order line (services, freight) are not counted.
+    total across your invoices that are not void, drafts included, less issued credit notes: the
+    delivered quantity, or the accepted quantity when the order's invoice_basis is accepted. Otherwise
+    422 exceeds_invoiceable_quantity, so split shipments are never billed twice. Lines without an order
+    line (services, freight) are not counted.
 
     Args:
         idempotency_key (str | Unset):
@@ -114,10 +114,10 @@ def sync(
     """Draft an invoice (emits invoice.created)
 
      Lines that name an order line (order_id with order_line_id) bill at most its invoiceable quantity in
-    total across your invoices that are not void, drafts included, less issued credit notes (CI-35,
-    DS-284): the delivered quantity, or the accepted quantity when the order's invoice_basis is
-    accepted. Otherwise 422 exceeds_invoiceable_quantity, so split shipments are never billed twice.
-    Lines without an order line (services, freight) are not counted.
+    total across your invoices that are not void, drafts included, less issued credit notes: the
+    delivered quantity, or the accepted quantity when the order's invoice_basis is accepted. Otherwise
+    422 exceeds_invoiceable_quantity, so split shipments are never billed twice. Lines without an order
+    line (services, freight) are not counted.
 
     Args:
         idempotency_key (str | Unset):
@@ -150,10 +150,10 @@ async def asyncio_detailed(
     """Draft an invoice (emits invoice.created)
 
      Lines that name an order line (order_id with order_line_id) bill at most its invoiceable quantity in
-    total across your invoices that are not void, drafts included, less issued credit notes (CI-35,
-    DS-284): the delivered quantity, or the accepted quantity when the order's invoice_basis is
-    accepted. Otherwise 422 exceeds_invoiceable_quantity, so split shipments are never billed twice.
-    Lines without an order line (services, freight) are not counted.
+    total across your invoices that are not void, drafts included, less issued credit notes: the
+    delivered quantity, or the accepted quantity when the order's invoice_basis is accepted. Otherwise
+    422 exceeds_invoiceable_quantity, so split shipments are never billed twice. Lines without an order
+    line (services, freight) are not counted.
 
     Args:
         idempotency_key (str | Unset):
@@ -189,10 +189,10 @@ async def asyncio(
     """Draft an invoice (emits invoice.created)
 
      Lines that name an order line (order_id with order_line_id) bill at most its invoiceable quantity in
-    total across your invoices that are not void, drafts included, less issued credit notes (CI-35,
-    DS-284): the delivered quantity, or the accepted quantity when the order's invoice_basis is
-    accepted. Otherwise 422 exceeds_invoiceable_quantity, so split shipments are never billed twice.
-    Lines without an order line (services, freight) are not counted.
+    total across your invoices that are not void, drafts included, less issued credit notes: the
+    delivered quantity, or the accepted quantity when the order's invoice_basis is accepted. Otherwise
+    422 exceeds_invoiceable_quantity, so split shipments are never billed twice. Lines without an order
+    line (services, freight) are not counted.
 
     Args:
         idempotency_key (str | Unset):
