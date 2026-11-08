@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from ..models.order_promise_revision import OrderPromiseRevision
     from ..models.order_remainder_closure import OrderRemainderClosure
     from ..models.payment_terms import PaymentTerms
+    from ..models.source_values import SourceValues
 
 
 T = TypeVar("T", bound="Order")
@@ -125,6 +126,11 @@ class Order:
     origin: ObjectOrigin | Unset = UNSET
     """ Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown
     to the connection's own organisation only (never to a counterparty); absent otherwise. """
+    source_values: SourceValues | Unset = UNSET
+    """ What the source system itself said about this object, kept verbatim beside Tubebe's canonical fields (which
+    stay authoritative): its own status and its description, its codes, and the local time it gave. Recorded with
+    the connection that relayed it and when Tubebe received it. Shown to the connection's own organisation only
+    (never to a counterparty); absent otherwise. Shown while connector_kit_enabled is on for your organisation. """
     updated_at: datetime.datetime | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -243,6 +249,10 @@ class Order:
         if not isinstance(self.origin, Unset):
             origin = self.origin.to_dict()
 
+        source_values: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.source_values, Unset):
+            source_values = self.source_values.to_dict()
+
         updated_at: str | Unset = UNSET
         if not isinstance(self.updated_at, Unset):
             updated_at = self.updated_at.isoformat()
@@ -311,6 +321,8 @@ class Order:
             field_dict["metadata"] = metadata
         if origin is not UNSET:
             field_dict["origin"] = origin
+        if source_values is not UNSET:
+            field_dict["source_values"] = source_values
         if updated_at is not UNSET:
             field_dict["updated_at"] = updated_at
 
@@ -333,6 +345,7 @@ class Order:
             OrderRemainderClosure,
         )
         from ..models.payment_terms import PaymentTerms
+        from ..models.source_values import SourceValues
 
         d = dict(src_dict)
         id = d.pop("id")
@@ -515,6 +528,13 @@ class Order:
         else:
             origin = ObjectOrigin.from_dict(_origin)
 
+        _source_values = d.pop("source_values", UNSET)
+        source_values: SourceValues | Unset
+        if isinstance(_source_values, Unset):
+            source_values = UNSET
+        else:
+            source_values = SourceValues.from_dict(_source_values)
+
         _updated_at = d.pop("updated_at", UNSET)
         updated_at: datetime.datetime | Unset
         if isinstance(_updated_at, Unset):
@@ -556,6 +576,7 @@ class Order:
             custom_fields=custom_fields,
             metadata=metadata,
             origin=origin,
+            source_values=source_values,
             updated_at=updated_at,
         )
 

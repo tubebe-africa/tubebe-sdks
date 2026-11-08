@@ -1247,7 +1247,10 @@ export interface paths {
         /** The stock ledger, newest last */
         get: operations["listStockMovements"];
         put?: never;
-        /** Record one stock movement. Resending an operation_id returns the original movement (200); reusing it with different content is 409 operation_id_reused. May emit stock_item.below_reorder_point and inventory_exception.raised */
+        /**
+         * Record one stock movement. Resending an operation_id returns the original movement (200); reusing it with different content is 409 operation_id_reused. May emit stock_item.below_reorder_point and inventory_exception.raised
+         * @description At an outlet whose stock of record is an external system only writes through that system's connection (Tubebe-Connection) are accepted: anything else is 409 stock_of_record_external, another connection 409 not_the_authority; while its stock of record is being switched every write is 409 stock_authority_switching. A count from the outlet's connection that differs from the synced ledger beyond its drift tolerance raises the inventory exception external_drift.
+         */
         post: operations["recordStockMovement"];
         delete?: never;
         options?: never;
@@ -1544,6 +1547,120 @@ export interface paths {
         get: operations["listSharedStock"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/{location_id}/stock-authority-switches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * An outlet's stock-authority switches (its history, oldest first)
+         * @description Your own outlets only (another organisation's location is 404). While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listStockAuthoritySwitches"];
+        put?: never;
+        /**
+         * Start switching an outlet's stock of record (to one external system, or back to Tubebe). Emits stock_authority_switch.requested
+         * @description The outlet's stock of record changes only through this procedure, never by an edit. To external: name an active connection of yours and the staleness threshold, expected sync interval and drift tolerance (no defaults); back to tubebe: none of them. The outlet goes to stock_of_record_status switching at once: stock writes and reservations there are refused (409 stock_authority_switching) until the switch is completed or aborted. Then record the opening balances (from the connection when switching to it) and complete it at or after effective_from. 409 switch_in_progress while another switch of the outlet is open; 409 already_the_stock_of_record when the outlet already has that mode (an external outlet moves to another connection by switching back to Tubebe first). 422 unknown_connection or connection_not_active on connection_id. Only a person signed in to Tubebe ID who is an Admin of your organisation, with a step-up sign-in (403 person_required, role_not_permitted or step_up_required); never an API key, a machine client or an AI agent. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["requestStockAuthoritySwitch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-authority-switches/{switch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A stock-authority switch
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getStockAuthoritySwitch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-authority-switches/{switch_id}/opening-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record opening balances for a switch in progress (up to 500 products per call)
+         * @description Every item the outlet tracks needs one (zero included) before the switch can be completed; a later balance for the same product replaces the earlier one. A switch to an external stock of record takes its opening balances from that system: send them with Tubebe-Connection naming its connection (409 not_the_authority otherwise). A switch back to Tubebe takes your own full count. All or nothing: any invalid balance refuses the call (422; unknown_product, duplicate_product, must_be_the_product_base_unit). 409 invalid_state once the switch is completed or aborted. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["recordStockAuthorityOpeningBalances"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-authority-switches/{switch_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete a switch; the outlet's new stock of record takes effect. Emits stock_authority_switch.completed and location.updated
+         * @description At or after effective_from (409 not_yet_effective) and once every item of the outlet has an opening balance (409 opening_balances_incomplete). The opening balances become the ledger as opening counts (reason opening, source system): an item whose balance differs from the previous ledger raises the inventory exception switch_opening_variance. When authority leaves Tubebe, the outlet's open reservations are released (listed in released_reservations): the external system allocates from then on. 409 invalid_state once completed or aborted. Only a person signed in to Tubebe ID who is an Admin of your organisation, with a step-up sign-in (403 person_required, role_not_permitted or step_up_required); never an API key, a machine client or an AI agent. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["completeStockAuthoritySwitch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-authority-switches/{switch_id}/abort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abort a switch in progress; the outlet keeps its previous stock of record. Emits stock_authority_switch.aborted
+         * @description The opening balances recorded so far are kept with the switch and never applied. 409 invalid_state once completed or aborted. Only a person signed in to Tubebe ID who is an Admin of your organisation, with a step-up sign-in (403 person_required, role_not_permitted or step_up_required); never an API key, a machine client or an AI agent. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["abortStockAuthoritySwitch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4890,6 +5007,49 @@ export interface components {
         Metadata: {
             [key: string]: string;
         };
+        /** @description The effective configuration of an external stock of record, as its switch set it. null while Tubebe's ledger is the stock of record. */
+        StockOfRecordConfig: {
+            connection_id: string;
+            /** @description The connection's display name. */
+            system: string;
+            /** @enum {string} */
+            system_type: "erp" | "wms" | "pos" | "ecommerce" | "tms" | "other";
+            /** Format: date-time */
+            effective_from: string;
+            /**
+             * Format: date-time
+             * @description When it took effect (the switch was completed).
+             */
+            effective_at: string;
+            staleness_threshold_minutes: number;
+            expected_sync_interval_minutes: number;
+            drift_tolerance: {
+                quantity: string | null;
+                percent: string | null;
+            };
+            switch_id: string;
+            set_by: string;
+            approved_by: string | null;
+            reason: string;
+        };
+        /** @description How fresh an external outlet's balances are (present only when its stock of record is external). Stale balances are never shown as available stock. */
+        LocationStockSync: {
+            /**
+             * Format: date-time
+             * @description The last successful sync from the connection: a stock write through it, or a sync it reported as succeeded.
+             */
+            last_synced_at: string | null;
+            last_error: {
+                /** @enum {string} */
+                code: "sync_failed";
+                /** Format: date-time */
+                at: string;
+            } | null;
+            /** @description true unless freshness is synced. */
+            stale: boolean;
+            /** @enum {string} */
+            freshness: "synced" | "stale" | "unknown";
+        };
         Location: {
             readonly id: string;
             /** @constant */
@@ -4912,6 +5072,18 @@ export interface components {
             readonly trade_address?: string;
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
+            /**
+             * @description Which ledger is authoritative for this outlet's stock: tubebe (the default) or external (the system of the connection in stock_of_record_config). Set only by a stock-authority switch (POST /locations/{location_id}/stock-authority-switches), never by an edit (PATCH answers 422 read_only), and never inferred from a connection existing. Your organisation's only; absent for anyone else. Shown while connector_kit_enabled is on for your organisation, and always for an external outlet.
+             * @enum {string}
+             */
+            readonly stock_of_record?: "tubebe" | "external";
+            /**
+             * @description switching: a stock-authority switch is in progress; stock writes and reservations at the outlet are refused until it is completed or aborted.
+             * @enum {string}
+             */
+            readonly stock_of_record_status?: "active" | "switching";
+            readonly stock_of_record_config?: components["schemas"]["StockOfRecordConfig"] | null;
+            stock_sync?: components["schemas"]["LocationStockSync"];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -5035,6 +5207,24 @@ export interface components {
             /** @enum {string} */
             system_type: "erp" | "wms" | "pos" | "ecommerce" | "tms" | "other";
         };
+        /** @description What the source system itself said about this object, kept verbatim beside Tubebe's canonical fields (which stay authoritative): its own status and its description, its codes, and the local time it gave. Recorded with the connection that relayed it and when Tubebe received it. Shown to the connection's own organisation only (never to a counterparty); absent otherwise. Shown while connector_kit_enabled is on for your organisation. */
+        SourceValues: {
+            connection_id: string;
+            /** @description The source system's own status, verbatim (for example sale, done or Released). */
+            status?: string;
+            status_description?: string;
+            /** @description The source system's own codes by name (for example its state or reason code). */
+            codes?: {
+                [key: string]: string;
+            };
+            /**
+             * @description The time the source system gave, as it gave it: a local date-time without an offset.
+             * @example 2026-11-08T14:05:00
+             */
+            occurred_at_local?: string;
+            /** Format: date-time */
+            recorded_at: string;
+        };
         Product: {
             readonly id: string;
             /** @constant */
@@ -5080,6 +5270,7 @@ export interface components {
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
             origin?: components["schemas"]["ObjectOrigin"];
+            source_values?: components["schemas"]["SourceValues"];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -5103,6 +5294,16 @@ export interface components {
             marketing_authorization_holder?: string;
             local_technical_representative?: string;
             keml?: boolean;
+        };
+        /** @description What the source system said, sent by a connector beside the canonical fields. Needs the Tubebe-Connection header naming the connection that relays it (422 needs_tubebe_connection); while connector_kit_enabled is off for your organisation it is refused as unknown_field. At least one value (at_least_one_value). */
+        SourceValuesInput: {
+            status?: string;
+            status_description?: string;
+            codes?: {
+                [key: string]: string;
+            };
+            /** @example 2026-11-08T14:05:00 */
+            occurred_at_local?: string;
         };
         ProductCreate: {
             gtin?: string;
@@ -5130,6 +5331,7 @@ export interface components {
             health_product?: components["schemas"]["HealthProductInput"];
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
+            source_values?: components["schemas"]["SourceValuesInput"];
         };
         /** @description A catalogue import (POST /products/batches). Each item is applied on its own, in order. */
         ProductBatch: {
@@ -5191,6 +5393,8 @@ export interface components {
             health_product?: components["schemas"]["HealthProductInput"];
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
+            /** @description Replaces what the source system said before. */
+            source_values?: components["schemas"]["SourceValuesInput"];
         };
         /** @description A monetary amount. `amount` is a decimal string, never a float. */
         Money: {
@@ -5509,7 +5713,7 @@ export interface components {
         OrderAutoAcceptance: {
             /** @enum {string} */
             status: "pending" | "accepted" | "held";
-            /** @description Supplier only. unpriced_lines, above_auto_accept_limit, auto_accept_off, account_restricted, insufficient_stock, unit_not_stocked, coverage_required (fee_coverage_enforce found no coverage of the acceptance fee). */
+            /** @description Supplier only. unpriced_lines, above_auto_accept_limit, auto_accept_off, account_restricted, insufficient_stock, unit_not_stocked, coverage_required (fee_coverage_enforce found no coverage of the acceptance fee), stock_of_record_external (the outlet to reserve at is managed by an external system, which allocates the stock itself), stock_authority_switching (that outlet's stock of record is being switched). */
             reasons?: string[];
         };
         /** @description Who closed the order's remainder, when and why (POST /orders/{id}/close-remainder). */
@@ -5615,6 +5819,8 @@ export interface components {
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
             origin?: components["schemas"]["ObjectOrigin"];
+            /** @description The buyer's only. */
+            source_values?: components["schemas"]["SourceValues"];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -5654,6 +5860,7 @@ export interface components {
             exchange_rate_date?: string;
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
+            source_values?: components["schemas"]["SourceValuesInput"];
         };
         OrderAccept: {
             /**
@@ -5661,7 +5868,7 @@ export interface components {
              * @description When you promise to deliver.
              */
             promised_delivery_date?: string;
-            /** @description One of your outlets: every accepted line is reserved there (Inventory) at its accepted quantity, all or nothing (409 insufficient_available, whose errors[] name every line that cannot be held: field order_lines[n] is the line's position in the order's lines, the detail its line ID and what is available). Declined lines are not reserved. The reservations follow the order (reference order_id/line_id): what remains of them is released if the order is cancelled. Fulfil them when you despatch. Needs the inventory:write scope. */
+            /** @description One of your outlets: every accepted line is reserved there (Inventory) at its accepted quantity, all or nothing (409 insufficient_available, whose errors[] name every line that cannot be held: field order_lines[n] is the line's position in the order's lines, the detail its line ID and what is available). Declined lines are not reserved. The reservations follow the order (reference order_id/line_id): what remains of them is released if the order is cancelled. Fulfil them when you despatch. Needs the inventory:write scope. An outlet whose stock of record is an external system is refused (422 stock_of_record_external: that system allocates on order.accepted, so accept without reserving), as is one being switched (422 stock_authority_switching). */
             reserve_from_location_id?: string;
             /** @description A note to the buyer, for example what you left out or reduced and when it is back in stock. Shown on the order to both parties (acceptance_note) and carried in order.accepted. */
             note?: string;
@@ -7067,6 +7274,14 @@ export interface components {
          * @example 0.5
          */
         SignedDecimal: string;
+        /** @description Whose ledger a balance is. kind tubebe has no connection; kind external names the outlet's connection and its display name. */
+        StockSource: {
+            /** @enum {string} */
+            kind: "tubebe" | "external";
+            connection_id?: string;
+            /** @description The connection's display name. */
+            system?: string;
+        };
         /** @description The balance of one product at one outlet. available = on_hand − reserved − quarantined. reserved is stock held by reservations; incoming is what accepted purchase orders to this outlet still have to deliver. */
         StockItem: {
             readonly id: string;
@@ -7101,6 +7316,17 @@ export interface components {
              * @description When these balances were read. Every change committed before this instant is included.
              */
             readonly as_of?: string;
+            source?: components["schemas"]["StockSource"];
+            /**
+             * Format: date-time
+             * @description External stock of record only: when Tubebe last received a successful sync of this outlet from its connection. Absent for a Tubebe-mastered outlet.
+             */
+            readonly last_synced_at?: string;
+            /**
+             * @description live: Tubebe's ledger is the outlet's stock of record. synced: the balances come from the outlet's external system, synced within its staleness threshold. stale: no successful sync within the threshold (or its connection is disabled); never present these balances as available stock. unknown: no successful sync yet. An external outlet's balances are never live. Shown while connector_kit_enabled is on for your organisation (sandbox on, production off), and always for an outlet whose stock of record is external.
+             * @enum {string}
+             */
+            readonly freshness?: "live" | "synced" | "stale" | "unknown";
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -7167,6 +7393,7 @@ export interface components {
              */
             occurred_at: string;
             origin?: components["schemas"]["ObjectOrigin"];
+            source_values?: components["schemas"]["SourceValues"];
             /**
              * Format: date-time
              * @description When the ledger recorded it.
@@ -7221,6 +7448,7 @@ export interface components {
              * @description The batch's expiry; needs batch.
              */
             expiry_date?: string;
+            source_values?: components["schemas"]["SourceValuesInput"];
         };
         /** @description An offline queue, in the order it was recorded. Each item is processed on its own. */
         StockMovementBatch: {
@@ -7388,7 +7616,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        /** @description Something a person must reconcile after a sync. negative_available: a movement took available stock below zero. late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received, sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or return it as the recall says. */
+        /** @description Something a person must reconcile after a sync. negative_available: a movement took available stock below zero. late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received, sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or return it as the recall says. external_drift: a count from the external system that is the outlet's stock of record differs from the synced ledger beyond the outlet's drift tolerance (details: counted, synced_on_hand, difference, tolerance_quantity, tolerance_percent, connection_id); the count was applied, so find the sync that was missed. switch_opening_variance: the opening balance of a stock-authority switch differs from the previous ledger (details: switch_id, previous_on_hand, opening_on_hand, difference). */
         InventoryException: {
             readonly id: string;
             /** @constant */
@@ -7397,8 +7625,11 @@ export interface components {
             location_id: string;
             product_id: string;
             movement_id: string;
-            /** @enum {string} */
-            kind: "negative_available" | "late_count" | "recalled_batch";
+            /**
+             * @description Clients must tolerate new values.
+             * @enum {string}
+             */
+            kind: "negative_available" | "late_count" | "recalled_batch" | "external_drift" | "switch_opening_variance";
             details: {
                 [key: string]: unknown;
             };
@@ -7481,11 +7712,110 @@ export interface components {
             below_reorder_point: boolean;
             /** Format: date-time */
             updated_at: string;
+            /**
+             * @description As on the retailer's own stock item: stale or unknown balances must not be taken for available stock. Never names the retailer's connection. Shown while connector_kit_enabled is on for your organisation, and always when not live.
+             * @enum {string}
+             */
+            freshness?: "live" | "synced" | "stale" | "unknown";
+            /**
+             * Format: date-time
+             * @description When the retailer's external system last synced this outlet; absent when Tubebe's ledger is its stock of record.
+             */
+            last_synced_at?: string;
         };
         SharedStockList: {
             data: components["schemas"]["SharedStock"][];
             has_more: boolean;
             next_cursor?: string | null;
+        };
+        /** @description How far a count from the external system may differ from the synced ledger before external_drift is raised: within quantity, or within percent of the synced balance (either one given suffices). */
+        DriftTolerance: {
+            /** @description In the product's base unit. */
+            quantity?: string | null;
+            /** @description 0 to 100. */
+            percent?: string | null;
+        };
+        /** @description A controlled change of an outlet's stock of record, never a field edit: from Tubebe's ledger to one named external system (a WMS or ERP connection), or back. While it is in progress (status switching) every stock write and every reservation at the outlet is refused (409 stock_authority_switching), the new authority records the opening balances, and an Admin completes it at or after effective_from: the opening balances become the ledger as opening counts (an inventory exception switch_opening_variance for each item that differs), the outlet's open reservations are released when authority leaves Tubebe, and the new mode takes effect. Aborting keeps the previous mode. Kept for good: the outlet's switch history is its audit. */
+        StockAuthoritySwitch: {
+            readonly id: string;
+            /** @constant */
+            object: "stock_authority_switch";
+            location_id: string;
+            /** @enum {string} */
+            from: "tubebe" | "external";
+            /** @enum {string} */
+            to: "tubebe" | "external";
+            /** @description To external: the connection whose system becomes the stock of record. */
+            connection_id: string | null;
+            /** @description To external: how old the last successful sync may be before the balances are stale. */
+            staleness_threshold_minutes: number | null;
+            /** @description To external: how often the connection is expected to sync. */
+            expected_sync_interval_minutes: number | null;
+            drift_tolerance: components["schemas"]["DriftTolerance"] | null;
+            /**
+             * Format: date-time
+             * @description The switch cannot be completed before it.
+             */
+            effective_from: string;
+            reason: string;
+            /** @enum {string} */
+            status: "switching" | "completed" | "aborted";
+            /** @description The person who requested it (their membership ID). */
+            requested_by: string;
+            /** @description A second approver, when your organisation requires one; null otherwise. */
+            approved_by: string | null;
+            /** @description How many products have an opening balance. */
+            opening_counts: number;
+            /** @description While switching: stock items of the outlet with no opening balance yet (it cannot be completed until 0). */
+            items_without_opening_count: number;
+            /** @description While switching: active reservations at the outlet. */
+            open_reservations: number;
+            /** @description The reservations completion released (authority left Tubebe). */
+            released_reservations: string[];
+            /** @description How many items' opening balance differed from the previous ledger (each raised switch_opening_variance). */
+            opening_variances: number;
+            completed_by: string | null;
+            /** Format: date-time */
+            completed_at: string | null;
+            aborted_by: string | null;
+            /** Format: date-time */
+            aborted_at: string | null;
+            abort_reason: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        StockAuthoritySwitchList: {
+            data: components["schemas"]["StockAuthoritySwitch"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        /** @description To external: connection_id (an active connection of yours), staleness_threshold_minutes, expected_sync_interval_minutes and drift_tolerance are all required; there is no default. Back to tubebe: none of them is allowed. An outlet already external moves to another connection by switching back to Tubebe first. */
+        StockAuthoritySwitchCreate: {
+            /** @enum {string} */
+            to: "tubebe" | "external";
+            connection_id?: string;
+            staleness_threshold_minutes?: number;
+            expected_sync_interval_minutes?: number;
+            drift_tolerance?: components["schemas"]["DriftTolerance"];
+            /**
+             * Format: date-time
+             * @description Not in the past; at most 90 days ahead.
+             */
+            effective_from: string;
+            reason: string;
+        };
+        /** @description Opening balances for a switch in progress, one per product (a later one for the same product replaces it). */
+        StockAuthorityOpeningBalances: {
+            balances: {
+                product_id: string;
+                /** @description On hand, in the product's base unit; 0 is a value. */
+                quantity: components["schemas"]["Quantity"];
+            }[];
+        };
+        StockAuthoritySwitchAbort: {
+            reason: string;
         };
         UsageSummary: {
             /** @constant */
@@ -11799,10 +12129,10 @@ export interface components {
             /** @enum {string} */
             stage: "transport" | "parse" | "validate" | "map" | "apply" | "deliver";
             /**
-             * @description Clients must tolerate new values.
+             * @description Clients must tolerate new values. stock_sync_stale is raised by Tubebe (source tubebe), never reported: an outlet whose stock of record is this connection's system had no successful sync within its staleness threshold (related names the location); its balances read stale.
              * @enum {string}
              */
-            code: "unknown_gtin" | "unmapped_unit" | "order_not_found" | "state_conflict" | "price_change_not_supported" | "duplicate_document" | "unsupported_field" | "connector_unavailable" | "connector_auth_expired" | "period_closed" | "other";
+            code: "unknown_gtin" | "unmapped_unit" | "order_not_found" | "state_conflict" | "price_change_not_supported" | "duplicate_document" | "unsupported_field" | "connector_unavailable" | "connector_auth_expired" | "period_closed" | "other" | "stock_sync_stale";
             /** @description What went wrong, for a person. */
             detail: string;
             /**
@@ -12046,7 +12376,7 @@ export interface components {
         IdempotencyKey: string;
         /** @description ETag of the version being updated (optimistic concurrency). */
         IfMatch: string;
-        /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+        /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
         TubebeConnection: string;
         /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
         TubebeApproval: string;
@@ -12572,7 +12902,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -12618,7 +12948,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -12699,6 +13029,8 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
@@ -13395,7 +13727,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -15701,7 +16033,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -15799,7 +16131,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -16529,6 +16861,269 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listStockAuthoritySwitches: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of switches. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAuthoritySwitchList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    requestStockAuthoritySwitch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAuthoritySwitchCreate"];
+            };
+        };
+        responses: {
+            /** @description Requested; the outlet is switching. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAuthoritySwitch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getStockAuthoritySwitch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The switch. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAuthoritySwitch"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    recordStockAuthorityOpeningBalances: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAuthorityOpeningBalances"];
+            };
+        };
+        responses: {
+            /** @description Recorded; the switch with its counts. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAuthoritySwitch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    completeStockAuthoritySwitch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Completed. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAuthoritySwitch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    abortStockAuthoritySwitch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                switch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAuthoritySwitchAbort"];
+            };
+        };
+        responses: {
+            /** @description Aborted. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAuthoritySwitch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };

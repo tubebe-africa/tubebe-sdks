@@ -56,6 +56,7 @@ from .models import (
     SharedStock,
     Shipment,
     Solution,
+    StockAuthoritySwitch,
     StockItem,
     StockReservation,
     TraceEvent,
@@ -84,7 +85,7 @@ class LocationCreatedEvent(TubebeEvent[Location]):
 
 @dataclass(frozen=True, kw_only=True)
 class LocationUpdatedEvent(TubebeEvent[Location]):
-    """location.updated: PATCH /locations/{id}"""
+    """location.updated: PATCH /locations/{id}, or a stock-authority switch of the location requested, completed or aborted"""
 
     type: Literal["location.updated"]
 
@@ -224,7 +225,7 @@ class StockItemBelowReorderPointEvent(TubebeEvent[StockItem]):
 
 @dataclass(frozen=True, kw_only=True)
 class InventoryExceptionRaisedEvent(TubebeEvent[InventoryException]):
-    """inventory_exception.raised: a movement took available stock below zero, or a count arrived after later movements"""
+    """inventory_exception.raised: a movement took available stock below zero, or a count arrived after later movements; a recalled batch moved; a count from an external stock of record drifted beyond its tolerance; an opening balance of a stock-authority switch differed from the ledger"""
 
     type: Literal["inventory_exception.raised"]
 
@@ -262,6 +263,27 @@ class InventoryExceptionResolvedEvent(TubebeEvent[InventoryException]):
     """inventory_exception.resolved: POST /inventory/exceptions/{id}/resolve"""
 
     type: Literal["inventory_exception.resolved"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class StockAuthoritySwitchRequestedEvent(TubebeEvent[StockAuthoritySwitch]):
+    """stock_authority_switch.requested: POST /locations/{id}/stock-authority-switches (the outlet is switching: stock writes and reservations there wait)"""
+
+    type: Literal["stock_authority_switch.requested"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class StockAuthoritySwitchCompletedEvent(TubebeEvent[StockAuthoritySwitch]):
+    """stock_authority_switch.completed: POST /stock-authority-switches/{id}/complete (the new stock of record is in force; location.updated follows)"""
+
+    type: Literal["stock_authority_switch.completed"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class StockAuthoritySwitchAbortedEvent(TubebeEvent[StockAuthoritySwitch]):
+    """stock_authority_switch.aborted: POST /stock-authority-switches/{id}/abort (the outlet keeps its previous stock of record)"""
+
+    type: Literal["stock_authority_switch.aborted"]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -308,7 +330,7 @@ class SharedStockBelowReorderPointEvent(TubebeEvent[SharedStock]):
 
 @dataclass(frozen=True, kw_only=True)
 class IntegrationExceptionRaisedEvent(TubebeEvent[IntegrationException]):
-    """integration_exception.raised: POST /integration-exceptions (a connector reports what it could not sync)"""
+    """integration_exception.raised: POST /integration-exceptions (a connector reports what it could not sync), or Tubebe raises stock_sync_stale (an external stock of record had no successful sync within its threshold)"""
 
     type: Literal["integration_exception.raised"]
 
@@ -1140,6 +1162,9 @@ WebhookEvent = Union[
     StockReservationReleasedEvent,
     StockReservationExpiredEvent,
     InventoryExceptionResolvedEvent,
+    StockAuthoritySwitchRequestedEvent,
+    StockAuthoritySwitchCompletedEvent,
+    StockAuthoritySwitchAbortedEvent,
     InventoryAuthorizationGrantedEvent,
     InventoryAuthorizationRevokedEvent,
     ConsentGrantedEvent,
@@ -1294,6 +1319,9 @@ EVENT_TYPES: tuple[str, ...] = (
     "stock_reservation.released",
     "stock_reservation.expired",
     "inventory_exception.resolved",
+    "stock_authority_switch.requested",
+    "stock_authority_switch.completed",
+    "stock_authority_switch.aborted",
     "inventory_authorization.granted",
     "inventory_authorization.revoked",
     "consent.granted",
@@ -1447,6 +1475,9 @@ EVENTS: dict[str, EventSpec] = {
     "stock_reservation.released": EventSpec(StockReservationReleasedEvent, StockReservation.from_dict, 1),
     "stock_reservation.expired": EventSpec(StockReservationExpiredEvent, StockReservation.from_dict, 1),
     "inventory_exception.resolved": EventSpec(InventoryExceptionResolvedEvent, InventoryException.from_dict, 1),
+    "stock_authority_switch.requested": EventSpec(StockAuthoritySwitchRequestedEvent, StockAuthoritySwitch.from_dict, 1),
+    "stock_authority_switch.completed": EventSpec(StockAuthoritySwitchCompletedEvent, StockAuthoritySwitch.from_dict, 1),
+    "stock_authority_switch.aborted": EventSpec(StockAuthoritySwitchAbortedEvent, StockAuthoritySwitch.from_dict, 1),
     "inventory_authorization.granted": EventSpec(InventoryAuthorizationGrantedEvent, InventoryAuthorization.from_dict, 1),
     "inventory_authorization.revoked": EventSpec(InventoryAuthorizationRevokedEvent, InventoryAuthorization.from_dict, 1),
     "consent.granted": EventSpec(ConsentGrantedEvent, None, 1),
@@ -1607,6 +1638,9 @@ __all__ = [
     "StockReservationReleasedEvent",
     "StockReservationExpiredEvent",
     "InventoryExceptionResolvedEvent",
+    "StockAuthoritySwitchRequestedEvent",
+    "StockAuthoritySwitchCompletedEvent",
+    "StockAuthoritySwitchAbortedEvent",
     "InventoryAuthorizationGrantedEvent",
     "InventoryAuthorizationRevokedEvent",
     "ConsentGrantedEvent",

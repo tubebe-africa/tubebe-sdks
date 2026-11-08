@@ -84,6 +84,12 @@ def sync_detailed(
     with different content is 409 operation_id_reused. May emit stock_item.below_reorder_point and
     inventory_exception.raised
 
+     At an outlet whose stock of record is an external system only writes through that system's
+    connection (Tubebe-Connection) are accepted: anything else is 409 stock_of_record_external, another
+    connection 409 not_the_authority; while its stock of record is being switched every write is 409
+    stock_authority_switching. A count from the outlet's connection that differs from the synced ledger
+    beyond its drift tolerance raises the inventory exception external_drift.
+
     Args:
         idempotency_key (str | Unset):
         tubebe_connection (str | Unset):
@@ -124,6 +130,12 @@ def sync(
     with different content is 409 operation_id_reused. May emit stock_item.below_reorder_point and
     inventory_exception.raised
 
+     At an outlet whose stock of record is an external system only writes through that system's
+    connection (Tubebe-Connection) are accepted: anything else is 409 stock_of_record_external, another
+    connection 409 not_the_authority; while its stock of record is being switched every write is 409
+    stock_authority_switching. A count from the outlet's connection that differs from the synced ledger
+    beyond its drift tolerance raises the inventory exception external_drift.
+
     Args:
         idempotency_key (str | Unset):
         tubebe_connection (str | Unset):
@@ -158,6 +170,12 @@ async def asyncio_detailed(
     """Record one stock movement. Resending an operation_id returns the original movement (200); reusing it
     with different content is 409 operation_id_reused. May emit stock_item.below_reorder_point and
     inventory_exception.raised
+
+     At an outlet whose stock of record is an external system only writes through that system's
+    connection (Tubebe-Connection) are accepted: anything else is 409 stock_of_record_external, another
+    connection 409 not_the_authority; while its stock of record is being switched every write is 409
+    stock_authority_switching. A count from the outlet's connection that differs from the synced ledger
+    beyond its drift tolerance raises the inventory exception external_drift.
 
     Args:
         idempotency_key (str | Unset):
@@ -196,6 +214,12 @@ async def asyncio(
     """Record one stock movement. Resending an operation_id returns the original movement (200); reusing it
     with different content is 409 operation_id_reused. May emit stock_item.below_reorder_point and
     inventory_exception.raised
+
+     At an outlet whose stock of record is an external system only writes through that system's
+    connection (Tubebe-Connection) are accepted: anything else is 409 stock_of_record_external, another
+    connection 409 not_the_authority; while its stock of record is being switched every write is 409
+    stock_authority_switching. A count from the outlet's connection that differs from the synced ledger
+    beyond its drift tolerance raises the inventory exception external_drift.
 
     Args:
         idempotency_key (str | Unset):

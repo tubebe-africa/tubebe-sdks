@@ -104,6 +104,7 @@ from .cold_chain_analytics_group_by import ColdChainAnalyticsGroupBy
 from .commissioning import Commissioning
 from .commissioning_create import CommissioningCreate
 from .compatibility import Compatibility
+from .complete_stock_authority_switch_body import CompleteStockAuthoritySwitchBody
 from .compliance_credential import ComplianceCredential
 from .compliance_credential_create import ComplianceCredentialCreate
 from .compliance_credential_list import ComplianceCredentialList
@@ -287,6 +288,7 @@ from .directory_listing_support import DirectoryListingSupport
 from .directory_party import DirectoryParty
 from .disposition import Disposition
 from .document_kind import DocumentKind
+from .drift_tolerance import DriftTolerance
 from .driver import Driver
 from .driver_list import DriverList
 from .e_invoice import EInvoice
@@ -511,6 +513,14 @@ from .location_create import LocationCreate
 from .location_create_kind import LocationCreateKind
 from .location_kind import LocationKind
 from .location_list import LocationList
+from .location_stock_of_record import LocationStockOfRecord
+from .location_stock_of_record_status import LocationStockOfRecordStatus
+from .location_stock_sync import LocationStockSync
+from .location_stock_sync_freshness import LocationStockSyncFreshness
+from .location_stock_sync_last_error_type_0 import LocationStockSyncLastErrorType0
+from .location_stock_sync_last_error_type_0_code import (
+    LocationStockSyncLastErrorType0Code,
+)
 from .location_update import LocationUpdate
 from .lot import Lot
 from .lot_create import LotCreate
@@ -971,6 +981,7 @@ from .shared_place import SharedPlace
 from .shared_place_kind import SharedPlaceKind
 from .shared_quantity import SharedQuantity
 from .shared_stock import SharedStock
+from .shared_stock_freshness import SharedStockFreshness
 from .shared_stock_list import SharedStockList
 from .shared_timeline_entry import SharedTimelineEntry
 from .shared_timeline_entry_alert import SharedTimelineEntryAlert
@@ -1002,12 +1013,29 @@ from .solution import Solution
 from .solution_create import SolutionCreate
 from .solution_list import SolutionList
 from .solution_status import SolutionStatus
+from .source_values import SourceValues
+from .source_values_codes import SourceValuesCodes
+from .source_values_input import SourceValuesInput
+from .source_values_input_codes import SourceValuesInputCodes
+from .stock_authority_opening_balances import StockAuthorityOpeningBalances
+from .stock_authority_opening_balances_balances_item import (
+    StockAuthorityOpeningBalancesBalancesItem,
+)
+from .stock_authority_switch import StockAuthoritySwitch
+from .stock_authority_switch_abort import StockAuthoritySwitchAbort
+from .stock_authority_switch_create import StockAuthoritySwitchCreate
+from .stock_authority_switch_create_to import StockAuthoritySwitchCreateTo
+from .stock_authority_switch_from import StockAuthoritySwitchFrom
+from .stock_authority_switch_list import StockAuthoritySwitchList
+from .stock_authority_switch_status import StockAuthoritySwitchStatus
+from .stock_authority_switch_to import StockAuthoritySwitchTo
 from .stock_import_create import StockImportCreate
 from .stock_import_result import StockImportResult
 from .stock_import_result_results_item import StockImportResultResultsItem
 from .stock_import_result_results_item_status import StockImportResultResultsItemStatus
 from .stock_item import StockItem
 from .stock_item_create import StockItemCreate
+from .stock_item_freshness import StockItemFreshness
 from .stock_item_list import StockItemList
 from .stock_item_update import StockItemUpdate
 from .stock_movement import StockMovement
@@ -1030,6 +1058,9 @@ from .stock_movement_reason_type_2_type_1 import StockMovementReasonType2Type1
 from .stock_movement_reason_type_3_type_1 import StockMovementReasonType3Type1
 from .stock_movement_source import StockMovementSource
 from .stock_movement_type import StockMovementType
+from .stock_of_record_config import StockOfRecordConfig
+from .stock_of_record_config_drift_tolerance import StockOfRecordConfigDriftTolerance
+from .stock_of_record_config_system_type import StockOfRecordConfigSystemType
 from .stock_reservation import StockReservation
 from .stock_reservation_channel import StockReservationChannel
 from .stock_reservation_create import StockReservationCreate
@@ -1038,6 +1069,8 @@ from .stock_reservation_fulfil import StockReservationFulfil
 from .stock_reservation_list import StockReservationList
 from .stock_reservation_release import StockReservationRelease
 from .stock_reservation_status import StockReservationStatus
+from .stock_source import StockSource
+from .stock_source_kind import StockSourceKind
 from .stock_transfer import StockTransfer
 from .stock_transfer_create import StockTransferCreate
 from .stored_file import StoredFile
@@ -1247,6 +1280,7 @@ __all__ = (
     "Commissioning",
     "CommissioningCreate",
     "Compatibility",
+    "CompleteStockAuthoritySwitchBody",
     "ComplianceCredential",
     "ComplianceCredentialCreate",
     "ComplianceCredentialList",
@@ -1406,6 +1440,7 @@ __all__ = (
     "DirectoryParty",
     "Disposition",
     "DocumentKind",
+    "DriftTolerance",
     "Driver",
     "DriverList",
     "EInvoice",
@@ -1612,6 +1647,12 @@ __all__ = (
     "LocationCreateKind",
     "LocationKind",
     "LocationList",
+    "LocationStockOfRecord",
+    "LocationStockOfRecordStatus",
+    "LocationStockSync",
+    "LocationStockSyncFreshness",
+    "LocationStockSyncLastErrorType0",
+    "LocationStockSyncLastErrorType0Code",
     "LocationUpdate",
     "Lot",
     "LotCreate",
@@ -1996,6 +2037,7 @@ __all__ = (
     "SharedPlaceKind",
     "SharedQuantity",
     "SharedStock",
+    "SharedStockFreshness",
     "SharedStockList",
     "SharedTimelineEntry",
     "SharedTimelineEntryAlert",
@@ -2027,12 +2069,27 @@ __all__ = (
     "SolutionCreate",
     "SolutionList",
     "SolutionStatus",
+    "SourceValues",
+    "SourceValuesCodes",
+    "SourceValuesInput",
+    "SourceValuesInputCodes",
+    "StockAuthorityOpeningBalances",
+    "StockAuthorityOpeningBalancesBalancesItem",
+    "StockAuthoritySwitch",
+    "StockAuthoritySwitchAbort",
+    "StockAuthoritySwitchCreate",
+    "StockAuthoritySwitchCreateTo",
+    "StockAuthoritySwitchFrom",
+    "StockAuthoritySwitchList",
+    "StockAuthoritySwitchStatus",
+    "StockAuthoritySwitchTo",
     "StockImportCreate",
     "StockImportResult",
     "StockImportResultResultsItem",
     "StockImportResultResultsItemStatus",
     "StockItem",
     "StockItemCreate",
+    "StockItemFreshness",
     "StockItemList",
     "StockItemUpdate",
     "StockMovement",
@@ -2051,6 +2108,9 @@ __all__ = (
     "StockMovementReasonType3Type1",
     "StockMovementSource",
     "StockMovementType",
+    "StockOfRecordConfig",
+    "StockOfRecordConfigDriftTolerance",
+    "StockOfRecordConfigSystemType",
     "StockReservation",
     "StockReservationChannel",
     "StockReservationCreate",
@@ -2059,6 +2119,8 @@ __all__ = (
     "StockReservationList",
     "StockReservationRelease",
     "StockReservationStatus",
+    "StockSource",
+    "StockSourceKind",
     "StockTransfer",
     "StockTransferCreate",
     "StoredFile",

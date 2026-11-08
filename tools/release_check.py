@@ -7,7 +7,8 @@
   python3 sdk/release_check.py npm-pack <npm pack --json>     the npm package holds what it should and nothing else
   python3 sdk/release_check.py python-dist <dir>              the wheel and sdist in <dir> hold what they should
   python3 sdk/release_check.py workflow [<file>]              sdk-release.yml (or <file>) stays locked, and
-                                                              sdk-sync.yml is gated the same way (needs PyYAML)
+                                                              sdk-sync.yml keeps its gates and the private-only
+                                                              guard (needs PyYAML)
   python3 sdk/release_check.py release --tag sdk-ts-v0.2.0    everything a release needs (the release workflow)
   python3 sdk/release_check.py release --tag go/v0.2.0        the same for the Go SDK (tagged in the public repository)
 
@@ -333,33 +334,71 @@ def check_workflow(path: Path | None = None) -> None:
 
 
 SYNC_SECRET = 'TUBEBE_SDKS_DEPLOY_KEY'
+# Automatic sync while tubebe-sdks is private (founder, 2026-11-08): on push to main when a release-tree input changes
+# (these paths at least), unless SDK_AUTO_SYNC is 'false'; by hand only with SDK_PUBLISH_ENABLED. Before tubebe-sdks
+# goes public the push trigger is removed (sdk/release/TUBEBE-SDKS-SETTINGS.md, step 7) and SYNC_EVENTS with it.
+SYNC_EVENTS = {'workflow_dispatch', 'push'}
+SYNC_PATHS = {'api/**', 'sdk/**', 'redocly.yaml', 'scripts/gen_sdks.sh', '.github/workflows/sdk-sync.yml'}
+SYNC_CONDITION = ("github.ref == 'refs/heads/main' && ( "
+                  f"(github.event_name == 'workflow_dispatch' && {GATE}) || "
+                  "(github.event_name == 'push' && vars.SDK_AUTO_SYNC != 'false'))")
+SYNC_GUARD_ID = 'private-guard'
+SYNC_GUARD_URL = 'https://api.github.com/repos/${SDKS_REPOSITORY}'
+SYNC_GUARD_MESSAGE = 'tubebe-sdks is public: automatic sync is off; release through the tagged release process.'
 
 
 def check_sync_workflow(path: Path) -> None:
-    """sdk-sync.yml (the release import into the public SDK repository) runs only by hand, every job is gated on
-    SDK_PUBLISH_ENABLED and runs in the sdk-release environment (an approval each time), and it reads no secret but
-    the deploy key."""
+    """sdk-sync.yml (the release tree into the SDK repository): by hand only with SDK_PUBLISH_ENABLED, or on a push
+    to main that changes a release-tree input unless SDK_AUTO_SYNC is 'false'; the first step refuses a push run
+    unless an anonymous request finds the SDK repository private (fail-closed); one run at a time; the job runs in
+    the sdk-release environment; nothing is pushed for an unchanged tree; no secret is read but the deploy key."""
     import yaml  # PyYAML (sdk/requirements-release.txt)
 
     text = path.read_text(encoding='utf-8')
     wf = yaml.safe_load(text)
     on = wf.get(True, wf.get('on'))
-    if not isinstance(on, dict) or set(on) != {'workflow_dispatch'}:
-        error(f'{path.name}: must run only on workflow_dispatch (by hand)')
+    if not isinstance(on, dict) or set(on) != SYNC_EVENTS:
+        error(f'{path.name}: must run on workflow_dispatch (by hand) and push (to main) only')
+        on = {}
+    if on.get('workflow_dispatch'):
+        error(f'{path.name}: workflow_dispatch must take no inputs')
+    push = on.get('push')
+    if push is not None:
+        if not isinstance(push, dict) or set(push) != {'branches', 'paths'} or push.get('branches') != ['main']:
+            error(f'{path.name}: push must be on branches [main] with paths, nothing else (no tags, no ignores)')
+        elif missing := SYNC_PATHS - set(push.get('paths') or []):
+            error(f'{path.name}: push paths must include {", ".join(sorted(missing))}')
     if wf.get('permissions') != {}:
         error(f'{path.name}: top-level permissions must be {{}}')
+    if wf.get('concurrency') != {'group': 'sdk-sync', 'cancel-in-progress': False}:
+        error(f'{path.name}: concurrency must be group sdk-sync with cancel-in-progress false (one sync at a time)')
+    if not str((wf.get('env') or {}).get('SDKS_REPOSITORY', '')).endswith('/tubebe-sdks'):
+        error(f'{path.name}: env.SDKS_REPOSITORY must name the tubebe-sdks repository')
     for name, job in wf.get('jobs', {}).items():
-        if GATE not in str(job.get('if', '')):
-            error(f'{path.name}: job {name} is not gated on {GATE}')
+        if ' '.join(str(job.get('if', '')).split()) != SYNC_CONDITION:
+            error(f'{path.name}: job {name} must have exactly the condition: {SYNC_CONDITION}')
         env = job.get('environment')
         if (env.get('name') if isinstance(env, dict) else env) != PUBLISH_ENVIRONMENT:
             error(f'{path.name}: job {name} does not run in the {PUBLISH_ENVIRONMENT} environment')
         if set(job.get('permissions') or {}) - {'contents'} or (job.get('permissions') or {}).get('contents') not in (None, 'read'):
             error(f'{path.name}: job {name} asks for more than contents: read (it pushes with the deploy key only)')
+        steps = job.get('steps') or [{}]
+        guard, run = steps[0], str(steps[0].get('run', ''))
+        anonymous = not re.search(r'secrets\.|github\.token|GITHUB_TOKEN|Authorization', json.dumps(guard), re.I)
+        fails_closed = re.search(r'"\$code" != 404\b', run) and re.search(r'"\$code" = 200\b', run)
+        if guard.get('id') != SYNC_GUARD_ID or 'uses' in guard or 'curl' not in run or SYNC_GUARD_URL not in run or \
+                SYNC_GUARD_MESSAGE not in run or not anonymous or not fails_closed:
+            error(f'{path.name}: job {name}: the first step must be the private-only guard (id {SYNC_GUARD_ID}): an '
+                  f'anonymous curl of {SYNC_GUARD_URL} that fails a push run on 200 ("{SYNC_GUARD_MESSAGE}") and on '
+                  f'any answer but 404')
+        pushes = [s for s in steps if 'git push' in str(s.get('run', ''))]
+        if not pushes or any('git diff --cached --quiet' not in str(s['run']) for s in pushes):
+            error(f'{path.name}: job {name} must skip the push when the tree is unchanged (git diff --cached --quiet)')
     for m in re.finditer(r'secrets\.([A-Za-z_]+)', text):
         if m.group(1) != SYNC_SECRET:
             error(f'{path.name}: reads secrets.{m.group(1)}; only {SYNC_SECRET} is allowed')
-    print(f'{path.name}: {len(wf.get("jobs", {}))} jobs, by hand only, gated on {GATE} in {PUBLISH_ENVIRONMENT}')
+    print(f'{path.name}: {len(wf.get("jobs", {}))} jobs in {PUBLISH_ENVIRONMENT}; by hand gated on {GATE}; on push '
+          f'to main unless SDK_AUTO_SYNC is false, behind the private-only guard')
 
 
 # --- release ------------------------------------------------------------------------------------------------------

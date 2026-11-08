@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 from collections.abc import Mapping
 from typing import (
+    TYPE_CHECKING,
     Any,
     Literal,
     TypeVar,
@@ -15,7 +16,12 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from typing_extensions import Self
 
+from ..models.stock_item_freshness import StockItemFreshness, check_stock_item_freshness
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.stock_source import StockSource
+
 
 T = TypeVar("T", bound="StockItem")
 
@@ -52,6 +58,18 @@ class StockItem:
     and ignores an older one that arrives late. """
     as_of: datetime.datetime | Unset = UNSET
     """ When these balances were read. Every change committed before this instant is included. """
+    source: StockSource | Unset = UNSET
+    """ Whose ledger a balance is. kind tubebe has no connection; kind external names the outlet's connection and
+    its display name. """
+    last_synced_at: datetime.datetime | Unset = UNSET
+    """ External stock of record only: when Tubebe last received a successful sync of this outlet from its
+    connection. Absent for a Tubebe-mastered outlet. """
+    freshness: StockItemFreshness | Unset = UNSET
+    """ live: Tubebe's ledger is the outlet's stock of record. synced: the balances come from the outlet's external
+    system, synced within its staleness threshold. stale: no successful sync within the threshold (or its connection
+    is disabled); never present these balances as available stock. unknown: no successful sync yet. An external
+    outlet's balances are never live. Shown while connector_kit_enabled is on for your organisation (sandbox on,
+    production off), and always for an outlet whose stock of record is external. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -101,6 +119,18 @@ class StockItem:
         if not isinstance(self.as_of, Unset):
             as_of = self.as_of.isoformat()
 
+        source: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.source, Unset):
+            source = self.source.to_dict()
+
+        last_synced_at: str | Unset = UNSET
+        if not isinstance(self.last_synced_at, Unset):
+            last_synced_at = self.last_synced_at.isoformat()
+
+        freshness: str | Unset = UNSET
+        if not isinstance(self.freshness, Unset):
+            freshness = self.freshness
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -128,11 +158,19 @@ class StockItem:
             field_dict["sequence"] = sequence
         if as_of is not UNSET:
             field_dict["as_of"] = as_of
+        if source is not UNSET:
+            field_dict["source"] = source
+        if last_synced_at is not UNSET:
+            field_dict["last_synced_at"] = last_synced_at
+        if freshness is not UNSET:
+            field_dict["freshness"] = freshness
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.stock_source import StockSource
+
         d = dict(src_dict)
         id = d.pop("id")
 
@@ -197,6 +235,27 @@ class StockItem:
         else:
             as_of = datetime.datetime.fromisoformat(_as_of)
 
+        _source = d.pop("source", UNSET)
+        source: StockSource | Unset
+        if isinstance(_source, Unset):
+            source = UNSET
+        else:
+            source = StockSource.from_dict(_source)
+
+        _last_synced_at = d.pop("last_synced_at", UNSET)
+        last_synced_at: datetime.datetime | Unset
+        if isinstance(_last_synced_at, Unset):
+            last_synced_at = UNSET
+        else:
+            last_synced_at = datetime.datetime.fromisoformat(_last_synced_at)
+
+        _freshness = d.pop("freshness", UNSET)
+        freshness: StockItemFreshness | Unset
+        if isinstance(_freshness, Unset):
+            freshness = UNSET
+        else:
+            freshness = check_stock_item_freshness(_freshness)
+
         stock_item = cls(
             id=id,
             object_=object_,
@@ -215,6 +274,9 @@ class StockItem:
             last_movement_at=last_movement_at,
             sequence=sequence,
             as_of=as_of,
+            source=source,
+            last_synced_at=last_synced_at,
+            freshness=freshness,
         )
 
         stock_item.additional_properties = d

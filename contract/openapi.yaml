@@ -893,6 +893,7 @@ paths:
             - products:write
       parameters:
         - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/TubebeConnection'
         - $ref: '#/components/parameters/TubebeVersion'
       requestBody:
         required: true
@@ -5186,6 +5187,7 @@ paths:
       operationId: recordStockMovement
       x-tubebe-action-class: a2
       summary: Record one stock movement. Resending an operation_id returns the original movement (200); reusing it with different content is 409 operation_id_reused. May emit stock_item.below_reorder_point and inventory_exception.raised
+      description: 'At an outlet whose stock of record is an external system only writes through that system''s connection (Tubebe-Connection) are accepted: anything else is 409 stock_of_record_external, another connection 409 not_the_authority; while its stock of record is being switched every write is 409 stock_authority_switching. A count from the outlet''s connection that differs from the synced ledger beyond its drift tolerance raises the inventory exception external_drift.'
       tags:
         - Inventory
       security:
@@ -6334,6 +6336,374 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /locations/{location_id}/stock-authority-switches:
+    parameters:
+      - name: location_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listStockAuthoritySwitches
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: An outlet's stock-authority switches (its history, oldest first)
+      description: Your own outlets only (another organisation's location is 404). While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Inventory
+      security:
+        - oauth2:
+            - inventory:read
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of switches.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAuthoritySwitchList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: requestStockAuthoritySwitch
+      x-tubebe-action-class: a3
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connector_kit_enabled
+      summary: Start switching an outlet's stock of record (to one external system, or back to Tubebe). Emits stock_authority_switch.requested
+      description: 'The outlet''s stock of record changes only through this procedure, never by an edit. To external: name an active connection of yours and the staleness threshold, expected sync interval and drift tolerance (no defaults); back to tubebe: none of them. The outlet goes to stock_of_record_status switching at once: stock writes and reservations there are refused (409 stock_authority_switching) until the switch is completed or aborted. Then record the opening balances (from the connection when switching to it) and complete it at or after effective_from. 409 switch_in_progress while another switch of the outlet is open; 409 already_the_stock_of_record when the outlet already has that mode (an external outlet moves to another connection by switching back to Tubebe first). 422 unknown_connection or connection_not_active on connection_id. Only a person signed in to Tubebe ID who is an Admin of your organisation, with a step-up sign-in (403 person_required, role_not_permitted or step_up_required); never an API key, a machine client or an AI agent. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Inventory
+      security:
+        - oauth2:
+            - inventory:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAuthoritySwitchCreate'
+      responses:
+        '201':
+          description: Requested; the outlet is switching.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAuthoritySwitch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /stock-authority-switches/{switch_id}:
+    parameters:
+      - name: switch_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getStockAuthoritySwitch
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: A stock-authority switch
+      description: While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Inventory
+      security:
+        - oauth2:
+            - inventory:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The switch.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAuthoritySwitch'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /stock-authority-switches/{switch_id}/opening-balances:
+    parameters:
+      - name: switch_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: recordStockAuthorityOpeningBalances
+      x-tubebe-action-class: a2
+      x-tubebe-flag: connector_kit_enabled
+      summary: Record opening balances for a switch in progress (up to 500 products per call)
+      description: 'Every item the outlet tracks needs one (zero included) before the switch can be completed; a later balance for the same product replaces the earlier one. A switch to an external stock of record takes its opening balances from that system: send them with Tubebe-Connection naming its connection (409 not_the_authority otherwise). A switch back to Tubebe takes your own full count. All or nothing: any invalid balance refuses the call (422; unknown_product, duplicate_product, must_be_the_product_base_unit). 409 invalid_state once the switch is completed or aborted. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Inventory
+      security:
+        - oauth2:
+            - inventory:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeConnection'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAuthorityOpeningBalances'
+      responses:
+        '200':
+          description: Recorded; the switch with its counts.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAuthoritySwitch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /stock-authority-switches/{switch_id}/complete:
+    parameters:
+      - name: switch_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: completeStockAuthoritySwitch
+      x-tubebe-action-class: a3
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connector_kit_enabled
+      summary: Complete a switch; the outlet's new stock of record takes effect. Emits stock_authority_switch.completed and location.updated
+      description: 'At or after effective_from (409 not_yet_effective) and once every item of the outlet has an opening balance (409 opening_balances_incomplete). The opening balances become the ledger as opening counts (reason opening, source system): an item whose balance differs from the previous ledger raises the inventory exception switch_opening_variance. When authority leaves Tubebe, the outlet''s open reservations are released (listed in released_reservations): the external system allocates from then on. 409 invalid_state once completed or aborted. Only a person signed in to Tubebe ID who is an Admin of your organisation, with a step-up sign-in (403 person_required, role_not_permitted or step_up_required); never an API key, a machine client or an AI agent. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Inventory
+      security:
+        - oauth2:
+            - inventory:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              maxProperties: 0
+      responses:
+        '200':
+          description: Completed.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAuthoritySwitch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /stock-authority-switches/{switch_id}/abort:
+    parameters:
+      - name: switch_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: abortStockAuthoritySwitch
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connector_kit_enabled
+      summary: Abort a switch in progress; the outlet keeps its previous stock of record. Emits stock_authority_switch.aborted
+      description: The opening balances recorded so far are kept with the switch and never applied. 409 invalid_state once completed or aborted. Only a person signed in to Tubebe ID who is an Admin of your organisation, with a step-up sign-in (403 person_required, role_not_permitted or step_up_required); never an API key, a machine client or an AI agent. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Inventory
+      security:
+        - oauth2:
+            - inventory:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAuthoritySwitchAbort'
+      responses:
+        '200':
+          description: Aborted.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAuthoritySwitch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationFailed'
         '429':
@@ -17286,7 +17656,7 @@ components:
       x-tubebe-class: C2
       in: header
       required: false
-      description: 'The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored.'
+      description: 'The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system''s values (`source_values`) or an external stock of record''s opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored.'
       schema:
         type: string
         maxLength: 64
@@ -18053,6 +18423,135 @@ components:
       additionalProperties:
         type: string
         maxLength: 500
+    StockOfRecordConfig:
+      type: object
+      readOnly: true
+      description: The effective configuration of an external stock of record, as its switch set it. null while Tubebe's ledger is the stock of record.
+      required:
+        - connection_id
+        - system
+        - system_type
+        - effective_from
+        - effective_at
+        - staleness_threshold_minutes
+        - expected_sync_interval_minutes
+        - drift_tolerance
+        - switch_id
+        - set_by
+        - approved_by
+        - reason
+      properties:
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        system:
+          x-tubebe-class: C2
+          type: string
+          description: The connection's display name.
+        system_type:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - erp
+            - wms
+            - pos
+            - ecommerce
+            - tms
+            - other
+        effective_from:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        effective_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: When it took effect (the switch was completed).
+        staleness_threshold_minutes:
+          x-tubebe-class: C2
+          type: integer
+        expected_sync_interval_minutes:
+          x-tubebe-class: C2
+          type: integer
+        drift_tolerance:
+          x-tubebe-class: C2
+          type: object
+          required:
+            - quantity
+            - percent
+          properties:
+            quantity:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+            percent:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+        switch_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^sas_[0-9A-HJKMNP-TV-Z]{26}$
+        set_by:
+          x-tubebe-class: C2
+          type: string
+        approved_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        reason:
+          x-tubebe-class: C2
+          type: string
+    LocationStockSync:
+      type: object
+      readOnly: true
+      description: How fresh an external outlet's balances are (present only when its stock of record is external). Stale balances are never shown as available stock.
+      required:
+        - last_synced_at
+        - last_error
+        - stale
+        - freshness
+      properties:
+        last_synced_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: 'The last successful sync from the connection: a stock write through it, or a sync it reported as succeeded.'
+        last_error:
+          x-tubebe-class: C2
+          oneOf:
+            - type: object
+              required:
+                - code
+                - at
+              properties:
+                code:
+                  x-tubebe-class: C2
+                  type: string
+                  enum:
+                    - sync_failed
+                at:
+                  x-tubebe-class: C2
+                  type: string
+                  format: date-time
+            - type: 'null'
+        stale:
+          x-tubebe-class: C2
+          type: boolean
+          description: true unless freshness is synced.
+        freshness:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - synced
+            - stale
+            - unknown
     Location:
       type: object
       required:
@@ -18127,6 +18626,35 @@ components:
         metadata:
           x-tubebe-class: C2
           $ref: '#/components/schemas/Metadata'
+        stock_of_record:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          type: string
+          enum:
+            - tubebe
+            - external
+          readOnly: true
+          description: 'Which ledger is authoritative for this outlet''s stock: tubebe (the default) or external (the system of the connection in stock_of_record_config). Set only by a stock-authority switch (POST /locations/{location_id}/stock-authority-switches), never by an edit (PATCH answers 422 read_only), and never inferred from a connection existing. Your organisation''s only; absent for anyone else. Shown while connector_kit_enabled is on for your organisation, and always for an external outlet.'
+        stock_of_record_status:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          type: string
+          enum:
+            - active
+            - switching
+          readOnly: true
+          description: 'switching: a stock-authority switch is in progress; stock writes and reservations at the outlet are refused until it is completed or aborted.'
+        stock_of_record_config:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          readOnly: true
+          oneOf:
+            - $ref: '#/components/schemas/StockOfRecordConfig'
+            - type: 'null'
+        stock_sync:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/LocationStockSync'
         created_at:
           x-tubebe-class: C2
           type: string
@@ -18429,6 +18957,44 @@ components:
             - ecommerce
             - tms
             - other
+    SourceValues:
+      type: object
+      readOnly: true
+      description: 'What the source system itself said about this object, kept verbatim beside Tubebe''s canonical fields (which stay authoritative): its own status and its description, its codes, and the local time it gave. Recorded with the connection that relayed it and when Tubebe received it. Shown to the connection''s own organisation only (never to a counterparty); absent otherwise. Shown while connector_kit_enabled is on for your organisation.'
+      required:
+        - connection_id
+        - recorded_at
+      properties:
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        status:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 100
+          description: The source system's own status, verbatim (for example sale, done or Released).
+        status_description:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 500
+        codes:
+          x-tubebe-class: C2
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 200
+          description: The source system's own codes by name (for example its state or reason code).
+        occurred_at_local:
+          x-tubebe-class: C2
+          type: string
+          description: 'The time the source system gave, as it gave it: a local date-time without an offset.'
+          examples:
+            - '2026-11-08T14:05:00'
+        recorded_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
     Product:
       type: object
       required:
@@ -18537,6 +19103,10 @@ components:
         origin:
           x-tubebe-class: C2
           $ref: '#/components/schemas/ObjectOrigin'
+        source_values:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/SourceValues'
         created_at:
           x-tubebe-class: C2
           type: string
@@ -18612,6 +19182,38 @@ components:
         keml:
           x-tubebe-class: C2
           type: boolean
+    SourceValuesInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      description: What the source system said, sent by a connector beside the canonical fields. Needs the Tubebe-Connection header naming the connection that relays it (422 needs_tubebe_connection); while connector_kit_enabled is off for your organisation it is refused as unknown_field. At least one value (at_least_one_value).
+      properties:
+        status:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 100
+        status_description:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 500
+        codes:
+          x-tubebe-class: C2
+          type: object
+          maxProperties: 20
+          propertyNames:
+            pattern: ^[A-Za-z0-9_.:-]{1,64}$
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 200
+        occurred_at_local:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,6})?)?$
+          examples:
+            - '2026-11-08T14:05:00'
     ProductCreate:
       type: object
       required:
@@ -18680,6 +19282,10 @@ components:
         metadata:
           x-tubebe-class: C2
           $ref: '#/components/schemas/Metadata'
+        source_values:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/SourceValuesInput'
     ProductBatch:
       type: object
       description: A catalogue import (POST /products/batches). Each item is applied on its own, in order.
@@ -18831,6 +19437,11 @@ components:
         metadata:
           x-tubebe-class: C2
           $ref: '#/components/schemas/Metadata'
+        source_values:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/SourceValuesInput'
+          description: Replaces what the source system said before.
     Money:
       type: object
       description: A monetary amount. `amount` is a decimal string, never a float.
@@ -19698,7 +20309,7 @@ components:
         reasons:
           x-tubebe-class: C2
           type: array
-          description: Supplier only. unpriced_lines, above_auto_accept_limit, auto_accept_off, account_restricted, insufficient_stock, unit_not_stocked, coverage_required (fee_coverage_enforce found no coverage of the acceptance fee).
+          description: Supplier only. unpriced_lines, above_auto_accept_limit, auto_accept_off, account_restricted, insufficient_stock, unit_not_stocked, coverage_required (fee_coverage_enforce found no coverage of the acceptance fee), stock_of_record_external (the outlet to reserve at is managed by an external system, which allocates the stock itself), stock_authority_switching (that outlet's stock of record is being switched).
           items:
             type: string
     OrderRemainderClosure:
@@ -19953,6 +20564,11 @@ components:
         origin:
           x-tubebe-class: C2
           $ref: '#/components/schemas/ObjectOrigin'
+        source_values:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/SourceValues'
+          description: The buyer's only.
         created_at:
           x-tubebe-class: C2
           type: string
@@ -20063,6 +20679,10 @@ components:
         metadata:
           x-tubebe-class: C2
           $ref: '#/components/schemas/Metadata'
+        source_values:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/SourceValuesInput'
     OrderAccept:
       type: object
       properties:
@@ -20074,7 +20694,7 @@ components:
         reserve_from_location_id:
           x-tubebe-class: C2
           type: string
-          description: 'One of your outlets: every accepted line is reserved there (Inventory) at its accepted quantity, all or nothing (409 insufficient_available, whose errors[] name every line that cannot be held: field order_lines[n] is the line''s position in the order''s lines, the detail its line ID and what is available). Declined lines are not reserved. The reservations follow the order (reference order_id/line_id): what remains of them is released if the order is cancelled. Fulfil them when you despatch. Needs the inventory:write scope.'
+          description: 'One of your outlets: every accepted line is reserved there (Inventory) at its accepted quantity, all or nothing (409 insufficient_available, whose errors[] name every line that cannot be held: field order_lines[n] is the line''s position in the order''s lines, the detail its line ID and what is available). Declined lines are not reserved. The reservations follow the order (reference order_id/line_id): what remains of them is released if the order is cancelled. Fulfil them when you despatch. Needs the inventory:write scope. An outlet whose stock of record is an external system is refused (422 stock_of_record_external: that system allocates on order.accepted, so accept without reserving), as is one being switched (422 stock_authority_switching).'
         note:
           x-tubebe-class: C2
           type: string
@@ -23747,6 +24367,27 @@ components:
         - '24'
         - '-2'
         - '0.5'
+    StockSource:
+      type: object
+      readOnly: true
+      description: Whose ledger a balance is. kind tubebe has no connection; kind external names the outlet's connection and its display name.
+      required:
+        - kind
+      properties:
+        kind:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - tubebe
+            - external
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        system:
+          x-tubebe-class: C2
+          type: string
+          description: The connection's display name.
     StockItem:
       type: object
       description: The balance of one product at one outlet. available = on_hand − reserved − quarantined. reserved is stock held by reservations; incoming is what accepted purchase orders to this outlet still have to deliver.
@@ -23834,6 +24475,28 @@ components:
           format: date-time
           readOnly: true
           description: When these balances were read. Every change committed before this instant is included.
+        source:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/StockSource'
+        last_synced_at:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          type: string
+          format: date-time
+          readOnly: true
+          description: 'External stock of record only: when Tubebe last received a successful sync of this outlet from its connection. Absent for a Tubebe-mastered outlet.'
+        freshness:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          type: string
+          enum:
+            - live
+            - synced
+            - stale
+            - unknown
+          readOnly: true
+          description: 'live: Tubebe''s ledger is the outlet''s stock of record. synced: the balances come from the outlet''s external system, synced within its staleness threshold. stale: no successful sync within the threshold (or its connection is disabled); never present these balances as available stock. unknown: no successful sync yet. An external outlet''s balances are never live. Shown while connector_kit_enabled is on for your organisation (sandbox on, production off), and always for an outlet whose stock of record is external.'
         created_at:
           x-tubebe-class: C2
           type: string
@@ -24050,6 +24713,10 @@ components:
         origin:
           x-tubebe-class: C2
           $ref: '#/components/schemas/ObjectOrigin'
+        source_values:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/SourceValues'
         created_at:
           x-tubebe-class: C2
           type: string
@@ -24175,6 +24842,10 @@ components:
           type: string
           format: date
           description: The batch's expiry; needs batch.
+        source_values:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          $ref: '#/components/schemas/SourceValuesInput'
     StockMovementBatch:
       type: object
       description: An offline queue, in the order it was recorded. Each item is processed on its own.
@@ -24670,7 +25341,7 @@ components:
           readOnly: true
     InventoryException:
       type: object
-      description: 'Something a person must reconcile after a sync. negative_available: a movement took available stock below zero. late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received, sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or return it as the recall says.'
+      description: 'Something a person must reconcile after a sync. negative_available: a movement took available stock below zero. late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received, sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or return it as the recall says. external_drift: a count from the external system that is the outlet''s stock of record differs from the synced ledger beyond the outlet''s drift tolerance (details: counted, synced_on_hand, difference, tolerance_quantity, tolerance_percent, connection_id); the count was applied, so find the sync that was missed. switch_opening_variance: the opening balance of a stock-authority switch differs from the previous ledger (details: switch_id, previous_on_hand, opening_on_hand, difference).'
       required:
         - id
         - object
@@ -24711,6 +25382,9 @@ components:
             - negative_available
             - late_count
             - recalled_batch
+            - external_drift
+            - switch_opening_variance
+          description: Clients must tolerate new values.
         details:
           x-tubebe-class: C2
           type: object
@@ -24974,6 +25648,22 @@ components:
           x-tubebe-class: C2
           type: string
           format: date-time
+        freshness:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          type: string
+          enum:
+            - live
+            - synced
+            - stale
+            - unknown
+          description: 'As on the retailer''s own stock item: stale or unknown balances must not be taken for available stock. Never names the retailer''s connection. Shown while connector_kit_enabled is on for your organisation, and always when not live.'
+        last_synced_at:
+          x-tubebe-class: C2
+          x-tubebe-flag: connector_kit_enabled
+          type: string
+          format: date-time
+          description: When the retailer's external system last synced this outlet; absent when Tubebe's ledger is its stock of record.
     SharedStockList:
       type: object
       required:
@@ -24993,6 +25683,287 @@ components:
           type:
             - string
             - 'null'
+    DriftTolerance:
+      type: object
+      description: 'How far a count from the external system may differ from the synced ledger before external_drift is raised: within quantity, or within percent of the synced balance (either one given suffices).'
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        quantity:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^[0-9]{1,12}(\.[0-9]{1,6})?$
+          description: In the product's base unit.
+        percent:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^[0-9]{1,3}(\.[0-9]{1,3})?$
+          description: 0 to 100.
+    StockAuthoritySwitch:
+      type: object
+      description: 'A controlled change of an outlet''s stock of record, never a field edit: from Tubebe''s ledger to one named external system (a WMS or ERP connection), or back. While it is in progress (status switching) every stock write and every reservation at the outlet is refused (409 stock_authority_switching), the new authority records the opening balances, and an Admin completes it at or after effective_from: the opening balances become the ledger as opening counts (an inventory exception switch_opening_variance for each item that differs), the outlet''s open reservations are released when authority leaves Tubebe, and the new mode takes effect. Aborting keeps the previous mode. Kept for good: the outlet''s switch history is its audit.'
+      required:
+        - id
+        - object
+        - location_id
+        - from
+        - to
+        - connection_id
+        - staleness_threshold_minutes
+        - expected_sync_interval_minutes
+        - drift_tolerance
+        - effective_from
+        - reason
+        - status
+        - requested_by
+        - approved_by
+        - opening_counts
+        - items_without_opening_count
+        - open_reservations
+        - released_reservations
+        - opening_variances
+        - completed_by
+        - completed_at
+        - aborted_by
+        - aborted_at
+        - abort_reason
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^sas_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: stock_authority_switch
+        location_id:
+          x-tubebe-class: C2
+          type: string
+        from:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - tubebe
+            - external
+        to:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - tubebe
+            - external
+        connection_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+          description: 'To external: the connection whose system becomes the stock of record.'
+        staleness_threshold_minutes:
+          x-tubebe-class: C2
+          type:
+            - integer
+            - 'null'
+          description: 'To external: how old the last successful sync may be before the balances are stale.'
+        expected_sync_interval_minutes:
+          x-tubebe-class: C2
+          type:
+            - integer
+            - 'null'
+          description: 'To external: how often the connection is expected to sync.'
+        drift_tolerance:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/DriftTolerance'
+            - type: 'null'
+        effective_from:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: The switch cannot be completed before it.
+        reason:
+          x-tubebe-class: C2
+          type: string
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - switching
+            - completed
+            - aborted
+        requested_by:
+          x-tubebe-class: C2
+          type: string
+          description: The person who requested it (their membership ID).
+        approved_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: A second approver, when your organisation requires one; null otherwise.
+        opening_counts:
+          x-tubebe-class: C2
+          type: integer
+          description: How many products have an opening balance.
+        items_without_opening_count:
+          x-tubebe-class: C2
+          type: integer
+          description: 'While switching: stock items of the outlet with no opening balance yet (it cannot be completed until 0).'
+        open_reservations:
+          x-tubebe-class: C2
+          type: integer
+          description: 'While switching: active reservations at the outlet.'
+        released_reservations:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: string
+          description: The reservations completion released (authority left Tubebe).
+        opening_variances:
+          x-tubebe-class: C2
+          type: integer
+          description: How many items' opening balance differed from the previous ledger (each raised switch_opening_variance).
+        completed_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        completed_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        aborted_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        aborted_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        abort_reason:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+    StockAuthoritySwitchList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAuthoritySwitch'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    StockAuthoritySwitchCreate:
+      type: object
+      required:
+        - to
+        - effective_from
+        - reason
+      additionalProperties: false
+      description: 'To external: connection_id (an active connection of yours), staleness_threshold_minutes, expected_sync_interval_minutes and drift_tolerance are all required; there is no default. Back to tubebe: none of them is allowed. An outlet already external moves to another connection by switching back to Tubebe first.'
+      properties:
+        to:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - tubebe
+            - external
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        staleness_threshold_minutes:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          maximum: 43200
+        expected_sync_interval_minutes:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          maximum: 43200
+        drift_tolerance:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/DriftTolerance'
+        effective_from:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: Not in the past; at most 90 days ahead.
+        reason:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 500
+    StockAuthorityOpeningBalances:
+      type: object
+      required:
+        - balances
+      additionalProperties: false
+      description: Opening balances for a switch in progress, one per product (a later one for the same product replaces it).
+      properties:
+        balances:
+          x-tubebe-class: C2
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            required:
+              - product_id
+              - quantity
+            additionalProperties: false
+            properties:
+              product_id:
+                x-tubebe-class: C2
+                type: string
+              quantity:
+                x-tubebe-class: C2
+                $ref: '#/components/schemas/Quantity'
+                description: On hand, in the product's base unit; 0 is a value.
+    StockAuthoritySwitchAbort:
+      type: object
+      required:
+        - reason
+      additionalProperties: false
+      properties:
+        reason:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 500
     UsageSummary:
       type: object
       required:
@@ -38229,7 +39200,8 @@ components:
             - connector_auth_expired
             - period_closed
             - other
-          description: Clients must tolerate new values.
+            - stock_sync_stale
+          description: 'Clients must tolerate new values. stock_sync_stale is raised by Tubebe (source tubebe), never reported: an outlet whose stock of record is this connection''s system had no successful sync within its staleness threshold (related names the location); its balances read stale.'
         detail:
           x-tubebe-class: C2
           type: string

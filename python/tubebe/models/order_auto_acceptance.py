@@ -30,7 +30,8 @@ class OrderAutoAcceptance:
     reasons: list[str] | Unset = UNSET
     """ Supplier only. unpriced_lines, above_auto_accept_limit, auto_accept_off, account_restricted,
     insufficient_stock, unit_not_stocked, coverage_required (fee_coverage_enforce found no coverage of the
-    acceptance fee). """
+    acceptance fee), stock_of_record_external (the outlet to reserve at is managed by an external system, which
+    allocates the stock itself), stock_authority_switching (that outlet's stock of record is being switched). """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

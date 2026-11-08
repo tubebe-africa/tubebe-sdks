@@ -29,6 +29,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.quantity import Quantity
+    from ..models.source_values_input import SourceValuesInput
 
 
 T = TypeVar("T", bound="StockMovementCreate")
@@ -61,6 +62,10 @@ class StockMovementCreate:
     exception. """
     expiry_date: datetime.date | Unset = UNSET
     """ The batch's expiry; needs batch. """
+    source_values: SourceValuesInput | Unset = UNSET
+    """ What the source system said, sent by a connector beside the canonical fields. Needs the Tubebe-Connection
+    header naming the connection that relays it (422 needs_tubebe_connection); while connector_kit_enabled is off
+    for your organisation it is refused as unknown_field. At least one value (at_least_one_value). """
 
     def to_dict(self) -> dict[str, Any]:
         location_id = self.location_id
@@ -103,6 +108,10 @@ class StockMovementCreate:
         if not isinstance(self.expiry_date, Unset):
             expiry_date = self.expiry_date.isoformat()
 
+        source_values: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.source_values, Unset):
+            source_values = self.source_values.to_dict()
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -134,12 +143,15 @@ class StockMovementCreate:
             field_dict["batch"] = batch
         if expiry_date is not UNSET:
             field_dict["expiry_date"] = expiry_date
+        if source_values is not UNSET:
+            field_dict["source_values"] = source_values
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.quantity import Quantity
+        from ..models.source_values_input import SourceValuesInput
 
         d = dict(src_dict)
         location_id = d.pop("location_id")
@@ -197,6 +209,13 @@ class StockMovementCreate:
         else:
             expiry_date = datetime.date.fromisoformat(_expiry_date)
 
+        _source_values = d.pop("source_values", UNSET)
+        source_values: SourceValuesInput | Unset
+        if isinstance(_source_values, Unset):
+            source_values = UNSET
+        else:
+            source_values = SourceValuesInput.from_dict(_source_values)
+
         stock_movement_create = cls(
             location_id=location_id,
             product_id=product_id,
@@ -213,6 +232,7 @@ class StockMovementCreate:
             order_id=order_id,
             batch=batch,
             expiry_date=expiry_date,
+            source_values=source_values,
         )
 
         return stock_movement_create

@@ -39,7 +39,11 @@ class InventoryException:
     late_count: a count arrived after movements that happened later had already been recorded; it was applied as of its
     own time, and the details show the arithmetic. recalled_batch: stock of a batch under an active recall was received,
     sold, released from quarantine or transferred in (details: recall_id, gtin, batch, movement_type); quarantine or
-    return it as the recall says.
+    return it as the recall says. external_drift: a count from the external system that is the outlet's stock of record
+    differs from the synced ledger beyond the outlet's drift tolerance (details: counted, synced_on_hand, difference,
+    tolerance_quantity, tolerance_percent, connection_id); the count was applied, so find the sync that was missed.
+    switch_opening_variance: the opening balance of a stock-authority switch differs from the previous ledger (details:
+    switch_id, previous_on_hand, opening_on_hand, difference).
 
     """
 
@@ -50,6 +54,7 @@ class InventoryException:
     product_id: str
     movement_id: str
     kind: InventoryExceptionKind
+    """ Clients must tolerate new values. """
     details: InventoryExceptionDetails
     status: InventoryExceptionStatus
     created_at: datetime.datetime

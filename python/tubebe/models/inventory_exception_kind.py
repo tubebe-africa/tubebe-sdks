@@ -2,12 +2,20 @@
 # SPDX-License-Identifier: Apache-2.0
 from typing import Literal, cast
 
-InventoryExceptionKind = Literal["late_count", "negative_available", "recalled_batch"]
-
-INVENTORY_EXCEPTION_KIND_VALUES: set[InventoryExceptionKind] = {
+InventoryExceptionKind = Literal[
+    "external_drift",
     "late_count",
     "negative_available",
     "recalled_batch",
+    "switch_opening_variance",
+]
+
+INVENTORY_EXCEPTION_KIND_VALUES: set[InventoryExceptionKind] = {
+    "external_drift",
+    "late_count",
+    "negative_available",
+    "recalled_batch",
+    "switch_opening_variance",
 }
 
 

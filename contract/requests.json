@@ -337,6 +337,14 @@
     },
     "metadata": {
      "ref": "sample"
+    },
+    "source_values": {
+     "status": "sample",
+     "status_description": "sample",
+     "codes": {
+      "state": "sample"
+     },
+     "occurred_at_local": "2026-11-08T14:05:00"
     }
    },
    "success": [
@@ -396,6 +404,14 @@
       },
       "metadata": {
        "ref": "sample"
+      },
+      "source_values": {
+       "status": "sample",
+       "status_description": "sample",
+       "codes": {
+        "state": "sample"
+       },
+       "occurred_at_local": "2026-11-08T14:05:00"
       }
      }
     ]
@@ -436,6 +452,7 @@
     "query": {},
     "header": {
      "If-Match": "\"7\"",
+     "Tubebe-Connection": "con_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
      "Tubebe-Version": "2026-10-01"
     }
    },
@@ -472,6 +489,14 @@
     },
     "metadata": {
      "ref": "sample"
+    },
+    "source_values": {
+     "status": "sample",
+     "status_description": "sample",
+     "codes": {
+      "state": "sample"
+     },
+     "occurred_at_local": "2026-11-08T14:05:00"
     }
    },
    "success": [
@@ -956,6 +981,14 @@
     },
     "metadata": {
      "ref": "sample"
+    },
+    "source_values": {
+     "status": "sample",
+     "status_description": "sample",
+     "codes": {
+      "state": "sample"
+     },
+     "occurred_at_local": "2026-11-08T14:05:00"
     }
    },
    "success": [
@@ -2371,7 +2404,15 @@
     "occurred_at": "2026-10-01T08:30:00Z",
     "order_id": "ord_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
     "batch": "sample",
-    "expiry_date": "2026-10-01"
+    "expiry_date": "2026-10-01",
+    "source_values": {
+     "status": "sample",
+     "status_description": "sample",
+     "codes": {
+      "state": "sample"
+     },
+     "occurred_at_local": "2026-11-08T14:05:00"
+    }
    },
    "success": [
     200,
@@ -2432,7 +2473,15 @@
       "occurred_at": "2026-10-01T08:30:00Z",
       "order_id": "ord_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
       "batch": "sample",
-      "expiry_date": "2026-10-01"
+      "expiry_date": "2026-10-01",
+      "source_values": {
+       "status": "sample",
+       "status_description": "sample",
+       "codes": {
+        "state": "sample"
+       },
+       "occurred_at_local": "2026-11-08T14:05:00"
+      }
      }
     ]
    },
@@ -2824,6 +2873,155 @@
     "header": {
      "Tubebe-Version": "2026-10-01"
     }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listStockAuthoritySwitches",
+   "method": "GET",
+   "path": "/locations/{location_id}/stock-authority-switches",
+   "tag": "Inventory",
+   "params": {
+    "path": {
+     "location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "requestStockAuthoritySwitch",
+   "method": "POST",
+   "path": "/locations/{location_id}/stock-authority-switches",
+   "tag": "Inventory",
+   "params": {
+    "path": {
+     "location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "to": "tubebe",
+    "connection_id": "con_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "staleness_threshold_minutes": 1,
+    "expected_sync_interval_minutes": 1,
+    "drift_tolerance": {
+     "quantity": "12",
+     "percent": "5"
+    },
+    "effective_from": "2026-10-01T08:30:00Z",
+    "reason": "sample"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getStockAuthoritySwitch",
+   "method": "GET",
+   "path": "/stock-authority-switches/{switch_id}",
+   "tag": "Inventory",
+   "params": {
+    "path": {
+     "switch_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "recordStockAuthorityOpeningBalances",
+   "method": "POST",
+   "path": "/stock-authority-switches/{switch_id}/opening-balances",
+   "tag": "Inventory",
+   "params": {
+    "path": {
+     "switch_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Connection": "con_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "balances": [
+     {
+      "product_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+      "quantity": {
+       "value": "12",
+       "unit": "EA"
+      }
+     }
+    ]
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "completeStockAuthoritySwitch",
+   "method": "POST",
+   "path": "/stock-authority-switches/{switch_id}/complete",
+   "tag": "Inventory",
+   "params": {
+    "path": {
+     "switch_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {},
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "abortStockAuthoritySwitch",
+   "method": "POST",
+   "path": "/stock-authority-switches/{switch_id}/abort",
+   "tag": "Inventory",
+   "params": {
+    "path": {
+     "switch_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "reason": "sample"
    },
    "success": [
     200

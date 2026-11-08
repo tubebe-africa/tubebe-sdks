@@ -15,6 +15,10 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from typing_extensions import Self
 
+from ..models.shared_stock_freshness import (
+    SharedStockFreshness,
+    check_shared_stock_freshness,
+)
 from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="SharedStock")
@@ -39,6 +43,13 @@ class SharedStock:
     below_reorder_point: bool
     updated_at: datetime.datetime
     reorder_point: None | str | Unset = UNSET
+    freshness: SharedStockFreshness | Unset = UNSET
+    """ As on the retailer's own stock item: stale or unknown balances must not be taken for available stock. Never
+    names the retailer's connection. Shown while connector_kit_enabled is on for your organisation, and always when
+    not live. """
+    last_synced_at: datetime.datetime | Unset = UNSET
+    """ When the retailer's external system last synced this outlet; absent when Tubebe's ledger is its stock of
+    record. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -72,6 +83,14 @@ class SharedStock:
         else:
             reorder_point = self.reorder_point
 
+        freshness: str | Unset = UNSET
+        if not isinstance(self.freshness, Unset):
+            freshness = self.freshness
+
+        last_synced_at: str | Unset = UNSET
+        if not isinstance(self.last_synced_at, Unset):
+            last_synced_at = self.last_synced_at.isoformat()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -92,6 +111,10 @@ class SharedStock:
         )
         if reorder_point is not UNSET:
             field_dict["reorder_point"] = reorder_point
+        if freshness is not UNSET:
+            field_dict["freshness"] = freshness
+        if last_synced_at is not UNSET:
+            field_dict["last_synced_at"] = last_synced_at
 
         return field_dict
 
@@ -133,6 +156,20 @@ class SharedStock:
 
         reorder_point = _parse_reorder_point(d.pop("reorder_point", UNSET))
 
+        _freshness = d.pop("freshness", UNSET)
+        freshness: SharedStockFreshness | Unset
+        if isinstance(_freshness, Unset):
+            freshness = UNSET
+        else:
+            freshness = check_shared_stock_freshness(_freshness)
+
+        _last_synced_at = d.pop("last_synced_at", UNSET)
+        last_synced_at: datetime.datetime | Unset
+        if isinstance(_last_synced_at, Unset):
+            last_synced_at = UNSET
+        else:
+            last_synced_at = datetime.datetime.fromisoformat(_last_synced_at)
+
         shared_stock = cls(
             object_=object_,
             stock_item_id=stock_item_id,
@@ -147,6 +184,8 @@ class SharedStock:
             below_reorder_point=below_reorder_point,
             updated_at=updated_at,
             reorder_point=reorder_point,
+            freshness=freshness,
+            last_synced_at=last_synced_at,
         )
 
         shared_stock.additional_properties = d

@@ -38,6 +38,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.object_origin import ObjectOrigin
     from ..models.quantity import Quantity
+    from ..models.source_values import SourceValues
 
 
 T = TypeVar("T", bound="StockMovement")
@@ -94,6 +95,11 @@ class StockMovement:
     origin: ObjectOrigin | Unset = UNSET
     """ Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown
     to the connection's own organisation only (never to a counterparty); absent otherwise. """
+    source_values: SourceValues | Unset = UNSET
+    """ What the source system itself said about this object, kept verbatim beside Tubebe's canonical fields (which
+    stay authoritative): its own status and its description, its codes, and the local time it gave. Recorded with
+    the connection that relayed it and when Tubebe received it. Shown to the connection's own organisation only
+    (never to a counterparty); absent otherwise. Shown while connector_kit_enabled is on for your organisation. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -201,6 +207,10 @@ class StockMovement:
         if not isinstance(self.origin, Unset):
             origin = self.origin.to_dict()
 
+        source_values: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.source_values, Unset):
+            source_values = self.source_values.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -244,6 +254,8 @@ class StockMovement:
             field_dict["expiry_date"] = expiry_date
         if origin is not UNSET:
             field_dict["origin"] = origin
+        if source_values is not UNSET:
+            field_dict["source_values"] = source_values
 
         return field_dict
 
@@ -251,6 +263,7 @@ class StockMovement:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.object_origin import ObjectOrigin
         from ..models.quantity import Quantity
+        from ..models.source_values import SourceValues
 
         d = dict(src_dict)
         id = d.pop("id")
@@ -436,6 +449,13 @@ class StockMovement:
         else:
             origin = ObjectOrigin.from_dict(_origin)
 
+        _source_values = d.pop("source_values", UNSET)
+        source_values: SourceValues | Unset
+        if isinstance(_source_values, Unset):
+            source_values = UNSET
+        else:
+            source_values = SourceValues.from_dict(_source_values)
+
         stock_movement = cls(
             id=id,
             object_=object_,
@@ -462,6 +482,7 @@ class StockMovement:
             batch=batch,
             expiry_date=expiry_date,
             origin=origin,
+            source_values=source_values,
         )
 
         stock_movement.additional_properties = d

@@ -42,6 +42,9 @@ export const EVENT_TYPES = [
   "stock_reservation.released",
   "stock_reservation.expired",
   "inventory_exception.resolved",
+  "stock_authority_switch.requested",
+  "stock_authority_switch.completed",
+  "stock_authority_switch.aborted",
   "inventory_authorization.granted",
   "inventory_authorization.revoked",
   "consent.granted",
@@ -198,6 +201,9 @@ export const EVENT_SCHEMA_VERSIONS: Readonly<Record<EventType, number>> = {
   "stock_reservation.released": 1,
   "stock_reservation.expired": 1,
   "inventory_exception.resolved": 1,
+  "stock_authority_switch.requested": 1,
+  "stock_authority_switch.completed": 1,
+  "stock_authority_switch.aborted": 1,
   "inventory_authorization.granted": 1,
   "inventory_authorization.revoked": 1,
   "consent.granted": 1,
@@ -327,7 +333,7 @@ export interface EventObjects {
   "organization.verified": Schemas["Organization"];
   /** POST /locations */
   "location.created": Schemas["Location"];
-  /** PATCH /locations/{id} */
+  /** PATCH /locations/{id}, or a stock-authority switch of the location requested, completed or aborted */
   "location.updated": Schemas["Location"];
   /** POST /products */
   "product.created": Schemas["Product"];
@@ -367,7 +373,7 @@ export interface EventObjects {
   "stock_item.updated": Schemas["StockItem"];
   /** available stock falls to or below the reorder point (a movement or a new reorder point) */
   "stock_item.below_reorder_point": Schemas["StockItem"];
-  /** a movement took available stock below zero, or a count arrived after later movements */
+  /** a movement took available stock below zero, or a count arrived after later movements; a recalled batch moved; a count from an external stock of record drifted beyond its tolerance; an opening balance of a stock-authority switch differed from the ledger */
   "inventory_exception.raised": Schemas["InventoryException"];
   /** POST /inventory/reservations, or an order accepted with reserve_from_location_id (manually or automatically): one per accepted line, at its accepted quantity, channel order, order_id set, reference order_id/line_id, follows_order true */
   "stock_reservation.created": Schemas["StockReservation"];
@@ -379,6 +385,12 @@ export interface EventObjects {
   "stock_reservation.expired": Schemas["StockReservation"];
   /** POST /inventory/exceptions/{id}/resolve */
   "inventory_exception.resolved": Schemas["InventoryException"];
+  /** POST /locations/{id}/stock-authority-switches (the outlet is switching: stock writes and reservations there wait) */
+  "stock_authority_switch.requested": Schemas["StockAuthoritySwitch"];
+  /** POST /stock-authority-switches/{id}/complete (the new stock of record is in force; location.updated follows) */
+  "stock_authority_switch.completed": Schemas["StockAuthoritySwitch"];
+  /** POST /stock-authority-switches/{id}/abort (the outlet keeps its previous stock of record) */
+  "stock_authority_switch.aborted": Schemas["StockAuthoritySwitch"];
   /** POST /inventory/authorizations */
   "inventory_authorization.granted": Schemas["InventoryAuthorization"];
   /** POST /inventory/authorizations/{id}/revoke */
@@ -391,7 +403,7 @@ export interface EventObjects {
   "consent.expired": UntypedObject;
   /** an authorised item falls to its reorder point (reorder_signals grant) */
   "shared_stock.below_reorder_point": Schemas["SharedStock"];
-  /** POST /integration-exceptions (a connector reports what it could not sync) */
+  /** POST /integration-exceptions (a connector reports what it could not sync), or Tubebe raises stock_sync_stale (an external stock of record had no successful sync within its threshold) */
   "integration_exception.raised": Schemas["IntegrationException"];
   /** POST /integration-exceptions/{id}/resolve (resolved or ignored) */
   "integration_exception.resolved": Schemas["IntegrationException"];

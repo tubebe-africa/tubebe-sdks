@@ -82,7 +82,9 @@ class IntegrationException:
     """ The trading partner's name, as the document names it. """
     stage: IntegrationExceptionStage
     code: IntegrationExceptionCode
-    """ Clients must tolerate new values. """
+    """ Clients must tolerate new values. stock_sync_stale is raised by Tubebe (source tubebe), never reported: an
+    outlet whose stock of record is this connection's system had no successful sync within its staleness threshold
+    (related names the location); its balances read stale. """
     detail: str
     """ What went wrong, for a person. """
     source: IntegrationExceptionSource

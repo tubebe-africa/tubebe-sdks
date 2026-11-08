@@ -18,11 +18,15 @@ def _get_kwargs(
     *,
     body: ProductUpdate,
     if_match: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
     if not isinstance(if_match, Unset):
         headers["If-Match"] = if_match
+
+    if not isinstance(tubebe_connection, Unset):
+        headers["Tubebe-Connection"] = tubebe_connection
 
     if not isinstance(tubebe_version, Unset):
         headers["Tubebe-Version"] = tubebe_version
@@ -73,6 +77,7 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: ProductUpdate,
     if_match: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Product]:
     """Update a product
@@ -80,6 +85,7 @@ def sync_detailed(
     Args:
         product_id (str):
         if_match (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (ProductUpdate):
 
@@ -95,6 +101,7 @@ def sync_detailed(
         product_id=product_id,
         body=body,
         if_match=if_match,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     )
 
@@ -111,6 +118,7 @@ def sync(
     client: AuthenticatedClient,
     body: ProductUpdate,
     if_match: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Product | None:
     """Update a product
@@ -118,6 +126,7 @@ def sync(
     Args:
         product_id (str):
         if_match (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (ProductUpdate):
 
@@ -134,6 +143,7 @@ def sync(
         client=client,
         body=body,
         if_match=if_match,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     ).parsed
 
@@ -144,6 +154,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: ProductUpdate,
     if_match: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Product]:
     """Update a product
@@ -151,6 +162,7 @@ async def asyncio_detailed(
     Args:
         product_id (str):
         if_match (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (ProductUpdate):
 
@@ -166,6 +178,7 @@ async def asyncio_detailed(
         product_id=product_id,
         body=body,
         if_match=if_match,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     )
 
@@ -180,6 +193,7 @@ async def asyncio(
     client: AuthenticatedClient,
     body: ProductUpdate,
     if_match: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Product | None:
     """Update a product
@@ -187,6 +201,7 @@ async def asyncio(
     Args:
         product_id (str):
         if_match (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (ProductUpdate):
 
@@ -204,6 +219,7 @@ async def asyncio(
             client=client,
             body=body,
             if_match=if_match,
+            tubebe_connection=tubebe_connection,
             tubebe_version=tubebe_version,
         )
     ).parsed

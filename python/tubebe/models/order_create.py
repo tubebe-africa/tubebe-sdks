@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ..models.incoterm import Incoterm
     from ..models.metadata import Metadata
     from ..models.order_create_lines_item import OrderCreateLinesItem
+    from ..models.source_values_input import SourceValuesInput
 
 
 T = TypeVar("T", bound="OrderCreate")
@@ -46,6 +47,10 @@ class OrderCreate:
     definitions. """
     metadata: Metadata | Unset = UNSET
     """ Up to 50 caller-defined string pairs for your own references. Never interpreted by Tubebe. """
+    source_values: SourceValuesInput | Unset = UNSET
+    """ What the source system said, sent by a connector beside the canonical fields. Needs the Tubebe-Connection
+    header naming the connection that relays it (422 needs_tubebe_connection); while connector_kit_enabled is off
+    for your organisation it is refused as unknown_field. At least one value (at_least_one_value). """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -84,6 +89,10 @@ class OrderCreate:
         if not isinstance(self.metadata, Unset):
             metadata = self.metadata.to_dict()
 
+        source_values: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.source_values, Unset):
+            source_values = self.source_values.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -109,6 +118,8 @@ class OrderCreate:
             field_dict["custom_fields"] = custom_fields
         if metadata is not UNSET:
             field_dict["metadata"] = metadata
+        if source_values is not UNSET:
+            field_dict["source_values"] = source_values
 
         return field_dict
 
@@ -120,6 +131,7 @@ class OrderCreate:
         from ..models.order_create_lines_item import (
             OrderCreateLinesItem,
         )
+        from ..models.source_values_input import SourceValuesInput
 
         d = dict(src_dict)
         supplier_id = d.pop("supplier_id")
@@ -176,6 +188,13 @@ class OrderCreate:
         else:
             metadata = Metadata.from_dict(_metadata)
 
+        _source_values = d.pop("source_values", UNSET)
+        source_values: SourceValuesInput | Unset
+        if isinstance(_source_values, Unset):
+            source_values = UNSET
+        else:
+            source_values = SourceValuesInput.from_dict(_source_values)
+
         order_create = cls(
             supplier_id=supplier_id,
             lines=lines,
@@ -188,6 +207,7 @@ class OrderCreate:
             exchange_rate_date=exchange_rate_date,
             custom_fields=custom_fields,
             metadata=metadata,
+            source_values=source_values,
         )
 
         order_create.additional_properties = d

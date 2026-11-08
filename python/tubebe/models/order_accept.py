@@ -28,7 +28,9 @@ class OrderAccept:
     nothing (409 insufficient_available, whose errors[] name every line that cannot be held: field order_lines[n] is
     the line's position in the order's lines, the detail its line ID and what is available). Declined lines are not
     reserved. The reservations follow the order (reference order_id/line_id): what remains of them is released if
-    the order is cancelled. Fulfil them when you despatch. Needs the inventory:write scope. """
+    the order is cancelled. Fulfil them when you despatch. Needs the inventory:write scope. An outlet whose stock of
+    record is an external system is refused (422 stock_of_record_external: that system allocates on order.accepted,
+    so accept without reserving), as is one being switched (422 stock_authority_switching). """
     note: str | Unset = UNSET
     """ A note to the buyer, for example what you left out or reduced and when it is back in stock. Shown on the
     order to both parties (acceptance_note) and carried in order.accepted. """
