@@ -37,6 +37,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.connection_certificate import ConnectionCertificate
+    from ..models.connector_deprecation import ConnectorDeprecation
 
 
 T = TypeVar("T", bound="Connection")
@@ -91,9 +92,18 @@ class Connection:
     names a listing; absent otherwise. The current certificate is the one in force (certified or suspended), else
     the latest one issued. `status: none` (every other field null): the listing has no certificate in force and none
     was ever issued. """
+    connector: None | str | Unset = UNSET
+    """ The catalogued connector this connection runs (GET /connectors), or null. """
+    connector_version: None | str | Unset = UNSET
+    """ The connector version it runs: set on create (an exact version, or latest resolved then) and changed only by
+    an explicit upgrade (PATCH). A running connection never moves to a newer version by itself. """
+    connector_deprecation: ConnectorDeprecation | None | Unset = UNSET
+    """ The notice of a deprecated pinned version (at least twelve months before it expires), or null. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.connector_deprecation import ConnectorDeprecation
+
         id = self.id
 
         object_ = self.object_
@@ -142,6 +152,26 @@ class Connection:
         if not isinstance(self.certificate, Unset):
             certificate = self.certificate.to_dict()
 
+        connector: None | str | Unset
+        if isinstance(self.connector, Unset):
+            connector = UNSET
+        else:
+            connector = self.connector
+
+        connector_version: None | str | Unset
+        if isinstance(self.connector_version, Unset):
+            connector_version = UNSET
+        else:
+            connector_version = self.connector_version
+
+        connector_deprecation: dict[str, Any] | None | Unset
+        if isinstance(self.connector_deprecation, Unset):
+            connector_deprecation = UNSET
+        elif isinstance(self.connector_deprecation, ConnectorDeprecation):
+            connector_deprecation = self.connector_deprecation.to_dict()
+        else:
+            connector_deprecation = self.connector_deprecation
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -166,6 +196,12 @@ class Connection:
             field_dict["partner_listing_id"] = partner_listing_id
         if certificate is not UNSET:
             field_dict["certificate"] = certificate
+        if connector is not UNSET:
+            field_dict["connector"] = connector
+        if connector_version is not UNSET:
+            field_dict["connector_version"] = connector_version
+        if connector_deprecation is not UNSET:
+            field_dict["connector_deprecation"] = connector_deprecation
 
         return field_dict
 
@@ -174,6 +210,7 @@ class Connection:
         from ..models.connection_certificate import (
             ConnectionCertificate,
         )
+        from ..models.connector_deprecation import ConnectorDeprecation
 
         d = dict(src_dict)
         id = d.pop("id")
@@ -284,6 +321,45 @@ class Connection:
         else:
             certificate = ConnectionCertificate.from_dict(_certificate)
 
+        def _parse_connector(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        connector = _parse_connector(d.pop("connector", UNSET))
+
+        def _parse_connector_version(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        connector_version = _parse_connector_version(d.pop("connector_version", UNSET))
+
+        def _parse_connector_deprecation(
+            data: object,
+        ) -> ConnectorDeprecation | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                connector_deprecation_type_0 = ConnectorDeprecation.from_dict(data)
+
+                return connector_deprecation_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(ConnectorDeprecation | None | Unset, data)
+
+        connector_deprecation = _parse_connector_deprecation(
+            d.pop("connector_deprecation", UNSET)
+        )
+
         connection = cls(
             id=id,
             object_=object_,
@@ -299,6 +375,9 @@ class Connection:
             disabled_at=disabled_at,
             partner_listing_id=partner_listing_id,
             certificate=certificate,
+            connector=connector,
+            connector_version=connector_version,
+            connector_deprecation=connector_deprecation,
         )
 
         connection.additional_properties = d

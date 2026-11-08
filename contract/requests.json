@@ -7755,7 +7755,9 @@
     "system_type": "erp",
     "vendor": "sample",
     "display_name": "sample",
-    "partner_listing_id": "lst_00000000000000000000000000"
+    "partner_listing_id": "lst_00000000000000000000000000",
+    "connector": "erpnext",
+    "connector_version": "sample"
    },
    "success": [
     201
@@ -7803,7 +7805,10 @@
     "status": "active",
     "last_sync_at": "2026-10-01T08:30:00Z",
     "last_sync_status": "succeeded",
-    "partner_listing_id": "lst_00000000000000000000000000"
+    "partner_listing_id": "lst_00000000000000000000000000",
+    "last_sync_latency_ms": 1,
+    "connector": "erpnext",
+    "connector_version": "sample"
    },
    "success": [
     200
@@ -7827,6 +7832,67 @@
    "contentType": "application/json",
    "body": {
     "reason": "sample"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getConnectionCapabilities",
+   "method": "GET",
+   "path": "/connections/{connection_id}/capabilities",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connection_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listConnectors",
+   "method": "GET",
+   "path": "/connectors",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {
+     "system_type": "erp",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getConnector",
+   "method": "GET",
+   "path": "/connectors/{connector}",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connector": "sample"
+    },
+    "query": {
+     "version": "sample"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
    },
    "success": [
     200

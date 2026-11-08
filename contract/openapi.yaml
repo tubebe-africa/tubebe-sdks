@@ -17222,6 +17222,168 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /connections/{connection_id}/capabilities:
+    parameters:
+      - name: connection_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getConnectionCapabilities
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: What a connection does, declared and measured
+      description: The declared part is the manifest of the connector version the connection runs; the measured part is latency and uptime over 24 hours, 7 days and 30 days, computed from the syncs it reported and shown only above a minimum sample. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The connection's capabilities.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionCapabilities'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connectors:
+    get:
+      operationId: listConnectors
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: The connector catalogue (declared capabilities, at each connector's current version)
+      description: Every connector offered in your environment, by name, with the manifest of the version latest resolves to today (or its newest version when none is current) and its version history with deprecation and expiry dates. No measured figure is published here. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - name: system_type
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+            enum:
+              - erp
+              - wms
+              - pos
+              - ecommerce
+              - tms
+              - other
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of connectors.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connectors/{connector}:
+    parameters:
+      - name: connector
+        in: path
+        x-tubebe-class: C1
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getConnector
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: A catalogued connector, at its current version or the one named
+      description: While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - name: version
+          in: query
+          x-tubebe-class: C1
+          required: false
+          description: 'An exact version (default: the current one).'
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The connector.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /integration-exceptions:
     get:
       operationId: listIntegrationExceptions
@@ -38865,6 +39027,34 @@ components:
           examples:
             - https://developers.tubebe.africa/certificates/crt_00000000000000000000000000
           description: 'The public "Check a certificate" page: https://developers.tubebe.africa/certificates/{id}.'
+    ConnectorDeprecation:
+      type: object
+      readOnly: true
+      required:
+        - deprecated_at
+        - expires_at
+        - successor
+        - expired
+      properties:
+        deprecated_at:
+          x-tubebe-class: C1
+          type: string
+          format: date
+        expires_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date
+        successor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The version to upgrade to.
+        expired:
+          x-tubebe-class: C1
+          type: boolean
     Connection:
       type: object
       description: 'One external system your organisation connected to Tubebe: an ERP, WMS, POS, e-commerce store or carrier TMS. Its ID (`con_…`) is what every later write names in the `Tubebe-Connection` header (origin), and what every integration exception names. A connection holds no credential of the external system. Payment, banking, wallet and lending systems are not connections (API exposure policy, layer 1). Disabling is final; a disabled connection is kept, with its exceptions and the origin of what it created.'
@@ -38962,6 +39152,27 @@ components:
           x-tubebe-class: C2
           x-tubebe-flag: certificate_verification_enabled
           $ref: '#/components/schemas/ConnectionCertificate'
+        connector:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^[a-z][a-z0-9-]{1,39}$
+          description: The catalogued connector this connection runs (GET /connectors), or null.
+        connector_version:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$
+          description: 'The connector version it runs: set on create (an exact version, or latest resolved then) and changed only by an explicit upgrade (PATCH). A running connection never moves to a newer version by itself.'
+        connector_deprecation:
+          x-tubebe-class: C2
+          readOnly: true
+          description: The notice of a deprecated pinned version (at least twelve months before it expires), or null.
+          oneOf:
+            - $ref: '#/components/schemas/ConnectorDeprecation'
+            - type: 'null'
         created_at:
           x-tubebe-class: C2
           type: string
@@ -39029,6 +39240,15 @@ components:
           examples:
             - lst_00000000000000000000000000
           description: 'Optional: the listing of the certified or published partner app that connects this system (a partner app creating the connection for a business names its own listing). An unknown, unpublished or archived listing is 422 unknown_listing on this field.'
+        connector:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[a-z][a-z0-9-]{1,39}$
+          description: 'Optional: the catalogued connector it runs (422 unknown_connector). Its system type must be the connection''s (422 must_match_connector on system_type).'
+        connector_version:
+          x-tubebe-class: C2
+          type: string
+          description: 'With connector: an exact version, or latest (the default): the newest stable version that is neither deprecated nor expired, resolved now. 422 unknown_version, version_expired, no_current_version or needs_connector.'
     ConnectionUpdate:
       type: object
       additionalProperties: false
@@ -39072,6 +39292,21 @@ components:
           examples:
             - lst_00000000000000000000000000
           description: 'A listing sets it (the same rules as on create: 422 unknown_listing for an unknown, unpublished or archived listing); null clears it.'
+        last_sync_latency_ms:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          maximum: 86400000
+          description: 'With last_sync_at: how long that sync took. Every reported sync is kept 90 days and measured (GET /connections/{id}/capabilities).'
+        connector:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[a-z][a-z0-9-]{1,39}$
+          description: Pin a catalogued connector on a connection that names none; once named it never changes (422 immutable).
+        connector_version:
+          x-tubebe-class: C2
+          type: string
+          description: 'An explicit upgrade (or downgrade): an exact version, or latest resolved now.'
     ConnectionDisable:
       type: object
       required:
@@ -39083,6 +39318,533 @@ components:
           type: string
           minLength: 1
           maxLength: 500
+    ConnectorDocument:
+      type: object
+      required:
+        - document
+        - direction
+        - template
+        - triggers
+        - roles
+      properties:
+        document:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - order
+            - order_response
+            - despatch_advice
+            - receipt_advice
+            - invoice
+            - credit_note
+            - product
+            - offer
+            - stock
+            - shipment
+            - delivery
+            - other
+          description: 'Trade documents only: never a payment. Clients must tolerate new values.'
+        direction:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - inbound
+            - outbound
+          description: 'inbound: from the external system to Tubebe; outbound: from Tubebe to it.'
+        template:
+          x-tubebe-class: C1
+          type: string
+          description: 'The mapping template and version it uses: <system>/<object>/<in|out>@<semver>.'
+          examples:
+            - erpnext/sales-order/out@1.0.0
+        triggers:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+          description: The Tubebe events that send an outbound document.
+        roles:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+            enum:
+              - supplier
+              - buyer
+              - carrier
+          description: Which side of the trade uses it.
+        description:
+          x-tubebe-class: C1
+          type: string
+    ConnectionCapabilities:
+      type: object
+      description: 'What a connection does, declared and measured. declared is the manifest of the connector version it runs (null when it names no catalogued connector). measured is computed by Tubebe from the syncs the connection reported (PATCH /connections/{id} with last_sync_at and last_sync_status, and last_sync_latency_ms): uptime is the share of syncs that did not fail (a business''s own data errors are per document, integration exceptions, and never count against it), and latency the reported sync durations. Each figure is null until the window holds min_sample reports.'
+      required:
+        - object
+        - connection_id
+        - connector
+        - connector_version
+        - declared
+        - deprecation
+        - measured
+        - health
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: connection_capabilities
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        connector:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        connector_version:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        declared:
+          x-tubebe-class: C1
+          description: The pinned version's manifest (as Connector, without object, current and versions), or null.
+          oneOf:
+            - type: object
+              required:
+                - format
+                - connector
+                - version
+                - documents
+                - features
+                - refused
+                - limits
+              properties:
+                format:
+                  x-tubebe-class: C1
+                  type: string
+                connector:
+                  x-tubebe-class: C1
+                  type: string
+                version:
+                  x-tubebe-class: C1
+                  type: string
+                display_name:
+                  x-tubebe-class: C1
+                  type: string
+                vendor:
+                  x-tubebe-class: C1
+                  type: string
+                system_type:
+                  x-tubebe-class: C1
+                  type: string
+                description:
+                  x-tubebe-class: C1
+                  type: string
+                hosting:
+                  x-tubebe-class: C1
+                  type: string
+                publisher:
+                  x-tubebe-class: C1
+                  type: string
+                assurance:
+                  x-tubebe-class: C1
+                  type: string
+                environments:
+                  x-tubebe-class: C1
+                  type: array
+                  items:
+                    type: string
+                released_at:
+                  x-tubebe-class: C1
+                  type: string
+                  format: date
+                deprecated_at:
+                  x-tubebe-class: C1
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                expires_at:
+                  x-tubebe-class: C1
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                successor:
+                  x-tubebe-class: C1
+                  type:
+                    - string
+                    - 'null'
+                documents:
+                  x-tubebe-class: C1
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ConnectorDocument'
+                features:
+                  x-tubebe-class: C1
+                  type: object
+                  additionalProperties:
+                    type: string
+                refused:
+                  x-tubebe-class: C1
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      what:
+                        x-tubebe-class: C1
+                        type: string
+                      reason:
+                        x-tubebe-class: C1
+                        type: string
+                limits:
+                  x-tubebe-class: C1
+                  type: object
+                  additionalProperties:
+                    oneOf:
+                      - type: number
+                      - type: string
+                docs_url:
+                  x-tubebe-class: C1
+                  type:
+                    - string
+                    - 'null'
+            - type: 'null'
+        deprecation:
+          x-tubebe-class: C1
+          oneOf:
+            - $ref: '#/components/schemas/ConnectorDeprecation'
+            - type: 'null'
+        measured:
+          x-tubebe-class: C2
+          type: object
+          required:
+            - source
+            - min_sample
+            - windows
+          properties:
+            source:
+              x-tubebe-class: C1
+              type: string
+              enum:
+                - reported_syncs
+              description: What the figures are computed from. Clients must tolerate new values.
+            min_sample:
+              x-tubebe-class: C1
+              type: integer
+            windows:
+              x-tubebe-class: C2
+              type: array
+              items:
+                type: object
+                required:
+                  - window
+                  - reports
+                  - failed
+                  - uptime
+                  - latency_samples
+                  - latency_p50_ms
+                  - latency_p95_ms
+                  - sufficient
+                properties:
+                  window:
+                    x-tubebe-class: C1
+                    type: string
+                    enum:
+                      - 24h
+                      - 7d
+                      - 30d
+                  reports:
+                    x-tubebe-class: C2
+                    type: integer
+                  failed:
+                    x-tubebe-class: C2
+                    type: integer
+                  uptime:
+                    x-tubebe-class: C2
+                    type:
+                      - number
+                      - 'null'
+                    description: From 0 to 1; null below min_sample reports.
+                  latency_samples:
+                    x-tubebe-class: C2
+                    type: integer
+                  latency_p50_ms:
+                    x-tubebe-class: C2
+                    type:
+                      - integer
+                      - 'null'
+                  latency_p95_ms:
+                    x-tubebe-class: C2
+                    type:
+                      - integer
+                      - 'null'
+                  sufficient:
+                    x-tubebe-class: C1
+                    type: boolean
+                    description: The window holds at least min_sample reports.
+        health:
+          x-tubebe-class: C2
+          type: object
+          required:
+            - status
+            - last_sync_at
+            - last_sync_status
+            - open_exceptions
+          properties:
+            status:
+              x-tubebe-class: C2
+              type: string
+              enum:
+                - active
+                - paused
+                - disabled
+            last_sync_at:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+              format: date-time
+            last_sync_status:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+              enum:
+                - succeeded
+                - partial
+                - failed
+                - null
+            open_exceptions:
+              x-tubebe-class: C2
+              type: integer
+              description: Integration exceptions open or retrying.
+    Connector:
+      type: object
+      description: 'A catalogued connector at one version: its declared capability manifest, which says what it does and does not do. Nothing here is a measured claim; a connection''s measured latency and uptime are in GET /connections/{id}/capabilities. The connector name is permanent and never reused.'
+      required:
+        - object
+        - format
+        - connector
+        - version
+        - current
+        - display_name
+        - vendor
+        - system_type
+        - description
+        - hosting
+        - publisher
+        - assurance
+        - environments
+        - released_at
+        - deprecated_at
+        - expires_at
+        - successor
+        - documents
+        - features
+        - refused
+        - limits
+        - docs_url
+        - versions
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: connector
+        format:
+          x-tubebe-class: C1
+          type: string
+          const: tubebe.connector/1
+        connector:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^[a-z][a-z0-9-]{1,39}$
+        version:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$
+        current:
+          x-tubebe-class: C1
+          type: boolean
+          description: This is the version latest resolves to today.
+        display_name:
+          x-tubebe-class: C1
+          type: string
+        vendor:
+          x-tubebe-class: C1
+          type: string
+          description: The external system's vendor.
+        system_type:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - erp
+            - wms
+            - pos
+            - ecommerce
+            - tms
+            - other
+        description:
+          x-tubebe-class: C1
+          type: string
+        hosting:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - customer_installed
+            - tubebe_hosted
+            - edge_agent
+            - partner_hosted
+            - integration_platform
+          description: 'Where it runs: inside your system (a plug-in or module), run by Tubebe, an agent on your premises, run by its partner, or in your integration platform.'
+        publisher:
+          x-tubebe-class: C1
+          type: string
+        assurance:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - tested_by_tubebe
+            - certified
+          description: 'tested_by_tubebe: tested by Tubebe, not certified (the certification harness comes later). certified: passed the certification scenarios.'
+        environments:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+            enum:
+              - sandbox
+              - production
+        released_at:
+          x-tubebe-class: C1
+          type: string
+          format: date
+        deprecated_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date
+        expires_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date
+          description: At least twelve months after deprecated_at.
+        successor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        documents:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectorDocument'
+        features:
+          x-tubebe-class: C1
+          type: object
+          description: 'The questions integrators ask first, each supported, unsupported or not_applicable: partial_acceptance, partial_shipment, backorders, credit_notes, lot_and_expiry, serials, kra_pin, etims_references, stock_snapshots, stock_of_record_external, price_lists, units_of_measure. A key that is absent is not declared. Clients must tolerate new keys.'
+          additionalProperties:
+            type: string
+            enum:
+              - supported
+              - unsupported
+              - not_applicable
+        refused:
+          x-tubebe-class: C1
+          type: array
+          description: What it deliberately does not do, and why.
+          items:
+            type: object
+            required:
+              - what
+              - reason
+            properties:
+              what:
+                x-tubebe-class: C1
+                type: string
+              reason:
+                x-tubebe-class: C1
+                type: string
+        limits:
+          x-tubebe-class: C1
+          type: object
+          additionalProperties:
+            oneOf:
+              - type: number
+              - type: string
+          description: Its limits and the source system's (page sizes, rate limits).
+        docs_url:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: uri
+        versions:
+          x-tubebe-class: C1
+          type: array
+          description: Every version offered in this environment, newest first.
+          items:
+            type: object
+            required:
+              - version
+              - released_at
+              - deprecated_at
+              - expires_at
+              - successor
+              - stable
+            properties:
+              version:
+                x-tubebe-class: C1
+                type: string
+              released_at:
+                x-tubebe-class: C1
+                type: string
+                format: date
+              deprecated_at:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+                format: date
+              expires_at:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+                format: date
+              successor:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+              stable:
+                x-tubebe-class: C1
+                type: boolean
+                description: false for a pre-release (never what latest resolves to).
+    ConnectorList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/Connector'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
     IntegrationMessageRef:
       type: object
       description: The connector's own stored message, by its ID and SHA-256 (lowercase hex). Never the content.

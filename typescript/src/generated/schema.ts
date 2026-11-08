@@ -4697,6 +4697,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/{connection_id}/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * What a connection does, declared and measured
+         * @description The declared part is the manifest of the connector version the connection runs; the measured part is latency and uptime over 24 hours, 7 days and 30 days, computed from the syncs it reported and shown only above a minimum sample. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getConnectionCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The connector catalogue (declared capabilities, at each connector's current version)
+         * @description Every connector offered in your environment, by name, with the manifest of the version latest resolves to today (or its newest version when none is current) and its version history with deprecation and expiry dates. No measured figure is published here. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listConnectors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connectors/{connector}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connector: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A catalogued connector, at its current version or the one named
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getConnector"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integration-exceptions": {
         parameters: {
             query?: never;
@@ -12018,6 +12082,15 @@ export interface components {
              */
             check_url: string | null;
         };
+        ConnectorDeprecation: {
+            /** Format: date */
+            deprecated_at: string;
+            /** Format: date */
+            expires_at: string | null;
+            /** @description The version to upgrade to. */
+            successor: string | null;
+            expired: boolean;
+        };
         /** @description One external system your organisation connected to Tubebe: an ERP, WMS, POS, e-commerce store or carrier TMS. Its ID (`con_…`) is what every later write names in the `Tubebe-Connection` header (origin), and what every integration exception names. A connection holds no credential of the external system. Payment, banking, wallet and lending systems are not connections (API exposure policy, layer 1). Disabling is final; a disabled connection is kept, with its exceptions and the origin of what it created. */
         Connection: {
             readonly id: string;
@@ -12060,6 +12133,12 @@ export interface components {
              */
             partner_listing_id?: string | null;
             certificate?: components["schemas"]["ConnectionCertificate"];
+            /** @description The catalogued connector this connection runs (GET /connectors), or null. */
+            connector?: string | null;
+            /** @description The connector version it runs: set on create (an exact version, or latest resolved then) and changed only by an explicit upgrade (PATCH). A running connection never moves to a newer version by itself. */
+            connector_version?: string | null;
+            /** @description The notice of a deprecated pinned version (at least twelve months before it expires), or null. */
+            readonly connector_deprecation?: components["schemas"]["ConnectorDeprecation"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -12081,6 +12160,10 @@ export interface components {
              * @example lst_00000000000000000000000000
              */
             partner_listing_id?: string | null;
+            /** @description Optional: the catalogued connector it runs (422 unknown_connector). Its system type must be the connection's (422 must_match_connector on system_type). */
+            connector?: string;
+            /** @description With connector: an exact version, or latest (the default): the newest stable version that is neither deprecated nor expired, resolved now. 422 unknown_version, version_expired, no_current_version or needs_connector. */
+            connector_version?: string;
         };
         /** @description Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), or set or clear (null) its partner listing. A disabled connection is never changed (409 invalid_state). */
         ConnectionUpdate: {
@@ -12100,9 +12183,183 @@ export interface components {
              * @example lst_00000000000000000000000000
              */
             partner_listing_id?: string | null;
+            /** @description With last_sync_at: how long that sync took. Every reported sync is kept 90 days and measured (GET /connections/{id}/capabilities). */
+            last_sync_latency_ms?: number;
+            /** @description Pin a catalogued connector on a connection that names none; once named it never changes (422 immutable). */
+            connector?: string;
+            /** @description An explicit upgrade (or downgrade): an exact version, or latest resolved now. */
+            connector_version?: string;
         };
         ConnectionDisable: {
             reason: string;
+        };
+        ConnectorDocument: {
+            /**
+             * @description Trade documents only: never a payment. Clients must tolerate new values.
+             * @enum {string}
+             */
+            document: "order" | "order_response" | "despatch_advice" | "receipt_advice" | "invoice" | "credit_note" | "product" | "offer" | "stock" | "shipment" | "delivery" | "other";
+            /**
+             * @description inbound: from the external system to Tubebe; outbound: from Tubebe to it.
+             * @enum {string}
+             */
+            direction: "inbound" | "outbound";
+            /**
+             * @description The mapping template and version it uses: <system>/<object>/<in|out>@<semver>.
+             * @example erpnext/sales-order/out@1.0.0
+             */
+            template: string;
+            /** @description The Tubebe events that send an outbound document. */
+            triggers: string[];
+            /** @description Which side of the trade uses it. */
+            roles: ("supplier" | "buyer" | "carrier")[];
+            description?: string;
+        };
+        /** @description What a connection does, declared and measured. declared is the manifest of the connector version it runs (null when it names no catalogued connector). measured is computed by Tubebe from the syncs the connection reported (PATCH /connections/{id} with last_sync_at and last_sync_status, and last_sync_latency_ms): uptime is the share of syncs that did not fail (a business's own data errors are per document, integration exceptions, and never count against it), and latency the reported sync durations. Each figure is null until the window holds min_sample reports. */
+        ConnectionCapabilities: {
+            /** @constant */
+            object: "connection_capabilities";
+            connection_id: string;
+            connector: string | null;
+            connector_version: string | null;
+            /** @description The pinned version's manifest (as Connector, without object, current and versions), or null. */
+            declared: {
+                format: string;
+                connector: string;
+                version: string;
+                display_name?: string;
+                vendor?: string;
+                system_type?: string;
+                description?: string;
+                hosting?: string;
+                publisher?: string;
+                assurance?: string;
+                environments?: string[];
+                /** Format: date */
+                released_at?: string;
+                /** Format: date */
+                deprecated_at?: string | null;
+                /** Format: date */
+                expires_at?: string | null;
+                successor?: string | null;
+                documents: components["schemas"]["ConnectorDocument"][];
+                features: {
+                    [key: string]: string;
+                };
+                refused: {
+                    what?: string;
+                    reason?: string;
+                }[];
+                limits: {
+                    [key: string]: number | string;
+                };
+                docs_url?: string | null;
+            } | null;
+            deprecation: components["schemas"]["ConnectorDeprecation"] | null;
+            measured: {
+                /**
+                 * @description What the figures are computed from. Clients must tolerate new values.
+                 * @enum {string}
+                 */
+                source: "reported_syncs";
+                min_sample: number;
+                windows: {
+                    /** @enum {string} */
+                    window: "24h" | "7d" | "30d";
+                    reports: number;
+                    failed: number;
+                    /** @description From 0 to 1; null below min_sample reports. */
+                    uptime: number | null;
+                    latency_samples: number;
+                    latency_p50_ms: number | null;
+                    latency_p95_ms: number | null;
+                    /** @description The window holds at least min_sample reports. */
+                    sufficient: boolean;
+                }[];
+            };
+            health: {
+                /** @enum {string} */
+                status: "active" | "paused" | "disabled";
+                /** Format: date-time */
+                last_sync_at: string | null;
+                /** @enum {string|null} */
+                last_sync_status: "succeeded" | "partial" | "failed" | null;
+                /** @description Integration exceptions open or retrying. */
+                open_exceptions: number;
+            };
+        };
+        /** @description A catalogued connector at one version: its declared capability manifest, which says what it does and does not do. Nothing here is a measured claim; a connection's measured latency and uptime are in GET /connections/{id}/capabilities. The connector name is permanent and never reused. */
+        Connector: {
+            /** @constant */
+            object: "connector";
+            /** @constant */
+            format: "tubebe.connector/1";
+            connector: string;
+            version: string;
+            /** @description This is the version latest resolves to today. */
+            current: boolean;
+            display_name: string;
+            /** @description The external system's vendor. */
+            vendor: string;
+            /** @enum {string} */
+            system_type: "erp" | "wms" | "pos" | "ecommerce" | "tms" | "other";
+            description: string;
+            /**
+             * @description Where it runs: inside your system (a plug-in or module), run by Tubebe, an agent on your premises, run by its partner, or in your integration platform.
+             * @enum {string}
+             */
+            hosting: "customer_installed" | "tubebe_hosted" | "edge_agent" | "partner_hosted" | "integration_platform";
+            publisher: string;
+            /**
+             * @description tested_by_tubebe: tested by Tubebe, not certified (the certification harness comes later). certified: passed the certification scenarios.
+             * @enum {string}
+             */
+            assurance: "tested_by_tubebe" | "certified";
+            environments: ("sandbox" | "production")[];
+            /** Format: date */
+            released_at: string;
+            /** Format: date */
+            deprecated_at: string | null;
+            /**
+             * Format: date
+             * @description At least twelve months after deprecated_at.
+             */
+            expires_at: string | null;
+            successor: string | null;
+            documents: components["schemas"]["ConnectorDocument"][];
+            /** @description The questions integrators ask first, each supported, unsupported or not_applicable: partial_acceptance, partial_shipment, backorders, credit_notes, lot_and_expiry, serials, kra_pin, etims_references, stock_snapshots, stock_of_record_external, price_lists, units_of_measure. A key that is absent is not declared. Clients must tolerate new keys. */
+            features: {
+                [key: string]: "supported" | "unsupported" | "not_applicable";
+            };
+            /** @description What it deliberately does not do, and why. */
+            refused: {
+                what: string;
+                reason: string;
+            }[];
+            /** @description Its limits and the source system's (page sizes, rate limits). */
+            limits: {
+                [key: string]: number | string;
+            };
+            /** Format: uri */
+            docs_url: string | null;
+            /** @description Every version offered in this environment, newest first. */
+            versions: {
+                version: string;
+                /** Format: date */
+                released_at: string;
+                /** Format: date */
+                deprecated_at: string | null;
+                /** Format: date */
+                expires_at: string | null;
+                successor: string | null;
+                /** @description false for a pre-release (never what latest resolves to). */
+                stable: boolean;
+            }[];
+        };
+        ConnectorList: {
+            data: components["schemas"]["Connector"][];
+            has_more: boolean;
+            next_cursor?: string | null;
         };
         /** @description The connector's own stored message, by its ID and SHA-256 (lowercase hex). Never the content. */
         IntegrationMessageRef: {
@@ -24725,6 +24982,117 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getConnectionCapabilities: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The connection's capabilities. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionCapabilities"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listConnectors: {
+        parameters: {
+            query?: {
+                system_type?: "erp" | "wms" | "pos" | "ecommerce" | "tms" | "other";
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of connectors. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getConnector: {
+        parameters: {
+            query?: {
+                /** @description An exact version (default: the current one). */
+                version?: string;
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connector: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The connector. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connector"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
     };

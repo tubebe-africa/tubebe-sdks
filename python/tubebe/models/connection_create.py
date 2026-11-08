@@ -28,6 +28,13 @@ class ConnectionCreate:
     """ Optional: the listing of the certified or published partner app that connects this system (a partner app
     creating the connection for a business names its own listing). An unknown, unpublished or archived listing is
     422 unknown_listing on this field. """
+    connector: str | Unset = UNSET
+    """ Optional: the catalogued connector it runs (422 unknown_connector). Its system type must be the connection's
+    (422 must_match_connector on system_type). """
+    connector_version: str | Unset = UNSET
+    """ With connector: an exact version, or latest (the default): the newest stable version that is neither
+    deprecated nor expired, resolved now. 422 unknown_version, version_expired, no_current_version or
+    needs_connector. """
 
     def to_dict(self) -> dict[str, Any]:
         system_type: str = self.system_type
@@ -42,6 +49,10 @@ class ConnectionCreate:
         else:
             partner_listing_id = self.partner_listing_id
 
+        connector = self.connector
+
+        connector_version = self.connector_version
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -53,6 +64,10 @@ class ConnectionCreate:
         )
         if partner_listing_id is not UNSET:
             field_dict["partner_listing_id"] = partner_listing_id
+        if connector is not UNSET:
+            field_dict["connector"] = connector
+        if connector_version is not UNSET:
+            field_dict["connector_version"] = connector_version
 
         return field_dict
 
@@ -76,11 +91,17 @@ class ConnectionCreate:
             d.pop("partner_listing_id", UNSET)
         )
 
+        connector = d.pop("connector", UNSET)
+
+        connector_version = d.pop("connector_version", UNSET)
+
         connection_create = cls(
             system_type=system_type,
             vendor=vendor,
             display_name=display_name,
             partner_listing_id=partner_listing_id,
+            connector=connector,
+            connector_version=connector_version,
         )
 
         return connection_create

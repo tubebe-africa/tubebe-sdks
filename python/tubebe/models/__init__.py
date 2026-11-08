@@ -128,6 +128,38 @@ from .compliance_row_deliveries_failed_by_reason import (
     ComplianceRowDeliveriesFailedByReason,
 )
 from .connection import Connection
+from .connection_capabilities import ConnectionCapabilities
+from .connection_capabilities_declared_type_0 import ConnectionCapabilitiesDeclaredType0
+from .connection_capabilities_declared_type_0_features import (
+    ConnectionCapabilitiesDeclaredType0Features,
+)
+from .connection_capabilities_declared_type_0_limits import (
+    ConnectionCapabilitiesDeclaredType0Limits,
+)
+from .connection_capabilities_declared_type_0_refused_item import (
+    ConnectionCapabilitiesDeclaredType0RefusedItem,
+)
+from .connection_capabilities_health import ConnectionCapabilitiesHealth
+from .connection_capabilities_health_last_sync_status_type_1 import (
+    ConnectionCapabilitiesHealthLastSyncStatusType1,
+)
+from .connection_capabilities_health_last_sync_status_type_2_type_1 import (
+    ConnectionCapabilitiesHealthLastSyncStatusType2Type1,
+)
+from .connection_capabilities_health_last_sync_status_type_3_type_1 import (
+    ConnectionCapabilitiesHealthLastSyncStatusType3Type1,
+)
+from .connection_capabilities_health_status import ConnectionCapabilitiesHealthStatus
+from .connection_capabilities_measured import ConnectionCapabilitiesMeasured
+from .connection_capabilities_measured_source import (
+    ConnectionCapabilitiesMeasuredSource,
+)
+from .connection_capabilities_measured_windows_item import (
+    ConnectionCapabilitiesMeasuredWindowsItem,
+)
+from .connection_capabilities_measured_windows_item_window import (
+    ConnectionCapabilitiesMeasuredWindowsItemWindow,
+)
 from .connection_certificate import ConnectionCertificate
 from .connection_certificate_status import ConnectionCertificateStatus
 from .connection_create import ConnectionCreate
@@ -146,6 +178,22 @@ from .connection_system_type import ConnectionSystemType
 from .connection_update import ConnectionUpdate
 from .connection_update_last_sync_status import ConnectionUpdateLastSyncStatus
 from .connection_update_status import ConnectionUpdateStatus
+from .connector import Connector
+from .connector_assurance import ConnectorAssurance
+from .connector_deprecation import ConnectorDeprecation
+from .connector_document import ConnectorDocument
+from .connector_document_direction import ConnectorDocumentDirection
+from .connector_document_document import ConnectorDocumentDocument
+from .connector_document_roles_item import ConnectorDocumentRolesItem
+from .connector_environments_item import ConnectorEnvironmentsItem
+from .connector_features import ConnectorFeatures
+from .connector_features_additional_property import ConnectorFeaturesAdditionalProperty
+from .connector_hosting import ConnectorHosting
+from .connector_limits import ConnectorLimits
+from .connector_list import ConnectorList
+from .connector_refused_item import ConnectorRefusedItem
+from .connector_system_type import ConnectorSystemType
+from .connector_versions_item import ConnectorVersionsItem
 from .consent_grant import ConsentGrant
 from .consent_grant_coverage import ConsentGrantCoverage
 from .consent_grant_create import ConsentGrantCreate
@@ -455,6 +503,7 @@ from .list_cold_chain_alerts_kind import ListColdChainAlertsKind
 from .list_cold_chain_alerts_status import ListColdChainAlertsStatus
 from .list_connections_status import ListConnectionsStatus
 from .list_connections_system_type import ListConnectionsSystemType
+from .list_connectors_system_type import ListConnectorsSystemType
 from .list_consent_grants_status import ListConsentGrantsStatus
 from .list_consignments_status import ListConsignmentsStatus
 from .list_custom_fields_object import ListCustomFieldsObject
@@ -1294,6 +1343,20 @@ __all__ = (
     "ComplianceRow",
     "ComplianceRowDeliveriesFailedByReason",
     "Connection",
+    "ConnectionCapabilities",
+    "ConnectionCapabilitiesDeclaredType0",
+    "ConnectionCapabilitiesDeclaredType0Features",
+    "ConnectionCapabilitiesDeclaredType0Limits",
+    "ConnectionCapabilitiesDeclaredType0RefusedItem",
+    "ConnectionCapabilitiesHealth",
+    "ConnectionCapabilitiesHealthLastSyncStatusType1",
+    "ConnectionCapabilitiesHealthLastSyncStatusType2Type1",
+    "ConnectionCapabilitiesHealthLastSyncStatusType3Type1",
+    "ConnectionCapabilitiesHealthStatus",
+    "ConnectionCapabilitiesMeasured",
+    "ConnectionCapabilitiesMeasuredSource",
+    "ConnectionCapabilitiesMeasuredWindowsItem",
+    "ConnectionCapabilitiesMeasuredWindowsItemWindow",
     "ConnectionCertificate",
     "ConnectionCertificateStatus",
     "ConnectionCreate",
@@ -1308,6 +1371,22 @@ __all__ = (
     "ConnectionUpdate",
     "ConnectionUpdateLastSyncStatus",
     "ConnectionUpdateStatus",
+    "Connector",
+    "ConnectorAssurance",
+    "ConnectorDeprecation",
+    "ConnectorDocument",
+    "ConnectorDocumentDirection",
+    "ConnectorDocumentDocument",
+    "ConnectorDocumentRolesItem",
+    "ConnectorEnvironmentsItem",
+    "ConnectorFeatures",
+    "ConnectorFeaturesAdditionalProperty",
+    "ConnectorHosting",
+    "ConnectorLimits",
+    "ConnectorList",
+    "ConnectorRefusedItem",
+    "ConnectorSystemType",
+    "ConnectorVersionsItem",
     "ConsentGrant",
     "ConsentGrantCoverage",
     "ConsentGrantCreate",
@@ -1589,6 +1668,7 @@ __all__ = (
     "ListColdChainAlertsStatus",
     "ListConnectionsStatus",
     "ListConnectionsSystemType",
+    "ListConnectorsSystemType",
     "ListConsentGrantsStatus",
     "ListConsignmentsStatus",
     "ListCustomFieldsObject",

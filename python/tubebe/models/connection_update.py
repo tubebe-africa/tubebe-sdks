@@ -38,6 +38,13 @@ class ConnectionUpdate:
     partner_listing_id: None | str | Unset = UNSET
     """ A listing sets it (the same rules as on create: 422 unknown_listing for an unknown, unpublished or archived
     listing); null clears it. """
+    last_sync_latency_ms: int | Unset = UNSET
+    """ With last_sync_at: how long that sync took. Every reported sync is kept 90 days and measured (GET
+    /connections/{id}/capabilities). """
+    connector: str | Unset = UNSET
+    """ Pin a catalogued connector on a connection that names none; once named it never changes (422 immutable). """
+    connector_version: str | Unset = UNSET
+    """ An explicit upgrade (or downgrade): an exact version, or latest resolved now. """
 
     def to_dict(self) -> dict[str, Any]:
         vendor = self.vendor
@@ -62,6 +69,12 @@ class ConnectionUpdate:
         else:
             partner_listing_id = self.partner_listing_id
 
+        last_sync_latency_ms = self.last_sync_latency_ms
+
+        connector = self.connector
+
+        connector_version = self.connector_version
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
@@ -77,6 +90,12 @@ class ConnectionUpdate:
             field_dict["last_sync_status"] = last_sync_status
         if partner_listing_id is not UNSET:
             field_dict["partner_listing_id"] = partner_listing_id
+        if last_sync_latency_ms is not UNSET:
+            field_dict["last_sync_latency_ms"] = last_sync_latency_ms
+        if connector is not UNSET:
+            field_dict["connector"] = connector
+        if connector_version is not UNSET:
+            field_dict["connector_version"] = connector_version
 
         return field_dict
 
@@ -121,6 +140,12 @@ class ConnectionUpdate:
             d.pop("partner_listing_id", UNSET)
         )
 
+        last_sync_latency_ms = d.pop("last_sync_latency_ms", UNSET)
+
+        connector = d.pop("connector", UNSET)
+
+        connector_version = d.pop("connector_version", UNSET)
+
         connection_update = cls(
             vendor=vendor,
             display_name=display_name,
@@ -128,6 +153,9 @@ class ConnectionUpdate:
             last_sync_at=last_sync_at,
             last_sync_status=last_sync_status,
             partner_listing_id=partner_listing_id,
+            last_sync_latency_ms=last_sync_latency_ms,
+            connector=connector,
+            connector_version=connector_version,
         )
 
         return connection_update
