@@ -32218,6 +32218,9 @@ components:
           type: string
           minLength: 1
           maxLength: 40
+          description: 'The requester notice the form showed: join-notice-2026-11-v4, or join-notice-2026-11-v5, which a request answering the overseas buyers'' questions must name. Any other version is refused (422 not_current). The request stores the SHA-256 of that version''s text (agreement register gap G-e).'
+          examples:
+            - join-notice-2026-11-v4
         turnstile_token:
           x-tubebe-class: C1
           type: string
@@ -35290,13 +35293,35 @@ components:
     ListingPublish:
       type: object
       additionalProperties: false
+      description: 'Publishing accepts the Tubebe Partner Directory notice for this listing (agreement register gap G-g): the person publishing names the current notice version, and Tubebe records who accepted which version, the SHA-256 of its text, how and when (append-only). An earlier or unknown version is refused (422 not_current).'
       required:
         - revision_id
+        - directory_notice_version
       properties:
         revision_id:
           x-tubebe-class: C2
           type: string
           description: An approved revision of this listing.
+        directory_notice_version:
+          x-tubebe-class: C1
+          type: string
+          maxLength: 60
+          description: The Partner Directory notice accepted by publishing; must be the current version, directory-notice-v2-2026-10-28.
+          examples:
+            - directory-notice-v2-2026-10-28
+        directory_notice_text_sha256:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: Optional. The SHA-256 (lowercase hex) of the notice text shown; refused (not_current) when it is not the current text's.
+        acceptance_method:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - checkbox+button
+            - api
+          default: api
+          description: How the notice was accepted. checkbox+button for the Workspace's unticked box and Publish button; api otherwise.
     ListingDelist:
       type: object
       additionalProperties: false

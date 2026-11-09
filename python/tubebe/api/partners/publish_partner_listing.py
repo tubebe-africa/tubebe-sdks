@@ -91,7 +91,10 @@ def sync_detailed(
         idempotency_key (str | Unset):
         if_match (str):
         tubebe_version (str | Unset):
-        body (ListingPublish):
+        body (ListingPublish): Publishing accepts the Tubebe Partner Directory notice for this
+            listing (agreement register gap G-g): the person publishing names the current notice
+            version, and Tubebe records who accepted which version, the SHA-256 of its text, how and
+            when (append-only). An earlier or unknown version is refused (422 not_current).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -137,7 +140,10 @@ def sync(
         idempotency_key (str | Unset):
         if_match (str):
         tubebe_version (str | Unset):
-        body (ListingPublish):
+        body (ListingPublish): Publishing accepts the Tubebe Partner Directory notice for this
+            listing (agreement register gap G-g): the person publishing names the current notice
+            version, and Tubebe records who accepted which version, the SHA-256 of its text, how and
+            when (append-only). An earlier or unknown version is refused (422 not_current).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -178,7 +184,10 @@ async def asyncio_detailed(
         idempotency_key (str | Unset):
         if_match (str):
         tubebe_version (str | Unset):
-        body (ListingPublish):
+        body (ListingPublish): Publishing accepts the Tubebe Partner Directory notice for this
+            listing (agreement register gap G-g): the person publishing names the current notice
+            version, and Tubebe records who accepted which version, the SHA-256 of its text, how and
+            when (append-only). An earlier or unknown version is refused (422 not_current).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -222,7 +231,10 @@ async def asyncio(
         idempotency_key (str | Unset):
         if_match (str):
         tubebe_version (str | Unset):
-        body (ListingPublish):
+        body (ListingPublish): Publishing accepts the Tubebe Partner Directory notice for this
+            listing (agreement register gap G-g): the person publishing names the current notice
+            version, and Tubebe records who accepted which version, the SHA-256 of its text, how and
+            when (append-only). An earlier or unknown version is refused (422 not_current).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

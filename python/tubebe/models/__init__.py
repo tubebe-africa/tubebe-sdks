@@ -639,6 +639,7 @@ from .listing_event_kind import ListingEventKind
 from .listing_event_list import ListingEventList
 from .listing_list import ListingList
 from .listing_publish import ListingPublish
+from .listing_publish_acceptance_method import ListingPublishAcceptanceMethod
 from .listing_revision import ListingRevision
 from .listing_revision_create import ListingRevisionCreate
 from .listing_revision_list import ListingRevisionList
@@ -1868,6 +1869,7 @@ __all__ = (
     "ListingEventList",
     "ListingList",
     "ListingPublish",
+    "ListingPublishAcceptanceMethod",
     "ListingRevision",
     "ListingRevisionCreate",
     "ListingRevisionList",

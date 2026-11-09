@@ -9896,6 +9896,10 @@ export interface components {
              * @constant
              */
             consent: true;
+            /**
+             * @description The requester notice the form showed: join-notice-2026-11-v4, or join-notice-2026-11-v5, which a request answering the overseas buyers' questions must name. Any other version is refused (422 not_current). The request stores the SHA-256 of that version's text (agreement register gap G-e).
+             * @example join-notice-2026-11-v4
+             */
             consent_text_version: string;
             /** @description The Cloudflare Turnstile token, required when the environment has a challenge configured. */
             turnstile_token?: string;
@@ -10909,9 +10913,23 @@ export interface components {
             /** @description Withdraw only (required while in screening). */
             reason?: string;
         };
+        /** @description Publishing accepts the Tubebe Partner Directory notice for this listing (agreement register gap G-g): the person publishing names the current notice version, and Tubebe records who accepted which version, the SHA-256 of its text, how and when (append-only). An earlier or unknown version is refused (422 not_current). */
         ListingPublish: {
             /** @description An approved revision of this listing. */
             revision_id: string;
+            /**
+             * @description The Partner Directory notice accepted by publishing; must be the current version, directory-notice-v2-2026-10-28.
+             * @example directory-notice-v2-2026-10-28
+             */
+            directory_notice_version: string;
+            /** @description Optional. The SHA-256 (lowercase hex) of the notice text shown; refused (not_current) when it is not the current text's. */
+            directory_notice_text_sha256?: string;
+            /**
+             * @description How the notice was accepted. checkbox+button for the Workspace's unticked box and Publish button; api otherwise.
+             * @default api
+             * @enum {string}
+             */
+            acceptance_method?: "checkbox+button" | "api";
         };
         ListingDelist: {
             reason?: string;

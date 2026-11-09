@@ -4766,7 +4766,7 @@
     "source": "website",
     "campaign": "launch_2026",
     "consent": true,
-    "consent_text_version": "sample",
+    "consent_text_version": "join-notice-2026-11-v4",
     "turnstile_token": "sample"
    },
    "success": [
@@ -5815,7 +5815,10 @@
    },
    "contentType": "application/json",
    "body": {
-    "revision_id": "sample"
+    "revision_id": "sample",
+    "directory_notice_version": "directory-notice-v2-2026-10-28",
+    "directory_notice_text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "acceptance_method": "checkbox+button"
    },
    "success": [
     200

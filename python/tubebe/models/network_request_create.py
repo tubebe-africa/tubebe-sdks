@@ -84,6 +84,9 @@ class NetworkRequestCreate:
     consent: bool
     """ Consent to be contacted about this enquiry under the notice named by consent_text_version. """
     consent_text_version: str
+    """ The requester notice the form showed: join-notice-2026-11-v4, or join-notice-2026-11-v5, which a request
+    answering the overseas buyers' questions must name. Any other version is refused (422 not_current). The request
+    stores the SHA-256 of that version's text (agreement register gap G-e). """
     stakeholder_roles: list[NetworkStakeholderRole] | Unset = UNSET
     """ At least one role (or business_type); several are allowed. """
     primary_role: NetworkStakeholderRole | Unset = UNSET
