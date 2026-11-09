@@ -173,6 +173,46 @@ from .connection_last_sync_status_type_3_type_1 import (
     ConnectionLastSyncStatusType3Type1,
 )
 from .connection_list import ConnectionList
+from .connection_partner_profile import ConnectionPartnerProfile
+from .connection_partner_profile_content import ConnectionPartnerProfileContent
+from .connection_partner_profile_content_code_lists import (
+    ConnectionPartnerProfileContentCodeLists,
+)
+from .connection_partner_profile_content_code_lists_additional_property import (
+    ConnectionPartnerProfileContentCodeListsAdditionalProperty,
+)
+from .connection_partner_profile_content_code_lists_additional_property_additional_property import (
+    ConnectionPartnerProfileContentCodeListsAdditionalPropertyAdditionalProperty,
+)
+from .connection_partner_profile_content_control_numbers import (
+    ConnectionPartnerProfileContentControlNumbers,
+)
+from .connection_partner_profile_content_formats import (
+    ConnectionPartnerProfileContentFormats,
+)
+from .connection_partner_profile_content_formats_date_format import (
+    ConnectionPartnerProfileContentFormatsDateFormat,
+)
+from .connection_partner_profile_content_header_codes import (
+    ConnectionPartnerProfileContentHeaderCodes,
+)
+from .connection_partner_profile_content_header_codes_additional_property import (
+    ConnectionPartnerProfileContentHeaderCodesAdditionalProperty,
+)
+from .connection_partner_profile_content_reason_codes import (
+    ConnectionPartnerProfileContentReasonCodes,
+)
+from .connection_partner_profile_content_splitting import (
+    ConnectionPartnerProfileContentSplitting,
+)
+from .connection_partner_profile_content_unit_codes import (
+    ConnectionPartnerProfileContentUnitCodes,
+)
+from .connection_partner_profile_list import ConnectionPartnerProfileList
+from .connection_partner_profile_save import ConnectionPartnerProfileSave
+from .connection_partner_reference import ConnectionPartnerReference
+from .connection_probation_limit import ConnectionProbationLimit
+from .connection_probation_limit_source import ConnectionProbationLimitSource
 from .connection_status import ConnectionStatus
 from .connection_system_type import ConnectionSystemType
 from .connection_update import ConnectionUpdate
@@ -260,6 +300,9 @@ from .consignment_trace_transformations_item import ConsignmentTraceTransformati
 from .consignment_transport_mode import ConsignmentTransportMode
 from .contact_ref import ContactRef
 from .contact_ref_type import ContactRefType
+from .control_number_allocate import ControlNumberAllocate
+from .control_number_sequence import ControlNumberSequence
+from .control_numbers import ControlNumbers
 from .control_result import ControlResult
 from .control_result_observed import ControlResultObserved
 from .control_result_result import ControlResultResult
@@ -1405,6 +1448,24 @@ __all__ = (
     "ConnectionLastSyncStatusType2Type1",
     "ConnectionLastSyncStatusType3Type1",
     "ConnectionList",
+    "ConnectionPartnerProfile",
+    "ConnectionPartnerProfileContent",
+    "ConnectionPartnerProfileContentCodeLists",
+    "ConnectionPartnerProfileContentCodeListsAdditionalProperty",
+    "ConnectionPartnerProfileContentCodeListsAdditionalPropertyAdditionalProperty",
+    "ConnectionPartnerProfileContentControlNumbers",
+    "ConnectionPartnerProfileContentFormats",
+    "ConnectionPartnerProfileContentFormatsDateFormat",
+    "ConnectionPartnerProfileContentHeaderCodes",
+    "ConnectionPartnerProfileContentHeaderCodesAdditionalProperty",
+    "ConnectionPartnerProfileContentReasonCodes",
+    "ConnectionPartnerProfileContentSplitting",
+    "ConnectionPartnerProfileContentUnitCodes",
+    "ConnectionPartnerProfileList",
+    "ConnectionPartnerProfileSave",
+    "ConnectionPartnerReference",
+    "ConnectionProbationLimit",
+    "ConnectionProbationLimitSource",
     "ConnectionStatus",
     "ConnectionSystemType",
     "ConnectionUpdate",
@@ -1486,6 +1547,9 @@ __all__ = (
     "ConsignmentTransportMode",
     "ContactRef",
     "ContactRefType",
+    "ControlNumberAllocate",
+    "ControlNumberSequence",
+    "ControlNumbers",
     "ControlResult",
     "ControlResultObserved",
     "ControlResultResult",

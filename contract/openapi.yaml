@@ -17272,6 +17272,239 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /connections/{connection_id}/partner-profile:
+    parameters:
+      - name: connection_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getConnectionPartnerProfile
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: A connection's current partner profile
+      description: The newest version, or version 0 (empty) before the first save. Its ETag is what the next save sends as If-Match. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The current profile.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionPartnerProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connections/{connection_id}/partner-profile/versions:
+    parameters:
+      - name: connection_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listConnectionPartnerProfileVersions
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: Every version of a connection's partner profile, newest first
+      description: Each version with who saved it, why and when; no version is ever changed or deleted. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of versions.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionPartnerProfileList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: saveConnectionPartnerProfile
+      x-tubebe-action-class: a1
+      x-tubebe-flag: connector_kit_enabled
+      summary: Save a new version of a connection's partner profile
+      description: 'The whole profile, with a note saying why. If-Match is required: the current version''s ETag ("v0" for the first save), so two people editing the profile never overwrite each other (412 when it changed meanwhile). A code-list override for a template of Tubebe''s own library must name a list the template lets a profile override (422 otherwise). A contained connection changes nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IfMatchRequired'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionPartnerProfileSave'
+      responses:
+        '201':
+          description: Saved; the new current version.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionPartnerProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connections/{connection_id}/control-numbers:
+    parameters:
+      - name: connection_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: allocateConnectionControlNumbers
+      x-tubebe-action-class: a1
+      x-tubebe-flag: connector_kit_enabled
+      summary: Allocate the next control numbers of one of the partner profile's sequences
+      description: 'Interchange, group and transaction numbers for the partner''s syntax, allocated by Tubebe so that two instances of a connector never send the same one, and kept across restarts. The kind must be a sequence of the current profile. Send an Idempotency-Key: a retried call then gets the same numbers rather than new ones. A contained connection changes nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ControlNumberAllocate'
+      responses:
+        '200':
+          description: The numbers allocated.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ControlNumbers'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /connectors:
     get:
       operationId: listConnectors
@@ -39539,6 +39772,30 @@ components:
           format: date-time
           readOnly: true
           description: 'A new connection is on probation for its first 30 days: writes through it run at a lower limit (429 probation_rate_limited, the detail says when to retry). Null for none.'
+        probation_limit:
+          x-tubebe-class: C2
+          type: object
+          readOnly: true
+          description: 'The limit writes through the connection run at while it is on probation: the default (2 per second with a burst of 30), or one Tubebe staff set for this connection (an agreed first import, or a connection under watch). It never raises your organisation''s ordinary rate limit.'
+          required:
+            - rate_per_second
+            - burst
+            - source
+          properties:
+            rate_per_second:
+              x-tubebe-class: C2
+              type: integer
+              minimum: 1
+            burst:
+              x-tubebe-class: C2
+              type: integer
+              minimum: 1
+            source:
+              x-tubebe-class: C2
+              type: string
+              enum:
+                - default
+                - tubebe_staff
         connector_deprecation:
           x-tubebe-class: C2
           readOnly: true
@@ -40030,6 +40287,302 @@ components:
             replays_requested:
               x-tubebe-class: C2
               type: integer
+    ConnectionPartnerReference:
+      type: object
+      additionalProperties: false
+      required:
+        - partner_ref
+      description: One of the partner's own numbers and the Tubebe ID or GS1 key it stands for (at least one).
+      properties:
+        partner_ref:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 100
+        tubebe_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^(org|loc|prd)_[0-9A-HJKMNP-TV-Z]{26}$
+        gln:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{13}$
+          description: Parties and locations.
+        gtin:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{8}$|^[0-9]{12,14}$
+          description: Products.
+        note:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 200
+    ControlNumberSequence:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          description: The first number (default 1).
+        max:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          description: The last number before the sequence wraps to start (default 999999999).
+        width:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          maximum: 20
+          description: Zero-padded to this width; 0 for none.
+        prefix:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 10
+    ConnectionPartnerProfileContent:
+      type: object
+      additionalProperties: false
+      description: 'What one trading relationship needs beyond the mapping template, so the template stays the same for every partner: code-list overrides, the partner''s own numbers for parties, locations and products, unit and reason codes, header code variants, splitting, formats and control-number sequences. The connector applies it; Tubebe never resolves a party, location or product through the partner''s numbers.'
+      properties:
+        code_lists:
+          x-tubebe-class: C2
+          type: object
+          description: 'Template ID (system/object/direction, every version) to code list to code to the partner''s code. Only a template''s overridable lists can be overridden: for a template of Tubebe''s own library a list it does not have, or does not let a profile override, is refused (422).'
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: object
+              additionalProperties:
+                type: string
+                minLength: 1
+                maxLength: 100
+        unit_codes:
+          x-tubebe-class: C2
+          type: object
+          description: UN/ECE Rec 20 units to the partner's units (the overridable code list unit of a template).
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 100
+        reason_codes:
+          x-tubebe-class: C2
+          type: object
+          description: Tubebe's reasons (a line accepted short, a received line refused) to the partner's codes (the overridable code list reason).
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 100
+        header_codes:
+          x-tubebe-class: C2
+          type: object
+          description: 'The header code variants the partner''s guide requires: code list name to Tubebe''s value to the partner''s.'
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: string
+              minLength: 1
+              maxLength: 100
+        parties:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionPartnerReference'
+          description: The partner's vendor or customer numbers (at most 5000); tubebe_id is an organisation ID.
+        locations:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionPartnerReference'
+          description: The partner's ship-to or site codes (at most 5000); tubebe_id is a location ID.
+        products:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionPartnerReference'
+          description: The partner's item numbers (at most 5000); tubebe_id is a product ID.
+        splitting:
+          x-tubebe-class: C2
+          type: object
+          additionalProperties: false
+          properties:
+            one_document_per_order:
+              x-tubebe-class: C2
+              type: boolean
+            max_lines_per_document:
+              x-tubebe-class: C2
+              type: integer
+              minimum: 0
+              maximum: 100000
+              description: 0 for no limit.
+        formats:
+          x-tubebe-class: C2
+          type: object
+          additionalProperties: false
+          properties:
+            time_zone:
+              x-tubebe-class: C2
+              type: string
+              description: IANA time zone of the partner's dates.
+            date_format:
+              x-tubebe-class: C2
+              type: string
+              enum:
+                - YYYY-MM-DD
+                - YYYYMMDD
+                - DD/MM/YYYY
+            document_number_prefix:
+              x-tubebe-class: C2
+              type: string
+              maxLength: 20
+        control_numbers:
+          x-tubebe-class: C2
+          type: object
+          maxProperties: 20
+          description: The sequences the partner expects, by kind (interchange, group, transaction, or the partner's own lower-case kind).
+          additionalProperties:
+            $ref: '#/components/schemas/ControlNumberSequence'
+    ConnectionPartnerProfile:
+      type: object
+      description: A version of a connection's partner profile. Versions are kept, never changed or deleted. Before the first save the profile is version 0, empty, with no note, author or time.
+      required:
+        - object
+        - connection_id
+        - version
+        - profile
+        - note
+        - created_by
+        - created_at
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: partner_profile
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        version:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+        profile:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/ConnectionPartnerProfileContent'
+        note:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: Why this version was saved.
+        created_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: 'Who saved it: a membership ID, or the client of a connector.'
+        created_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ConnectionPartnerProfileList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionPartnerProfile'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    ConnectionPartnerProfileSave:
+      type: object
+      additionalProperties: false
+      required:
+        - note
+        - profile
+      properties:
+        note:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 500
+        profile:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/ConnectionPartnerProfileContent'
+    ControlNumberAllocate:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,39}$
+          description: A sequence of the current profile.
+        count:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: How many numbers (default 1).
+    ControlNumbers:
+      type: object
+      description: Numbers allocated once and never again (until the sequence wraps past its max to its start, as the partner's syntax expects).
+      required:
+        - object
+        - connection_id
+        - kind
+        - first
+        - last
+        - numbers
+        - wrapped
+        - profile_version
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: control_numbers
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        kind:
+          x-tubebe-class: C2
+          type: string
+        first:
+          x-tubebe-class: C2
+          type: integer
+        last:
+          x-tubebe-class: C2
+          type: integer
+        numbers:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: string
+          description: Formatted with the sequence's prefix and width, in order.
+        wrapped:
+          x-tubebe-class: C2
+          type: boolean
+          description: The allocation passed max and started again at start.
+        profile_version:
+          x-tubebe-class: C2
+          type: integer
+          description: The profile version whose sequence settings were used.
     Connector:
       type: object
       description: 'A catalogued connector at one version: its declared capability manifest, which says what it does and does not do. Nothing here is a measured claim; a connection''s measured latency and uptime are in GET /connections/{id}/capabilities. The connector name is permanent and never reused.'

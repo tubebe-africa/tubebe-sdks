@@ -37,6 +37,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.connection_certificate import ConnectionCertificate
+    from ..models.connection_probation_limit import ConnectionProbationLimit
     from ..models.connector_deprecation import ConnectorDeprecation
 
 
@@ -104,6 +105,10 @@ class Connection:
     probation_until: datetime.datetime | None | Unset = UNSET
     """ A new connection is on probation for its first 30 days: writes through it run at a lower limit (429
     probation_rate_limited, the detail says when to retry). Null for none. """
+    probation_limit: ConnectionProbationLimit | Unset = UNSET
+    """ The limit writes through the connection run at while it is on probation: the default (2 per second with a
+    burst of 30), or one Tubebe staff set for this connection (an agreed first import, or a connection under watch).
+    It never raises your organisation's ordinary rate limit. """
     connector_deprecation: ConnectorDeprecation | None | Unset = UNSET
     """ The notice of a deprecated pinned version (at least twelve months before it expires), or null. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -183,6 +188,10 @@ class Connection:
         else:
             probation_until = self.probation_until
 
+        probation_limit: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.probation_limit, Unset):
+            probation_limit = self.probation_limit.to_dict()
+
         connector_deprecation: dict[str, Any] | None | Unset
         if isinstance(self.connector_deprecation, Unset):
             connector_deprecation = UNSET
@@ -223,6 +232,8 @@ class Connection:
             field_dict["contained_at"] = contained_at
         if probation_until is not UNSET:
             field_dict["probation_until"] = probation_until
+        if probation_limit is not UNSET:
+            field_dict["probation_limit"] = probation_limit
         if connector_deprecation is not UNSET:
             field_dict["connector_deprecation"] = connector_deprecation
 
@@ -232,6 +243,9 @@ class Connection:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.connection_certificate import (
             ConnectionCertificate,
+        )
+        from ..models.connection_probation_limit import (
+            ConnectionProbationLimit,
         )
         from ..models.connector_deprecation import ConnectorDeprecation
 
@@ -386,6 +400,13 @@ class Connection:
 
         probation_until = _parse_probation_until(d.pop("probation_until", UNSET))
 
+        _probation_limit = d.pop("probation_limit", UNSET)
+        probation_limit: ConnectionProbationLimit | Unset
+        if isinstance(_probation_limit, Unset):
+            probation_limit = UNSET
+        else:
+            probation_limit = ConnectionProbationLimit.from_dict(_probation_limit)
+
         def _parse_connector_deprecation(
             data: object,
         ) -> ConnectorDeprecation | None | Unset:
@@ -426,6 +447,7 @@ class Connection:
             connector_version=connector_version,
             contained_at=contained_at,
             probation_until=probation_until,
+            probation_limit=probation_limit,
             connector_deprecation=connector_deprecation,
         )
 

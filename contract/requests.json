@@ -7859,6 +7859,159 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "getConnectionPartnerProfile",
+   "method": "GET",
+   "path": "/connections/{connection_id}/partner-profile",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connection_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listConnectionPartnerProfileVersions",
+   "method": "GET",
+   "path": "/connections/{connection_id}/partner-profile/versions",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connection_id": "sample"
+    },
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "saveConnectionPartnerProfile",
+   "method": "POST",
+   "path": "/connections/{connection_id}/partner-profile/versions",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connection_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "If-Match": "\"v7\"",
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "note": "sample",
+    "profile": {
+     "code_lists": {
+      "ref": {
+       "ref": {
+        "ref": "sample"
+       }
+      }
+     },
+     "unit_codes": {
+      "ref": "sample"
+     },
+     "reason_codes": {
+      "ref": "sample"
+     },
+     "header_codes": {
+      "ref": {
+       "ref": "sample"
+      }
+     },
+     "parties": [
+      {
+       "partner_ref": "sample",
+       "tubebe_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+       "gln": "6164001000017",
+       "gtin": "06141411234567",
+       "note": "sample"
+      }
+     ],
+     "locations": [
+      {
+       "partner_ref": "sample",
+       "tubebe_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+       "gln": "6164001000017",
+       "gtin": "06141411234567",
+       "note": "sample"
+      }
+     ],
+     "products": [
+      {
+       "partner_ref": "sample",
+       "tubebe_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+       "gln": "6164001000017",
+       "gtin": "06141411234567",
+       "note": "sample"
+      }
+     ],
+     "splitting": {
+      "one_document_per_order": true,
+      "max_lines_per_document": 1
+     },
+     "formats": {
+      "time_zone": "sample",
+      "date_format": "YYYY-MM-DD",
+      "document_number_prefix": "sample"
+     },
+     "control_numbers": {
+      "ref": {
+       "start": 1,
+       "max": 1,
+       "width": 1,
+       "prefix": "sample"
+      }
+     }
+    }
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "allocateConnectionControlNumbers",
+   "method": "POST",
+   "path": "/connections/{connection_id}/control-numbers",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connection_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "kind": "interchange",
+    "count": 1
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listConnectors",
    "method": "GET",
    "path": "/connectors",

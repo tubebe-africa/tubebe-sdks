@@ -4719,6 +4719,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/{connection_id}/partner-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A connection's current partner profile
+         * @description The newest version, or version 0 (empty) before the first save. Its ETag is what the next save sends as If-Match. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getConnectionPartnerProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/partner-profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Every version of a connection's partner profile, newest first
+         * @description Each version with who saved it, why and when; no version is ever changed or deleted. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listConnectionPartnerProfileVersions"];
+        put?: never;
+        /**
+         * Save a new version of a connection's partner profile
+         * @description The whole profile, with a note saying why. If-Match is required: the current version's ETag ("v0" for the first save), so two people editing the profile never overwrite each other (412 when it changed meanwhile). A code-list override for a template of Tubebe's own library must name a list the template lets a profile override (422 otherwise). A contained connection changes nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["saveConnectionPartnerProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/control-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Allocate the next control numbers of one of the partner profile's sequences
+         * @description Interchange, group and transaction numbers for the partner's syntax, allocated by Tubebe so that two instances of a connector never send the same one, and kept across restarts. The kind must be a sequence of the current profile. Send an Idempotency-Key: a retried call then gets the same numbers rather than new ones. A contained connection changes nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["allocateConnectionControlNumbers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connectors": {
         parameters: {
             query?: never;
@@ -12238,6 +12308,13 @@ export interface components {
              * @description A new connection is on probation for its first 30 days: writes through it run at a lower limit (429 probation_rate_limited, the detail says when to retry). Null for none.
              */
             readonly probation_until?: string | null;
+            /** @description The limit writes through the connection run at while it is on probation: the default (2 per second with a burst of 30), or one Tubebe staff set for this connection (an agreed first import, or a connection under watch). It never raises your organisation's ordinary rate limit. */
+            readonly probation_limit?: {
+                rate_per_second: number;
+                burst: number;
+                /** @enum {string} */
+                source: "default" | "tubebe_staff";
+            };
             /** @description The notice of a deprecated pinned version (at least twelve months before it expires), or null. */
             readonly connector_deprecation?: components["schemas"]["ConnectorDeprecation"] | null;
             /** Format: date-time */
@@ -12401,6 +12478,116 @@ export interface components {
                 last_success_at: string | null;
                 replays_requested: number;
             };
+        };
+        /** @description One of the partner's own numbers and the Tubebe ID or GS1 key it stands for (at least one). */
+        ConnectionPartnerReference: {
+            partner_ref: string;
+            tubebe_id?: string;
+            /** @description Parties and locations. */
+            gln?: string;
+            /** @description Products. */
+            gtin?: string;
+            note?: string;
+        };
+        ControlNumberSequence: {
+            /** @description The first number (default 1). */
+            start?: number;
+            /** @description The last number before the sequence wraps to start (default 999999999). */
+            max?: number;
+            /** @description Zero-padded to this width; 0 for none. */
+            width?: number;
+            prefix?: string;
+        };
+        /** @description What one trading relationship needs beyond the mapping template, so the template stays the same for every partner: code-list overrides, the partner's own numbers for parties, locations and products, unit and reason codes, header code variants, splitting, formats and control-number sequences. The connector applies it; Tubebe never resolves a party, location or product through the partner's numbers. */
+        ConnectionPartnerProfileContent: {
+            /** @description Template ID (system/object/direction, every version) to code list to code to the partner's code. Only a template's overridable lists can be overridden: for a template of Tubebe's own library a list it does not have, or does not let a profile override, is refused (422). */
+            code_lists?: {
+                [key: string]: {
+                    [key: string]: {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description UN/ECE Rec 20 units to the partner's units (the overridable code list unit of a template). */
+            unit_codes?: {
+                [key: string]: string;
+            };
+            /** @description Tubebe's reasons (a line accepted short, a received line refused) to the partner's codes (the overridable code list reason). */
+            reason_codes?: {
+                [key: string]: string;
+            };
+            /** @description The header code variants the partner's guide requires: code list name to Tubebe's value to the partner's. */
+            header_codes?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+            /** @description The partner's vendor or customer numbers (at most 5000); tubebe_id is an organisation ID. */
+            parties?: components["schemas"]["ConnectionPartnerReference"][];
+            /** @description The partner's ship-to or site codes (at most 5000); tubebe_id is a location ID. */
+            locations?: components["schemas"]["ConnectionPartnerReference"][];
+            /** @description The partner's item numbers (at most 5000); tubebe_id is a product ID. */
+            products?: components["schemas"]["ConnectionPartnerReference"][];
+            splitting?: {
+                one_document_per_order?: boolean;
+                /** @description 0 for no limit. */
+                max_lines_per_document?: number;
+            };
+            formats?: {
+                /** @description IANA time zone of the partner's dates. */
+                time_zone?: string;
+                /** @enum {string} */
+                date_format?: "YYYY-MM-DD" | "YYYYMMDD" | "DD/MM/YYYY";
+                document_number_prefix?: string;
+            };
+            /** @description The sequences the partner expects, by kind (interchange, group, transaction, or the partner's own lower-case kind). */
+            control_numbers?: {
+                [key: string]: components["schemas"]["ControlNumberSequence"];
+            };
+        };
+        /** @description A version of a connection's partner profile. Versions are kept, never changed or deleted. Before the first save the profile is version 0, empty, with no note, author or time. */
+        ConnectionPartnerProfile: {
+            /** @constant */
+            object: "partner_profile";
+            connection_id: string;
+            version: number;
+            profile: components["schemas"]["ConnectionPartnerProfileContent"];
+            /** @description Why this version was saved. */
+            note: string | null;
+            /** @description Who saved it: a membership ID, or the client of a connector. */
+            created_by: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+        };
+        ConnectionPartnerProfileList: {
+            data: components["schemas"]["ConnectionPartnerProfile"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        ConnectionPartnerProfileSave: {
+            note: string;
+            profile: components["schemas"]["ConnectionPartnerProfileContent"];
+        };
+        ControlNumberAllocate: {
+            /** @description A sequence of the current profile. */
+            kind: string;
+            /** @description How many numbers (default 1). */
+            count?: number;
+        };
+        /** @description Numbers allocated once and never again (until the sequence wraps past its max to its start, as the partner's syntax expects). */
+        ControlNumbers: {
+            /** @constant */
+            object: "control_numbers";
+            connection_id: string;
+            kind: string;
+            first: number;
+            last: number;
+            /** @description Formatted with the sequence's prefix and width, in order. */
+            numbers: string[];
+            /** @description The allocation passed max and started again at start. */
+            wrapped: boolean;
+            /** @description The profile version whose sequence settings were used. */
+            profile_version: number;
         };
         /** @description A catalogued connector at one version: its declared capability manifest, which says what it does and does not do. Nothing here is a measured claim; a connection's measured latency and uptime are in GET /connections/{id}/capabilities. The connector name is permanent and never reused. */
         Connector: {
@@ -25263,6 +25450,178 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getConnectionPartnerProfile: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current profile. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionPartnerProfile"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listConnectionPartnerProfileVersions: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of versions. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionPartnerProfileList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    saveConnectionPartnerProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The ETag of the object the operation changes (its description says which: the listing's or the revision's). Strict: without it the answer is 428 precondition_required; a stale one is 412 precondition_failed. */
+                "If-Match": components["parameters"]["IfMatchRequired"];
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionPartnerProfileSave"];
+            };
+        };
+        responses: {
+            /** @description Saved; the new current version. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    ETag: components["headers"]["ETag"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionPartnerProfile"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
+            422: components["responses"]["ValidationFailed"];
+            428: components["responses"]["PreconditionRequired"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    allocateConnectionControlNumbers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlNumberAllocate"];
+            };
+        };
+        responses: {
+            /** @description The numbers allocated. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlNumbers"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };
