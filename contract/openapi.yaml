@@ -17103,7 +17103,7 @@ paths:
       operationId: updateConnection
       x-tubebe-action-class: a1
       x-tubebe-flag: connector_kit_enabled
-      summary: Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+      summary: Rename, pause or resume a connection, record its last sync, or set or clear its partner listing or credential reference
       description: While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
       tags:
         - Integrations
@@ -17449,6 +17449,49 @@ paths:
         required: true
         schema:
           type: string
+    get:
+      operationId: listConnectionControlNumbers
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: Where each control-number sequence of the partner profile stands
+      description: Every sequence of the current partner profile with its settings, the last number allocated (null before the first allocation), the number the next allocation gives, and how often it wrapped past its max. Reading allocates nothing. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The sequences, in order of kind.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ControlNumberSequences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     post:
       operationId: allocateConnectionControlNumbers
       x-tubebe-action-class: a1
@@ -17616,6 +17659,66 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /mapping-templates:
+    get:
+      operationId: listMappingTemplates
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: Tubebe's mapping template library, with each template's reports
+      description: 'Every version of every template in Tubebe''s own library, in order of reference (name@version): its field map, its code lists (a partner profile may override the overridable ones only), its coverage report (what it carries, defaults, computes, refuses and ignores), its data-class report (the highest class it can write and where personal data goes), its certification report and its deprecation dates. The library is the same for every organisation. A connection''s templates are those its connector version names (GET /connectors). While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - name: template
+          in: query
+          x-tubebe-class: C1
+          required: false
+          description: A template name (every version) or an exact name@version.
+          schema:
+            type: string
+            maxLength: 200
+        - name: document
+          in: query
+          x-tubebe-class: C1
+          required: false
+          description: A canonical document (order, invoice, ...).
+          schema:
+            type: string
+            maxLength: 64
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of template versions.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MappingTemplateList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /integration-messages:
@@ -39647,6 +39750,54 @@ components:
         expired:
           x-tubebe-class: C1
           type: boolean
+    CredentialRef:
+      type: object
+      readOnly: true
+      description: 'Where the connector keeps the external system''s credential (a token, a key, a service user''s password): the store and the name of the entry in it, optionally the public fingerprint of a key or certificate and when the credential expires. Tubebe never receives or stores the credential; the connector reads it from the store.'
+      required:
+        - store
+        - name
+        - fingerprint
+        - expires_at
+        - set_by
+        - set_at
+      properties:
+        store:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - connector_config
+            - customer_vault
+            - os_keychain
+            - integration_platform
+            - oauth_grant
+            - other
+          description: 'connector_config: the connector''s own configuration in your system. customer_vault: your secrets vault. os_keychain: the keychain of the machine the connector runs on. integration_platform: your integration platform''s credential store. oauth_grant: an OAuth grant your organisation made in the external system. Clients must tolerate new values.'
+        name:
+          x-tubebe-class: C2
+          type: string
+          description: The name of the entry in that store, for example erp/tubebe-connector.
+        fingerprint:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The public fingerprint of a key or certificate, when the credential is one.
+        expires_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When the credential expires, as you recorded it.
+        set_by:
+          x-tubebe-class: C2
+          type: string
+          description: 'Who set the reference: a membership ID, or the client of a connector.'
+        set_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
     Connection:
       type: object
       description: 'One external system your organisation connected to Tubebe: an ERP, WMS, POS, e-commerce store or carrier TMS. Its ID (`con_…`) is what every later write names in the `Tubebe-Connection` header (origin), and what every integration exception names. A connection holds no credential of the external system. Payment, banking, wallet and lending systems are not connections (API exposure policy, layer 1). Disabling is final; a disabled connection is kept, with its exceptions and the origin of what it created.'
@@ -39659,6 +39810,7 @@ components:
         - status
         - last_sync_at
         - last_sync_status
+        - credential_ref
         - created_at
         - updated_at
       properties:
@@ -39803,6 +39955,13 @@ components:
           oneOf:
             - $ref: '#/components/schemas/ConnectorDeprecation'
             - type: 'null'
+        credential_ref:
+          x-tubebe-class: C2
+          readOnly: true
+          description: Where the connector keeps the external system's credential, or null. Never the credential itself.
+          oneOf:
+            - $ref: '#/components/schemas/CredentialRef'
+            - type: 'null'
         created_at:
           x-tubebe-class: C2
           type: string
@@ -39832,6 +39991,38 @@ components:
           type:
             - string
             - 'null'
+    CredentialRefInput:
+      type: object
+      required:
+        - store
+        - name
+      additionalProperties: false
+      description: 'A reference to where the connector keeps the credential, never the credential: a value that looks like a secret (a PEM block, a bearer token, a JSON web token, a long random string) is refused (422 looks_like_a_secret).'
+      properties:
+        store:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - connector_config
+            - customer_vault
+            - os_keychain
+            - integration_platform
+            - oauth_grant
+            - other
+        name:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: The name of the entry in that store (printable text).
+        fingerprint:
+          x-tubebe-class: C2
+          type: string
+          description: 'A public fingerprint: SHA256:<base64> (OpenSSH), or colon-separated hex pairs of a SHA-1 or SHA-256 digest (422 must_be_a_public_fingerprint).'
+        expires_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
     ConnectionCreate:
       type: object
       required:
@@ -39879,11 +40070,17 @@ components:
           x-tubebe-class: C2
           type: string
           description: 'With connector: an exact version, or latest (the default): the newest stable version that is neither deprecated nor expired, resolved now. 422 unknown_version, version_expired, no_current_version or needs_connector.'
+        credential_ref:
+          x-tubebe-class: C2
+          description: 'Optional: where the connector keeps the external system''s credential (a reference, never the credential).'
+          oneOf:
+            - $ref: '#/components/schemas/CredentialRefInput'
+            - type: 'null'
     ConnectionUpdate:
       type: object
       additionalProperties: false
       minProperties: 1
-      description: Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), or set or clear (null) its partner listing. A disabled connection is never changed (409 invalid_state).
+      description: Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), set or clear (null) its partner listing, or set or clear (null) its credential reference. A disabled connection is never changed (409 invalid_state).
       properties:
         vendor:
           x-tubebe-class: C2
@@ -39937,6 +40134,12 @@ components:
           x-tubebe-class: C2
           type: string
           description: 'An explicit upgrade (or downgrade): an exact version, or latest resolved now.'
+        credential_ref:
+          x-tubebe-class: C2
+          description: Set where the connector keeps the external system's credential (replacing the reference), or clear it (null).
+          oneOf:
+            - $ref: '#/components/schemas/CredentialRefInput'
+            - type: 'null'
     ConnectionDisable:
       type: object
       required:
@@ -40522,6 +40725,93 @@ components:
         profile:
           x-tubebe-class: C2
           $ref: '#/components/schemas/ConnectionPartnerProfileContent'
+    ControlNumberSequences:
+      type: object
+      description: Every control-number sequence of a connection's current partner profile and where it stands.
+      required:
+        - object
+        - connection_id
+        - profile_version
+        - data
+        - has_more
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: control_number_sequences
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+          description: 'Always false: a profile has at most 20 sequences, all on one page.'
+        next_cursor:
+          x-tubebe-class: C1
+          type: 'null'
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        profile_version:
+          x-tubebe-class: C2
+          type: integer
+          description: The profile version whose sequence settings are shown.
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: object
+            required:
+              - kind
+              - start
+              - max
+              - width
+              - prefix
+              - last_allocated
+              - last_number
+              - next_number
+              - wraps
+              - last_allocated_at
+            properties:
+              kind:
+                x-tubebe-class: C2
+                type: string
+              start:
+                x-tubebe-class: C2
+                type: integer
+              max:
+                x-tubebe-class: C2
+                type: integer
+              width:
+                x-tubebe-class: C2
+                type: integer
+              prefix:
+                x-tubebe-class: C2
+                type: string
+              last_allocated:
+                x-tubebe-class: C2
+                type:
+                  - integer
+                  - 'null'
+                description: The last number allocated; null before the first allocation.
+              last_number:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+                description: That number as sent, with prefix and width.
+              next_number:
+                x-tubebe-class: C2
+                type: string
+                description: What the next allocation gives (after max, the start again).
+              wraps:
+                x-tubebe-class: C2
+                type: integer
+                description: How often the sequence passed its max and started again.
+              last_allocated_at:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+                format: date-time
     ControlNumberAllocate:
       type: object
       additionalProperties: false
@@ -40799,6 +41089,303 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Connector'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    MappingTemplate:
+      type: object
+      description: 'One version of a template in Tubebe''s own mapping library, with its reports. Nothing here is per organisation: a connection''s partner profile, messages and exceptions show how it runs for you.'
+      required:
+        - object
+        - template
+        - name
+        - version
+        - title
+        - direction
+        - canonical_document
+        - triggers
+        - target
+        - deprecation
+        - fields
+        - code_lists
+        - coverage
+        - data_classes
+        - certification
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: mapping_template
+        template:
+          x-tubebe-class: C1
+          type: string
+          description: 'Its exact reference: <system>/<object>/<in|out>@<semver>.'
+        name:
+          x-tubebe-class: C1
+          type: string
+          description: 'Its permanent name: <system>/<object>/<in|out>.'
+        version:
+          x-tubebe-class: C1
+          type: string
+        title:
+          x-tubebe-class: C1
+          type: string
+        direction:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - inbound
+            - outbound
+        canonical_document:
+          x-tubebe-class: C1
+          type: string
+          description: The Tubebe document it maps (order, invoice, ...). Clients must tolerate new values.
+        triggers:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+          description: 'Outbound: the events that send it.'
+        target:
+          x-tubebe-class: C1
+          type: object
+          required:
+            - standard
+            - document
+          properties:
+            standard:
+              x-tubebe-class: C1
+              type: string
+            document:
+              x-tubebe-class: C1
+              type: string
+            version:
+              x-tubebe-class: C1
+              type: string
+            profile:
+              x-tubebe-class: C1
+              type: string
+        deprecation:
+          x-tubebe-class: C1
+          oneOf:
+            - type: object
+              required:
+                - deprecated_on
+                - expires_on
+              properties:
+                deprecated_on:
+                  x-tubebe-class: C1
+                  type: string
+                  format: date
+                expires_on:
+                  x-tubebe-class: C1
+                  type: string
+                  format: date
+            - type: 'null'
+        fields:
+          x-tubebe-class: C1
+          type: array
+          description: 'The field map, flattened: a line field''s paths carry its group with [].'
+          items:
+            type: object
+            required:
+              - target
+              - disposition
+              - source
+              - class
+              - required
+              - code_list
+              - hook
+              - reason
+            properties:
+              target:
+                x-tubebe-class: C1
+                type: string
+              disposition:
+                x-tubebe-class: C1
+                type: string
+                enum:
+                  - mapped
+                  - defaulted
+                  - computed
+                  - unsupported
+                description: Clients must tolerate new values.
+              source:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+              class:
+                x-tubebe-class: C1
+                type: string
+                description: The data class of what it writes (C0 to C4), or empty when not declared.
+              required:
+                x-tubebe-class: C1
+                type: boolean
+              code_list:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+              hook:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+              reason:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+                description: 'unsupported: why the target cannot carry it.'
+        code_lists:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: object
+            required:
+              - name
+              - description
+              - overridable
+              - entries
+            properties:
+              name:
+                x-tubebe-class: C1
+                type: string
+              description:
+                x-tubebe-class: C1
+                type: string
+              overridable:
+                x-tubebe-class: C1
+                type: boolean
+                description: A partner profile may replace its entries.
+              entries:
+                x-tubebe-class: C1
+                type: object
+                additionalProperties:
+                  type: string
+        coverage:
+          x-tubebe-class: C1
+          type: object
+          required:
+            - mapped
+            - defaulted
+            - computed
+            - unsupported
+            - ignored
+            - targets_without_source
+            - critical_reviewed
+          properties:
+            mapped:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Canonical fields carried as they are.
+            defaulted:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Carried, with a default when absent.
+            computed:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Carried through a reviewed code hook.
+            unsupported:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Refused when present (dropped, and listed, only under allow_partial).
+            ignored:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Let through unread, each with a reason.
+            targets_without_source:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Target elements written from a constant.
+            critical_reviewed:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Compliance-critical fields deliberately not carried, each reviewed.
+            not_certifiable:
+              x-tubebe-class: C1
+              type: string
+        data_classes:
+          x-tubebe-class: C1
+          type: object
+          required:
+            - highest
+            - personal
+          properties:
+            highest:
+              x-tubebe-class: C1
+              type: string
+              description: The highest data class it can write.
+            personal:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Targets of personal data (C3 or C4).
+            legal_basis:
+              x-tubebe-class: C1
+              type: string
+        certification:
+          x-tubebe-class: C1
+          type: object
+          required:
+            - document
+            - certifiable
+            - missing
+            - review
+          properties:
+            document:
+              x-tubebe-class: C1
+              type: string
+            certifiable:
+              x-tubebe-class: C1
+              type: boolean
+            missing:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+              description: Compliance-critical fields it does not carry.
+            review:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+            note:
+              x-tubebe-class: C1
+              type: string
+    MappingTemplateList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/MappingTemplate'
         has_more:
           x-tubebe-class: C1
           type: boolean

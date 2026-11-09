@@ -7758,7 +7758,13 @@
     "display_name": "sample",
     "partner_listing_id": "lst_00000000000000000000000000",
     "connector": "erpnext",
-    "connector_version": "sample"
+    "connector_version": "sample",
+    "credential_ref": {
+     "store": "connector_config",
+     "name": "sample",
+     "fingerprint": "sample",
+     "expires_at": "2026-10-01T08:30:00Z"
+    }
    },
    "success": [
     201
@@ -7809,7 +7815,13 @@
     "partner_listing_id": "lst_00000000000000000000000000",
     "last_sync_latency_ms": 1,
     "connector": "erpnext",
-    "connector_version": "sample"
+    "connector_version": "sample",
+    "credential_ref": {
+     "store": "connector_config",
+     "name": "sample",
+     "fingerprint": "sample",
+     "expires_at": "2026-10-01T08:30:00Z"
+    }
    },
    "success": [
     200
@@ -7988,6 +8000,25 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listConnectionControlNumbers",
+   "method": "GET",
+   "path": "/connections/{connection_id}/control-numbers",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connection_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "allocateConnectionControlNumbers",
    "method": "POST",
    "path": "/connections/{connection_id}/control-numbers",
@@ -8043,6 +8074,28 @@
     },
     "query": {
      "version": "sample"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listMappingTemplates",
+   "method": "GET",
+   "path": "/mapping-templates",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {
+     "template": "sample",
+     "document": "sample",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
     },
     "header": {
      "Tubebe-Version": "2026-10-01"

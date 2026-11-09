@@ -4669,7 +4669,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+         * Rename, pause or resume a connection, record its last sync, or set or clear its partner listing or credential reference
          * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         patch: operations["updateConnection"];
@@ -4776,7 +4776,11 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Where each control-number sequence of the partner profile stands
+         * @description Every sequence of the current partner profile with its settings, the last number allocated (null before the first allocation), the number the next allocation gives, and how often it wrapped past its max. Reading allocates nothing. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listConnectionControlNumbers"];
         put?: never;
         /**
          * Allocate the next control numbers of one of the partner profile's sequences
@@ -4823,6 +4827,26 @@ export interface paths {
          * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         get: operations["getConnector"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mapping-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tubebe's mapping template library, with each template's reports
+         * @description Every version of every template in Tubebe's own library, in order of reference (name@version): its field map, its code lists (a partner profile may override the overridable ones only), its coverage report (what it carries, defaults, computes, refuses and ignores), its data-class report (the highest class it can write and where personal data goes), its certification report and its deprecation dates. The library is the same for every organisation. A connection's templates are those its connector version names (GET /connectors). While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listMappingTemplates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12252,6 +12276,27 @@ export interface components {
             successor: string | null;
             expired: boolean;
         };
+        /** @description Where the connector keeps the external system's credential (a token, a key, a service user's password): the store and the name of the entry in it, optionally the public fingerprint of a key or certificate and when the credential expires. Tubebe never receives or stores the credential; the connector reads it from the store. */
+        CredentialRef: {
+            /**
+             * @description connector_config: the connector's own configuration in your system. customer_vault: your secrets vault. os_keychain: the keychain of the machine the connector runs on. integration_platform: your integration platform's credential store. oauth_grant: an OAuth grant your organisation made in the external system. Clients must tolerate new values.
+             * @enum {string}
+             */
+            store: "connector_config" | "customer_vault" | "os_keychain" | "integration_platform" | "oauth_grant" | "other";
+            /** @description The name of the entry in that store, for example erp/tubebe-connector. */
+            name: string;
+            /** @description The public fingerprint of a key or certificate, when the credential is one. */
+            fingerprint: string | null;
+            /**
+             * Format: date-time
+             * @description When the credential expires, as you recorded it.
+             */
+            expires_at: string | null;
+            /** @description Who set the reference: a membership ID, or the client of a connector. */
+            set_by: string;
+            /** Format: date-time */
+            set_at: string;
+        };
         /** @description One external system your organisation connected to Tubebe: an ERP, WMS, POS, e-commerce store or carrier TMS. Its ID (`con_…`) is what every later write names in the `Tubebe-Connection` header (origin), and what every integration exception names. A connection holds no credential of the external system. Payment, banking, wallet and lending systems are not connections (API exposure policy, layer 1). Disabling is final; a disabled connection is kept, with its exceptions and the origin of what it created. */
         Connection: {
             readonly id: string;
@@ -12317,6 +12362,8 @@ export interface components {
             };
             /** @description The notice of a deprecated pinned version (at least twelve months before it expires), or null. */
             readonly connector_deprecation?: components["schemas"]["ConnectorDeprecation"] | null;
+            /** @description Where the connector keeps the external system's credential, or null. Never the credential itself. */
+            readonly credential_ref: components["schemas"]["CredentialRef"] | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -12326,6 +12373,17 @@ export interface components {
             data: components["schemas"]["Connection"][];
             has_more: boolean;
             next_cursor?: string | null;
+        };
+        /** @description A reference to where the connector keeps the credential, never the credential: a value that looks like a secret (a PEM block, a bearer token, a JSON web token, a long random string) is refused (422 looks_like_a_secret). */
+        CredentialRefInput: {
+            /** @enum {string} */
+            store: "connector_config" | "customer_vault" | "os_keychain" | "integration_platform" | "oauth_grant" | "other";
+            /** @description The name of the entry in that store (printable text). */
+            name: string;
+            /** @description A public fingerprint: SHA256:<base64> (OpenSSH), or colon-separated hex pairs of a SHA-1 or SHA-256 digest (422 must_be_a_public_fingerprint). */
+            fingerprint?: string;
+            /** Format: date-time */
+            expires_at?: string;
         };
         /** @description No credential of the external system is accepted here (a field such as credentials is refused as unknown_field). */
         ConnectionCreate: {
@@ -12342,8 +12400,10 @@ export interface components {
             connector?: string;
             /** @description With connector: an exact version, or latest (the default): the newest stable version that is neither deprecated nor expired, resolved now. 422 unknown_version, version_expired, no_current_version or needs_connector. */
             connector_version?: string;
+            /** @description Optional: where the connector keeps the external system's credential (a reference, never the credential). */
+            credential_ref?: components["schemas"]["CredentialRefInput"] | null;
         };
-        /** @description Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), or set or clear (null) its partner listing. A disabled connection is never changed (409 invalid_state). */
+        /** @description Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), set or clear (null) its partner listing, or set or clear (null) its credential reference. A disabled connection is never changed (409 invalid_state). */
         ConnectionUpdate: {
             vendor?: string;
             display_name?: string;
@@ -12367,6 +12427,8 @@ export interface components {
             connector?: string;
             /** @description An explicit upgrade (or downgrade): an exact version, or latest resolved now. */
             connector_version?: string;
+            /** @description Set where the connector keeps the external system's credential (replacing the reference), or clear it (null). */
+            credential_ref?: components["schemas"]["CredentialRefInput"] | null;
         };
         ConnectionDisable: {
             reason: string;
@@ -12568,6 +12630,34 @@ export interface components {
             note: string;
             profile: components["schemas"]["ConnectionPartnerProfileContent"];
         };
+        /** @description Every control-number sequence of a connection's current partner profile and where it stands. */
+        ControlNumberSequences: {
+            /** @constant */
+            object: "control_number_sequences";
+            /** @description Always false: a profile has at most 20 sequences, all on one page. */
+            has_more: boolean;
+            next_cursor?: null;
+            connection_id: string;
+            /** @description The profile version whose sequence settings are shown. */
+            profile_version: number;
+            data: {
+                kind: string;
+                start: number;
+                max: number;
+                width: number;
+                prefix: string;
+                /** @description The last number allocated; null before the first allocation. */
+                last_allocated: number | null;
+                /** @description That number as sent, with prefix and width. */
+                last_number: string | null;
+                /** @description What the next allocation gives (after max, the start again). */
+                next_number: string;
+                /** @description How often the sequence passed its max and started again. */
+                wraps: number;
+                /** Format: date-time */
+                last_allocated_at: string | null;
+            }[];
+        };
         ControlNumberAllocate: {
             /** @description A sequence of the current profile. */
             kind: string;
@@ -12659,6 +12749,98 @@ export interface components {
         };
         ConnectorList: {
             data: components["schemas"]["Connector"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        /** @description One version of a template in Tubebe's own mapping library, with its reports. Nothing here is per organisation: a connection's partner profile, messages and exceptions show how it runs for you. */
+        MappingTemplate: {
+            /** @constant */
+            object: "mapping_template";
+            /** @description Its exact reference: <system>/<object>/<in|out>@<semver>. */
+            template: string;
+            /** @description Its permanent name: <system>/<object>/<in|out>. */
+            name: string;
+            version: string;
+            title: string;
+            /** @enum {string} */
+            direction: "inbound" | "outbound";
+            /** @description The Tubebe document it maps (order, invoice, ...). Clients must tolerate new values. */
+            canonical_document: string;
+            /** @description Outbound: the events that send it. */
+            triggers: string[];
+            target: {
+                standard: string;
+                document: string;
+                version?: string;
+                profile?: string;
+            };
+            deprecation: {
+                /** Format: date */
+                deprecated_on: string;
+                /** Format: date */
+                expires_on: string;
+            } | null;
+            /** @description The field map, flattened: a line field's paths carry its group with []. */
+            fields: {
+                target: string;
+                /**
+                 * @description Clients must tolerate new values.
+                 * @enum {string}
+                 */
+                disposition: "mapped" | "defaulted" | "computed" | "unsupported";
+                source: string | null;
+                /** @description The data class of what it writes (C0 to C4), or empty when not declared. */
+                class: string;
+                required: boolean;
+                code_list: string | null;
+                hook: string | null;
+                /** @description unsupported: why the target cannot carry it. */
+                reason: string | null;
+            }[];
+            code_lists: {
+                name: string;
+                description: string;
+                /** @description A partner profile may replace its entries. */
+                overridable: boolean;
+                entries: {
+                    [key: string]: string;
+                };
+            }[];
+            coverage: {
+                /** @description Canonical fields carried as they are. */
+                mapped: string[];
+                /** @description Carried, with a default when absent. */
+                defaulted: string[];
+                /** @description Carried through a reviewed code hook. */
+                computed: string[];
+                /** @description Refused when present (dropped, and listed, only under allow_partial). */
+                unsupported: string[];
+                /** @description Let through unread, each with a reason. */
+                ignored: string[];
+                /** @description Target elements written from a constant. */
+                targets_without_source: string[];
+                /** @description Compliance-critical fields deliberately not carried, each reviewed. */
+                critical_reviewed: string[];
+                not_certifiable?: string;
+            };
+            data_classes: {
+                /** @description The highest data class it can write. */
+                highest: string;
+                /** @description Targets of personal data (C3 or C4). */
+                personal: string[];
+                legal_basis?: string;
+            };
+            certification: {
+                document: string;
+                certifiable: boolean;
+                /** @description Compliance-critical fields it does not carry. */
+                missing: string[];
+                review: string[];
+                note?: string;
+            };
+        };
+        MappingTemplateList: {
+            data: components["schemas"]["MappingTemplate"][];
             has_more: boolean;
             next_cursor?: string | null;
         };
@@ -25580,6 +25762,42 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    listConnectionControlNumbers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sequences, in order of kind. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlNumberSequences"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     allocateConnectionControlNumbers: {
         parameters: {
             query?: never;
@@ -25698,6 +25916,47 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listMappingTemplates: {
+        parameters: {
+            query?: {
+                /** @description A template name (every version) or an exact name@version. */
+                template?: string;
+                /** @description A canonical document (order, invoice, ...). */
+                document?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of template versions. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingTemplateList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };

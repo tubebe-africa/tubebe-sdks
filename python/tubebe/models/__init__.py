@@ -302,6 +302,8 @@ from .contact_ref import ContactRef
 from .contact_ref_type import ContactRefType
 from .control_number_allocate import ControlNumberAllocate
 from .control_number_sequence import ControlNumberSequence
+from .control_number_sequences import ControlNumberSequences
+from .control_number_sequences_data_item import ControlNumberSequencesDataItem
 from .control_numbers import ControlNumbers
 from .control_result import ControlResult
 from .control_result_observed import ControlResultObserved
@@ -311,6 +313,10 @@ from .counterparty_summary_verification_status import (
     CounterpartySummaryVerificationStatus,
 )
 from .credential_kind import CredentialKind
+from .credential_ref import CredentialRef
+from .credential_ref_input import CredentialRefInput
+from .credential_ref_input_store import CredentialRefInputStore
+from .credential_ref_store import CredentialRefStore
 from .credit_reason_code import CreditReasonCode
 from .credit_terms import CreditTerms
 from .custodian import Custodian
@@ -671,6 +677,22 @@ from .lot_transformation_create import LotTransformationCreate
 from .lot_transformation_create_inputs_item import LotTransformationCreateInputsItem
 from .lot_transformation_create_kind import LotTransformationCreateKind
 from .lot_transformation_kind import LotTransformationKind
+from .mapping_template import MappingTemplate
+from .mapping_template_certification import MappingTemplateCertification
+from .mapping_template_code_lists_item import MappingTemplateCodeListsItem
+from .mapping_template_code_lists_item_entries import (
+    MappingTemplateCodeListsItemEntries,
+)
+from .mapping_template_coverage import MappingTemplateCoverage
+from .mapping_template_data_classes import MappingTemplateDataClasses
+from .mapping_template_deprecation_type_0 import MappingTemplateDeprecationType0
+from .mapping_template_direction import MappingTemplateDirection
+from .mapping_template_fields_item import MappingTemplateFieldsItem
+from .mapping_template_fields_item_disposition import (
+    MappingTemplateFieldsItemDisposition,
+)
+from .mapping_template_list import MappingTemplateList
+from .mapping_template_target import MappingTemplateTarget
 from .member import Member
 from .member_context import MemberContext
 from .member_identity_sync import MemberIdentitySync
@@ -1549,6 +1571,8 @@ __all__ = (
     "ContactRefType",
     "ControlNumberAllocate",
     "ControlNumberSequence",
+    "ControlNumberSequences",
+    "ControlNumberSequencesDataItem",
     "ControlNumbers",
     "ControlResult",
     "ControlResultObserved",
@@ -1556,6 +1580,10 @@ __all__ = (
     "CounterpartySummary",
     "CounterpartySummaryVerificationStatus",
     "CredentialKind",
+    "CredentialRef",
+    "CredentialRefInput",
+    "CredentialRefInputStore",
+    "CredentialRefStore",
     "CreditReasonCode",
     "CreditTerms",
     "Custodian",
@@ -1876,6 +1904,18 @@ __all__ = (
     "LotTransformationCreateInputsItem",
     "LotTransformationCreateKind",
     "LotTransformationKind",
+    "MappingTemplate",
+    "MappingTemplateCertification",
+    "MappingTemplateCodeListsItem",
+    "MappingTemplateCodeListsItemEntries",
+    "MappingTemplateCoverage",
+    "MappingTemplateDataClasses",
+    "MappingTemplateDeprecationType0",
+    "MappingTemplateDirection",
+    "MappingTemplateFieldsItem",
+    "MappingTemplateFieldsItemDisposition",
+    "MappingTemplateList",
+    "MappingTemplateTarget",
     "Member",
     "MemberContext",
     "MemberIdentitySync",

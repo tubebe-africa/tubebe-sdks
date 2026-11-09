@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from ..models.connection_certificate import ConnectionCertificate
     from ..models.connection_probation_limit import ConnectionProbationLimit
     from ..models.connector_deprecation import ConnectorDeprecation
+    from ..models.credential_ref import CredentialRef
 
 
 T = TypeVar("T", bound="Connection")
@@ -76,6 +77,8 @@ class Connection:
         | None
     )
     """ How that sync ended, as the connector reported it. """
+    credential_ref: CredentialRef | None
+    """ Where the connector keeps the external system's credential, or null. Never the credential itself. """
     created_at: datetime.datetime
     updated_at: datetime.datetime
     disabled_reason: str | Unset = UNSET
@@ -115,6 +118,7 @@ class Connection:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.connector_deprecation import ConnectorDeprecation
+        from ..models.credential_ref import CredentialRef
 
         id = self.id
 
@@ -143,6 +147,12 @@ class Connection:
             last_sync_status = self.last_sync_status
         else:
             last_sync_status = self.last_sync_status
+
+        credential_ref: dict[str, Any] | None
+        if isinstance(self.credential_ref, CredentialRef):
+            credential_ref = self.credential_ref.to_dict()
+        else:
+            credential_ref = self.credential_ref
 
         created_at = self.created_at.isoformat()
 
@@ -212,6 +222,7 @@ class Connection:
                 "status": status,
                 "last_sync_at": last_sync_at,
                 "last_sync_status": last_sync_status,
+                "credential_ref": credential_ref,
                 "created_at": created_at,
                 "updated_at": updated_at,
             }
@@ -248,6 +259,7 @@ class Connection:
             ConnectionProbationLimit,
         )
         from ..models.connector_deprecation import ConnectorDeprecation
+        from ..models.credential_ref import CredentialRef
 
         d = dict(src_dict)
         id = d.pop("id")
@@ -326,6 +338,21 @@ class Connection:
             )
 
         last_sync_status = _parse_last_sync_status(d.pop("last_sync_status"))
+
+        def _parse_credential_ref(data: object) -> CredentialRef | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                credential_ref_type_0 = CredentialRef.from_dict(data)
+
+                return credential_ref_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CredentialRef | None, data)
+
+        credential_ref = _parse_credential_ref(d.pop("credential_ref"))
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
@@ -437,6 +464,7 @@ class Connection:
             status=status,
             last_sync_at=last_sync_at,
             last_sync_status=last_sync_status,
+            credential_ref=credential_ref,
             created_at=created_at,
             updated_at=updated_at,
             disabled_reason=disabled_reason,

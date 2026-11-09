@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from typing_extensions import Self
@@ -13,6 +13,10 @@ from ..models.connection_create_system_type import (
     check_connection_create_system_type,
 )
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.credential_ref_input import CredentialRefInput
+
 
 T = TypeVar("T", bound="ConnectionCreate")
 
@@ -35,8 +39,13 @@ class ConnectionCreate:
     """ With connector: an exact version, or latest (the default): the newest stable version that is neither
     deprecated nor expired, resolved now. 422 unknown_version, version_expired, no_current_version or
     needs_connector. """
+    credential_ref: CredentialRefInput | None | Unset = UNSET
+    """ Optional: where the connector keeps the external system's credential (a reference, never the credential).
+    """
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.credential_ref_input import CredentialRefInput
+
         system_type: str = self.system_type
 
         vendor = self.vendor
@@ -53,6 +62,14 @@ class ConnectionCreate:
 
         connector_version = self.connector_version
 
+        credential_ref: dict[str, Any] | None | Unset
+        if isinstance(self.credential_ref, Unset):
+            credential_ref = UNSET
+        elif isinstance(self.credential_ref, CredentialRefInput):
+            credential_ref = self.credential_ref.to_dict()
+        else:
+            credential_ref = self.credential_ref
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -68,11 +85,15 @@ class ConnectionCreate:
             field_dict["connector"] = connector
         if connector_version is not UNSET:
             field_dict["connector_version"] = connector_version
+        if credential_ref is not UNSET:
+            field_dict["credential_ref"] = credential_ref
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.credential_ref_input import CredentialRefInput
+
         d = dict(src_dict)
         system_type = check_connection_create_system_type(d.pop("system_type"))
 
@@ -95,6 +116,23 @@ class ConnectionCreate:
 
         connector_version = d.pop("connector_version", UNSET)
 
+        def _parse_credential_ref(data: object) -> CredentialRefInput | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                credential_ref_type_0 = CredentialRefInput.from_dict(data)
+
+                return credential_ref_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(CredentialRefInput | None | Unset, data)
+
+        credential_ref = _parse_credential_ref(d.pop("credential_ref", UNSET))
+
         connection_create = cls(
             system_type=system_type,
             vendor=vendor,
@@ -102,6 +140,7 @@ class ConnectionCreate:
             partner_listing_id=partner_listing_id,
             connector=connector,
             connector_version=connector_version,
+            credential_ref=credential_ref,
         )
 
         return connection_create

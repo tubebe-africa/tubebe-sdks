@@ -75,7 +75,8 @@ def sync_detailed(
     if_match: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Connection]:
-    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing or
+    credential reference
 
      While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
     answers 404 exactly as an unknown path (text, not a problem).
@@ -85,8 +86,9 @@ def sync_detailed(
         if_match (str | Unset):
         tubebe_version (str | Unset):
         body (ConnectionUpdate): Rename it, pause or resume it, record its last sync (last_sync_at
-            and last_sync_status together), or set or clear (null) its partner listing. A disabled
-            connection is never changed (409 invalid_state).
+            and last_sync_status together), set or clear (null) its partner listing, or set or clear
+            (null) its credential reference. A disabled connection is never changed (409
+            invalid_state).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -118,7 +120,8 @@ def sync(
     if_match: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Connection | None:
-    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing or
+    credential reference
 
      While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
     answers 404 exactly as an unknown path (text, not a problem).
@@ -128,8 +131,9 @@ def sync(
         if_match (str | Unset):
         tubebe_version (str | Unset):
         body (ConnectionUpdate): Rename it, pause or resume it, record its last sync (last_sync_at
-            and last_sync_status together), or set or clear (null) its partner listing. A disabled
-            connection is never changed (409 invalid_state).
+            and last_sync_status together), set or clear (null) its partner listing, or set or clear
+            (null) its credential reference. A disabled connection is never changed (409
+            invalid_state).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -156,7 +160,8 @@ async def asyncio_detailed(
     if_match: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Connection]:
-    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing or
+    credential reference
 
      While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
     answers 404 exactly as an unknown path (text, not a problem).
@@ -166,8 +171,9 @@ async def asyncio_detailed(
         if_match (str | Unset):
         tubebe_version (str | Unset):
         body (ConnectionUpdate): Rename it, pause or resume it, record its last sync (last_sync_at
-            and last_sync_status together), or set or clear (null) its partner listing. A disabled
-            connection is never changed (409 invalid_state).
+            and last_sync_status together), set or clear (null) its partner listing, or set or clear
+            (null) its credential reference. A disabled connection is never changed (409
+            invalid_state).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -197,7 +203,8 @@ async def asyncio(
     if_match: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Connection | None:
-    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing
+    """Rename, pause or resume a connection, record its last sync, or set or clear its partner listing or
+    credential reference
 
      While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation
     answers 404 exactly as an unknown path (text, not a problem).
@@ -207,8 +214,9 @@ async def asyncio(
         if_match (str | Unset):
         tubebe_version (str | Unset):
         body (ConnectionUpdate): Rename it, pause or resume it, record its last sync (last_sync_at
-            and last_sync_status together), or set or clear (null) its partner listing. A disabled
-            connection is never changed (409 invalid_state).
+            and last_sync_status together), set or clear (null) its partner listing, or set or clear
+            (null) its credential reference. A disabled connection is never changed (409
+            invalid_state).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
