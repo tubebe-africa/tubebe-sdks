@@ -7954,7 +7954,8 @@
        "tubebe_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
        "gln": "6164001000017",
        "gtin": "06141411234567",
-       "note": "sample"
+       "note": "sample",
+       "individual_name_consent": true
       }
      ],
      "locations": [
@@ -7963,7 +7964,8 @@
        "tubebe_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
        "gln": "6164001000017",
        "gtin": "06141411234567",
-       "note": "sample"
+       "note": "sample",
+       "individual_name_consent": true
       }
      ],
      "products": [
@@ -7972,7 +7974,8 @@
        "tubebe_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
        "gln": "6164001000017",
        "gtin": "06141411234567",
-       "note": "sample"
+       "note": "sample",
+       "individual_name_consent": true
       }
      ],
      "splitting": {

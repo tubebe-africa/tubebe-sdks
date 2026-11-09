@@ -22967,6 +22967,20 @@ components:
           x-tubebe-class: C2
           $ref: '#/components/schemas/CounterpartySummary'
           description: The buyer by name. In API responses; events carry buyer_id only.
+        seller_tax_id:
+          x-tubebe-class: C2
+          x-tubebe-class-individual: C3
+          type: string
+          readOnly: true
+          pattern: ^[A-Z][0-9]{9}[A-Z]$
+          description: 'The seller''s KRA PIN, fixed when the invoice or credit note was issued (a tax invoice prints it by law), as it was then: a later change of the seller''s PIN does not change it. Only in the answer about this one invoice (GET /invoices/{invoice_id}, and the invoice that issue and void return) to its seller and its buyer: never in GET /invoices, in events (/events and webhooks), in shared reads (/shared/invoices) or to an AI agent credential. Absent on a draft, on an invoice issued before the PINs were fixed, and when the seller has no PIN. A company''s (P-prefixed) PIN is C2; an individual''s or a sole trader''s (A-prefixed) is C3 personal data.'
+        buyer_tax_id:
+          x-tubebe-class: C2
+          x-tubebe-class-individual: C3
+          type: string
+          readOnly: true
+          pattern: ^[A-Z][0-9]{9}[A-Z]$
+          description: The buyer's KRA PIN, fixed at issue as seller_tax_id and returned on the same terms. Absent when the buyer has no PIN.
         order_ids:
           x-tubebe-class: C2
           type: array
@@ -40520,6 +40534,10 @@ components:
           x-tubebe-class: C2
           type: string
           maxLength: 200
+        individual_name_consent:
+          x-tubebe-class: C2
+          type: boolean
+          description: 'Parties only, with tubebe_id (422 otherwise): the organisation records that it has the consent of this party, an individual or a sole trader, to put its name (C3 personal data) in the partner''s documents. The mapping engine renders such a party only when this is true; false or absent refuses the document with individual_party_not_consented (Go, TypeScript and Python engines alike).'
     ControlNumberSequence:
       type: object
       additionalProperties: false

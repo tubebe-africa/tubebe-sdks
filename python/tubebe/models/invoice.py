@@ -78,6 +78,16 @@ class Invoice:
     GET /organizations/{organization_id} returns for a counterparty, so it never shows more than that profile (no
     tax PIN, registration number, GLN, address or contact). The names are withheld from AI agent credentials (agent
     projection; a sole trader's name is personal data). Your own organisation appears the same way. """
+    seller_tax_id: str | Unset = UNSET
+    """ The seller's KRA PIN, fixed when the invoice or credit note was issued (a tax invoice prints it by law), as
+    it was then: a later change of the seller's PIN does not change it. Only in the answer about this one invoice
+    (GET /invoices/{invoice_id}, and the invoice that issue and void return) to its seller and its buyer: never in
+    GET /invoices, in events (/events and webhooks), in shared reads (/shared/invoices) or to an AI agent
+    credential. Absent on a draft, on an invoice issued before the PINs were fixed, and when the seller has no PIN.
+    A company's (P-prefixed) PIN is C2; an individual's or a sole trader's (A-prefixed) is C3 personal data. """
+    buyer_tax_id: str | Unset = UNSET
+    """ The buyer's KRA PIN, fixed at issue as seller_tax_id and returned on the same terms. Absent when the buyer
+    has no PIN. """
     order_ids: list[str] | Unset = UNSET
     trade_ids: list[str] | Unset = UNSET
     """ The trades invoiced; a credit note without orders carries its invoice's. """
@@ -188,6 +198,10 @@ class Invoice:
         buyer: dict[str, Any] | Unset = UNSET
         if not isinstance(self.buyer, Unset):
             buyer = self.buyer.to_dict()
+
+        seller_tax_id = self.seller_tax_id
+
+        buyer_tax_id = self.buyer_tax_id
 
         order_ids: list[str] | Unset = UNSET
         if not isinstance(self.order_ids, Unset):
@@ -351,6 +365,10 @@ class Invoice:
             field_dict["seller"] = seller
         if buyer is not UNSET:
             field_dict["buyer"] = buyer
+        if seller_tax_id is not UNSET:
+            field_dict["seller_tax_id"] = seller_tax_id
+        if buyer_tax_id is not UNSET:
+            field_dict["buyer_tax_id"] = buyer_tax_id
         if order_ids is not UNSET:
             field_dict["order_ids"] = order_ids
         if trade_ids is not UNSET:
@@ -484,6 +502,10 @@ class Invoice:
             buyer = UNSET
         else:
             buyer = CounterpartySummary.from_dict(_buyer)
+
+        seller_tax_id = d.pop("seller_tax_id", UNSET)
+
+        buyer_tax_id = d.pop("buyer_tax_id", UNSET)
 
         order_ids = cast(list[str], d.pop("order_ids", UNSET))
 
@@ -740,6 +762,8 @@ class Invoice:
             number=number,
             seller=seller,
             buyer=buyer,
+            seller_tax_id=seller_tax_id,
+            buyer_tax_id=buyer_tax_id,
             order_ids=order_ids,
             trade_ids=trade_ids,
             prices_include_tax=prices_include_tax,

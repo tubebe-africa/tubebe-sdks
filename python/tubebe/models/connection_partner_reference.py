@@ -24,6 +24,11 @@ class ConnectionPartnerReference:
     gtin: str | Unset = UNSET
     """ Products. """
     note: str | Unset = UNSET
+    individual_name_consent: bool | Unset = UNSET
+    """ Parties only, with tubebe_id (422 otherwise): the organisation records that it has the consent of this
+    party, an individual or a sole trader, to put its name (C3 personal data) in the partner's documents. The
+    mapping engine renders such a party only when this is true; false or absent refuses the document with
+    individual_party_not_consented (Go, TypeScript and Python engines alike). """
 
     def to_dict(self) -> dict[str, Any]:
         partner_ref = self.partner_ref
@@ -35,6 +40,8 @@ class ConnectionPartnerReference:
         gtin = self.gtin
 
         note = self.note
+
+        individual_name_consent = self.individual_name_consent
 
         field_dict: dict[str, Any] = {}
 
@@ -51,6 +58,8 @@ class ConnectionPartnerReference:
             field_dict["gtin"] = gtin
         if note is not UNSET:
             field_dict["note"] = note
+        if individual_name_consent is not UNSET:
+            field_dict["individual_name_consent"] = individual_name_consent
 
         return field_dict
 
@@ -67,12 +76,15 @@ class ConnectionPartnerReference:
 
         note = d.pop("note", UNSET)
 
+        individual_name_consent = d.pop("individual_name_consent", UNSET)
+
         connection_partner_reference = cls(
             partner_ref=partner_ref,
             tubebe_id=tubebe_id,
             gln=gln,
             gtin=gtin,
             note=note,
+            individual_name_consent=individual_name_consent,
         )
 
         return connection_partner_reference

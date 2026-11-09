@@ -6665,6 +6665,10 @@ export interface components {
             seller?: components["schemas"]["CounterpartySummary"];
             /** @description The buyer by name. In API responses; events carry buyer_id only. */
             buyer?: components["schemas"]["CounterpartySummary"];
+            /** @description The seller's KRA PIN, fixed when the invoice or credit note was issued (a tax invoice prints it by law), as it was then: a later change of the seller's PIN does not change it. Only in the answer about this one invoice (GET /invoices/{invoice_id}, and the invoice that issue and void return) to its seller and its buyer: never in GET /invoices, in events (/events and webhooks), in shared reads (/shared/invoices) or to an AI agent credential. Absent on a draft, on an invoice issued before the PINs were fixed, and when the seller has no PIN. A company's (P-prefixed) PIN is C2; an individual's or a sole trader's (A-prefixed) is C3 personal data. */
+            readonly seller_tax_id?: string;
+            /** @description The buyer's KRA PIN, fixed at issue as seller_tax_id and returned on the same terms. Absent when the buyer has no PIN. */
+            readonly buyer_tax_id?: string;
             order_ids?: string[];
             /** @description The trades invoiced; a credit note without orders carries its invoice's. */
             readonly trade_ids?: string[];
@@ -12550,6 +12554,8 @@ export interface components {
             /** @description Products. */
             gtin?: string;
             note?: string;
+            /** @description Parties only, with tubebe_id (422 otherwise): the organisation records that it has the consent of this party, an individual or a sole trader, to put its name (C3 personal data) in the partner's documents. The mapping engine renders such a party only when this is true; false or absent refuses the document with individual_party_not_consented (Go, TypeScript and Python engines alike). */
+            individual_name_consent?: boolean;
         };
         ControlNumberSequence: {
             /** @description The first number (default 1). */
