@@ -4761,6 +4761,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/integration-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Messages your connectors handled, by connection, state, request, correlation, trade, event or document number
+         * @description Newest last. Each message without its attempts (GET one message for those). While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listIntegrationMessages"];
+        put?: never;
+        /**
+         * Record a message a connector handled (its SHA-256, never its content)
+         * @description Idempotent by connection and external_id: the first call creates the message (201), later ones bring it up to date (200). The same external_id in the other direction is 409 direction_mismatch. A contained connection records nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["recordIntegrationMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integration-messages/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A message with every attempt
+         * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getIntegrationMessage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integration-messages/{message_id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record an attempt at a message, per back end it reached
+         * @description A succeeded attempt marks a failed message applied (inbound) or delivered (outbound); a failed or retrying one marks it failed; a failed attempt with final true dead-letters it and raises the integration exception connector_unavailable (emits integration_exception.raised), once. A contained connection records nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["recordIntegrationMessageAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integration-messages/{message_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a message to be run again, with a reason
+         * @description The connector finds replay requests with GET /integration-messages?state=replay_requested and runs them from its stored message with the pinned template; idempotency keys make a re-apply safe. Who asked, why and when are kept. 409 invalid_state while a replay is already requested. A contained connection records nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["requestIntegrationMessageReplay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integration-exceptions": {
         parameters: {
             query?: never;
@@ -7603,6 +7693,7 @@ export interface components {
             /** @description The order line this reservation holds stock for: set when an acceptance reserves its accepted lines (follows_order); null for a reservation you make yourself. */
             readonly order_line_id?: string | null;
             readonly trade_id?: string | null;
+            origin?: components["schemas"]["ObjectOrigin"];
             /** @description Made when the order was accepted (reserve_from_location_id, or automatic acceptance): what remains is released automatically if the order is cancelled or its remainder closed. Dispatching a shipment of the order from this outlet fulfils it by despatch line, at most what remains (only where Tubebe is the outlet's stock of record): nothing you fulfilled yourself is consumed twice. */
             readonly follows_order?: boolean;
             operation_id: string;
@@ -12137,6 +12228,16 @@ export interface components {
             connector?: string | null;
             /** @description The connector version it runs: set on create (an exact version, or latest resolved then) and changed only by an explicit upgrade (PATCH). A running connection never moves to a newer version by itself. */
             connector_version?: string | null;
+            /**
+             * Format: date-time
+             * @description Present while Tubebe security contains the connection: every write naming it in Tubebe-Connection, every message, attempt and exception recorded on it, and every change to it is refused (403 connection_contained). Reads stay open.
+             */
+            readonly contained_at?: string;
+            /**
+             * Format: date-time
+             * @description A new connection is on probation for its first 30 days: writes through it run at a lower limit (429 probation_rate_limited, the detail says when to retry). Null for none.
+             */
+            readonly probation_until?: string | null;
             /** @description The notice of a deprecated pinned version (at least twelve months before it expires), or null. */
             readonly connector_deprecation?: components["schemas"]["ConnectorDeprecation"] | null;
             /** Format: date-time */
@@ -12280,12 +12381,25 @@ export interface components {
             health: {
                 /** @enum {string} */
                 status: "active" | "paused" | "disabled";
+                contained: boolean;
+                /** Format: date-time */
+                probation_until: string | null;
                 /** Format: date-time */
                 last_sync_at: string | null;
                 /** @enum {string|null} */
                 last_sync_status: "succeeded" | "partial" | "failed" | null;
                 /** @description Integration exceptions open or retrying. */
                 open_exceptions: number;
+                /** @description Messages received, parsed or mapped and not yet done (the queue depth). */
+                pending_messages: number;
+                failed_messages: number;
+                dead_letters: number;
+                /**
+                 * Format: date-time
+                 * @description When a message was last applied or delivered.
+                 */
+                last_success_at: string | null;
+                replays_requested: number;
             };
         };
         /** @description A catalogued connector at one version: its declared capability manifest, which says what it does and does not do. Nothing here is a measured claim; a connection's measured latency and uptime are in GET /connections/{id}/capabilities. The connector name is permanent and never reused. */
@@ -12360,6 +12474,136 @@ export interface components {
             data: components["schemas"]["Connector"][];
             has_more: boolean;
             next_cursor?: string | null;
+        };
+        /** @description One attempt at one back end (an event sent to several back ends has one attempt per back end). */
+        IntegrationMessageAttempt: {
+            number: number;
+            /** @description What the attempt reached: the external system's endpoint or the Tubebe operation. */
+            backend: string;
+            /** @description The adapter and its version, for example erpnext@1.0.0. */
+            adapter: string | null;
+            template: string | null;
+            request_id: string | null;
+            /** Format: date-time */
+            started_at: string;
+            latency_ms: number;
+            /** @enum {string} */
+            outcome: "succeeded" | "failed" | "retrying";
+            problem: {
+                code: string;
+                /**
+                 * @description Whose fault it was.
+                 * @enum {string}
+                 */
+                source: "tubebe" | "connection" | "source_system";
+                source_code: string | null;
+                detail: string | null;
+            } | null;
+            /** Format: date-time */
+            recorded_at: string;
+        };
+        /** @description A message a connector handled (an event it delivered, a source record it applied), recorded by the connector wherever it runs, by its own ID per connection. Its content is never stored: its SHA-256 and size only. The state is the connector's (received, parsed, mapped, applied, delivered, skipped, failed), or Tubebe's: dead_lettered after a final failed attempt, replay_requested after a replay request. */
+        IntegrationMessage: {
+            readonly id: string;
+            /** @constant */
+            object: "integration_message";
+            connection_id: string;
+            /** @description The connector's own ID of the message: an event ID, or a source record with its version. */
+            external_id: string;
+            /** @enum {string} */
+            direction: "inbound" | "outbound";
+            /** @description The mapping template and version it used. */
+            template: string | null;
+            /** @enum {string|null} */
+            document_type: "order" | "order_response" | "despatch_advice" | "receipt_advice" | "invoice" | "credit_note" | "product" | "offer" | "stock" | "shipment" | "delivery" | "other" | null;
+            /** @description The business document's number: a PO, despatch or invoice number. */
+            document_number: string | null;
+            partner: string | null;
+            /** @description The Tubebe API request that caused it or that it made. */
+            request_id: string | null;
+            /** @description The tubebecorrelationid of the event behind it. */
+            correlation_id: string | null;
+            trade_id: string | null;
+            event_id: string | null;
+            sha256: string;
+            size_bytes: number | null;
+            /**
+             * @description Clients must tolerate new values.
+             * @enum {string}
+             */
+            state: "received" | "parsed" | "mapped" | "applied" | "delivered" | "skipped" | "failed" | "dead_lettered" | "replay_requested";
+            attempts: number;
+            /** @description The fields left out under allow_partial, exactly. */
+            dropped_fields: string[];
+            last_error: string | null;
+            /** @description The integration exception its dead letter raised. */
+            exception_id: string | null;
+            replay_reason: string | null;
+            /** @description Who asked for the replay: a membership ID, or the client of a connector. */
+            replay_requested_by: string | null;
+            /** Format: date-time */
+            replay_requested_at: string | null;
+            /** @description Every attempt, in order: present on a single message, not in lists. */
+            attempt_list?: components["schemas"]["IntegrationMessageAttempt"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        IntegrationMessageList: {
+            data: components["schemas"]["IntegrationMessage"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        /** @description The same external_id on the same connection updates the message (200), so a connector may record each step. */
+        IntegrationMessageCreate: {
+            connection_id: string;
+            external_id: string;
+            /** @enum {string} */
+            direction: "inbound" | "outbound";
+            template?: string;
+            /** @enum {string} */
+            document_type?: "order" | "order_response" | "despatch_advice" | "receipt_advice" | "invoice" | "credit_note" | "product" | "offer" | "stock" | "shipment" | "delivery" | "other";
+            document_number?: string;
+            partner?: string;
+            request_id?: string;
+            correlation_id?: string;
+            trade_id?: string;
+            event_id?: string;
+            /** @description Of the message content, which Tubebe never receives. */
+            sha256: string;
+            size_bytes?: number;
+            /**
+             * @description dead_lettered and replay_requested are Tubebe's: set by a final attempt and a replay request.
+             * @enum {string}
+             */
+            state: "received" | "parsed" | "mapped" | "applied" | "delivered" | "skipped" | "failed";
+            dropped_fields?: string[];
+            last_error?: string;
+        };
+        /** @description A failed or retrying attempt names its problem (required_unless_succeeded). final: true on a failed attempt dead-letters the message and raises the integration exception connector_unavailable, once. */
+        IntegrationMessageAttemptCreate: {
+            backend: string;
+            adapter?: string;
+            template?: string;
+            request_id?: string;
+            /** Format: date-time */
+            started_at: string;
+            latency_ms: number;
+            /** @enum {string} */
+            outcome: "succeeded" | "failed" | "retrying";
+            /** @description The connector gives up: the message is dead-lettered. */
+            final?: boolean;
+            problem?: {
+                code: string;
+                /** @enum {string} */
+                source: "tubebe" | "connection" | "source_system";
+                source_code?: string;
+                detail?: string;
+            };
+        };
+        IntegrationMessageReplay: {
+            reason: string;
         };
         /** @description The connector's own stored message, by its ID and SHA-256 (lowercase hex). Never the content. */
         IntegrationMessageRef: {
@@ -12633,7 +12877,7 @@ export interface components {
         IdempotencyKey: string;
         /** @description ETag of the version being updated (optimistic concurrency). */
         IfMatch: string;
-        /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+        /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
         TubebeConnection: string;
         /** @description The ID of an approved approval for this exact call. Required when the organisation's approval policy, or the AI Action Class rules for an agent credential, require an approval (otherwise 403 approval_required); used once. A sent header is always checked, even when not required; it is refused with 409 approval_quorum_insufficient when the policy now asks for more approvers for this call than approved it. */
         TubebeApproval: string;
@@ -13159,7 +13403,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -13205,7 +13449,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -13286,7 +13530,7 @@ export interface operations {
             header?: {
                 /** @description ETag of the version being updated (optimistic concurrency). */
                 "If-Match"?: components["parameters"]["IfMatch"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -13984,7 +14228,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -16290,7 +16534,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -16388,7 +16632,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -16515,6 +16759,8 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
+                "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
@@ -17251,7 +17497,7 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. */
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
                 "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
@@ -25093,6 +25339,235 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listIntegrationMessages: {
+        parameters: {
+            query?: {
+                connection_id?: string;
+                state?: "received" | "parsed" | "mapped" | "applied" | "delivered" | "skipped" | "failed" | "dead_lettered" | "replay_requested";
+                request_id?: string;
+                correlation_id?: string;
+                trade_id?: string;
+                event_id?: string;
+                document_number?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of messages. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationMessageList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    recordIntegrationMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationMessageCreate"];
+            };
+        };
+        responses: {
+            /** @description Brought up to date (the same external_id was recorded before). */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationMessage"];
+                };
+            };
+            /** @description Recorded. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationMessage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getIntegrationMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationMessage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    recordIntegrationMessageAttempt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationMessageAttemptCreate"];
+            };
+        };
+        responses: {
+            /** @description Recorded; the message with every attempt. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationMessage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    requestIntegrationMessageReplay: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationMessageReplay"];
+            };
+        };
+        responses: {
+            /** @description Replay requested. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationMessage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };

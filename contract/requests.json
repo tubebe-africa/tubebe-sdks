@@ -2547,6 +2547,7 @@
     "path": {},
     "query": {},
     "header": {
+     "Tubebe-Connection": "con_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
      "Tubebe-Version": "2026-10-01"
     }
    },
@@ -7893,6 +7894,150 @@
     "header": {
      "Tubebe-Version": "2026-10-01"
     }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listIntegrationMessages",
+   "method": "GET",
+   "path": "/integration-messages",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {
+     "connection_id": "sample",
+     "state": "received",
+     "request_id": "sample",
+     "correlation_id": "sample",
+     "trade_id": "trd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "event_id": "evt_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "document_number": "sample",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "recordIntegrationMessage",
+   "method": "POST",
+   "path": "/integration-messages",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "connection_id": "con_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "external_id": "sample",
+    "direction": "inbound",
+    "template": "sample",
+    "document_type": "order",
+    "document_number": "sample",
+    "partner": "sample",
+    "request_id": "sample",
+    "correlation_id": "sample",
+    "trade_id": "trd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "event_id": "evt_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "size_bytes": 1,
+    "state": "received",
+    "dropped_fields": [
+     "sample"
+    ],
+    "last_error": "sample"
+   },
+   "success": [
+    200,
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getIntegrationMessage",
+   "method": "GET",
+   "path": "/integration-messages/{message_id}",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "message_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "recordIntegrationMessageAttempt",
+   "method": "POST",
+   "path": "/integration-messages/{message_id}/attempts",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "message_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "backend": "sample",
+    "adapter": "sample",
+    "template": "sample",
+    "request_id": "sample",
+    "started_at": "2026-10-01T08:30:00Z",
+    "latency_ms": 1,
+    "outcome": "succeeded",
+    "final": true,
+    "problem": {
+     "code": "sample",
+     "source": "tubebe",
+     "source_code": "sample",
+     "detail": "sample"
+    }
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "requestIntegrationMessageReplay",
+   "method": "POST",
+   "path": "/integration-messages/{message_id}/replay",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "message_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "reason": "sample"
    },
    "success": [
     200

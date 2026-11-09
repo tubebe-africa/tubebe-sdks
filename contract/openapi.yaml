@@ -5501,6 +5501,7 @@ paths:
             - inventory:write
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeConnection'
         - $ref: '#/components/parameters/TubebeVersion'
       requestBody:
         required: true
@@ -17384,6 +17385,361 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /integration-messages:
+    get:
+      operationId: listIntegrationMessages
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: Messages your connectors handled, by connection, state, request, correlation, trade, event or document number
+      description: Newest last. Each message without its attempts (GET one message for those). While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - name: connection_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+            enum:
+              - received
+              - parsed
+              - mapped
+              - applied
+              - delivered
+              - skipped
+              - failed
+              - dead_lettered
+              - replay_requested
+        - name: request_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: correlation_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: trade_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+        - name: event_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+        - name: document_number
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of messages.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationMessageList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: recordIntegrationMessage
+      x-tubebe-action-class: a1
+      x-tubebe-flag: connector_kit_enabled
+      summary: Record a message a connector handled (its SHA-256, never its content)
+      description: 'Idempotent by connection and external_id: the first call creates the message (201), later ones bring it up to date (200). The same external_id in the other direction is 409 direction_mismatch. A contained connection records nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationMessageCreate'
+      responses:
+        '200':
+          description: Brought up to date (the same external_id was recorded before).
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationMessage'
+        '201':
+          description: Recorded.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /integration-messages/{message_id}:
+    parameters:
+      - name: message_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getIntegrationMessage
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: A message with every attempt
+      description: While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The message.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /integration-messages/{message_id}/attempts:
+    parameters:
+      - name: message_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: recordIntegrationMessageAttempt
+      x-tubebe-action-class: a1
+      x-tubebe-flag: connector_kit_enabled
+      summary: Record an attempt at a message, per back end it reached
+      description: A succeeded attempt marks a failed message applied (inbound) or delivered (outbound); a failed or retrying one marks it failed; a failed attempt with final true dead-letters it and raises the integration exception connector_unavailable (emits integration_exception.raised), once. A contained connection records nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationMessageAttemptCreate'
+      responses:
+        '201':
+          description: Recorded; the message with every attempt.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /integration-messages/{message_id}/replay:
+    parameters:
+      - name: message_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: requestIntegrationMessageReplay
+      x-tubebe-action-class: a1
+      x-tubebe-flag: connector_kit_enabled
+      summary: Ask for a message to be run again, with a reason
+      description: The connector finds replay requests with GET /integration-messages?state=replay_requested and runs them from its stored message with the pinned template; idempotency keys make a re-apply safe. Who asked, why and when are kept. 409 invalid_state while a replay is already requested. A contained connection records nothing (403 connection_contained); a disabled one answers 409 invalid_state. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationMessageReplay'
+      responses:
+        '200':
+          description: Replay requested.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /integration-exceptions:
     get:
       operationId: listIntegrationExceptions
@@ -17818,7 +18174,7 @@ components:
       x-tubebe-class: C2
       in: header
       required: false
-      description: 'The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system''s values (`source_values`) or an external stock of record''s opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored.'
+      description: 'The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system''s values (`source_values`) or an external stock of record''s opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited).'
       schema:
         type: string
         maxLength: 64
@@ -25267,6 +25623,9 @@ components:
             - 'null'
           pattern: ^trd_[0-9A-HJKMNP-TV-Z]{26}$
           readOnly: true
+        origin:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/ObjectOrigin'
         follows_order:
           x-tubebe-class: C2
           type: boolean
@@ -39166,6 +39525,20 @@ components:
             - 'null'
           pattern: ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$
           description: 'The connector version it runs: set on create (an exact version, or latest resolved then) and changed only by an explicit upgrade (PATCH). A running connection never moves to a newer version by itself.'
+        contained_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+          description: 'Present while Tubebe security contains the connection: every write naming it in Tubebe-Connection, every message, attempt and exception recorded on it, and every change to it is refused (403 connection_contained). Reads stay open.'
+        probation_until:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          readOnly: true
+          description: 'A new connection is on probation for its first 30 days: writes through it run at a lower limit (429 probation_rate_limited, the detail says when to retry). Null for none.'
         connector_deprecation:
           x-tubebe-class: C2
           readOnly: true
@@ -39590,9 +39963,16 @@ components:
           type: object
           required:
             - status
+            - contained
+            - probation_until
             - last_sync_at
             - last_sync_status
             - open_exceptions
+            - pending_messages
+            - failed_messages
+            - dead_letters
+            - last_success_at
+            - replays_requested
           properties:
             status:
               x-tubebe-class: C2
@@ -39601,6 +39981,15 @@ components:
                 - active
                 - paused
                 - disabled
+            contained:
+              x-tubebe-class: C2
+              type: boolean
+            probation_until:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+              format: date-time
             last_sync_at:
               x-tubebe-class: C2
               type:
@@ -39621,6 +40010,26 @@ components:
               x-tubebe-class: C2
               type: integer
               description: Integration exceptions open or retrying.
+            pending_messages:
+              x-tubebe-class: C2
+              type: integer
+              description: Messages received, parsed or mapped and not yet done (the queue depth).
+            failed_messages:
+              x-tubebe-class: C2
+              type: integer
+            dead_letters:
+              x-tubebe-class: C2
+              type: integer
+            last_success_at:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+              format: date-time
+              description: When a message was last applied or delivered.
+            replays_requested:
+              x-tubebe-class: C2
+              type: integer
     Connector:
       type: object
       description: 'A catalogued connector at one version: its declared capability manifest, which says what it does and does not do. Nothing here is a measured claim; a connection''s measured latency and uptime are in GET /connections/{id}/capabilities. The connector name is permanent and never reused.'
@@ -39845,6 +40254,491 @@ components:
           type:
             - string
             - 'null'
+    IntegrationMessageAttempt:
+      type: object
+      description: One attempt at one back end (an event sent to several back ends has one attempt per back end).
+      required:
+        - number
+        - backend
+        - adapter
+        - template
+        - request_id
+        - started_at
+        - latency_ms
+        - outcome
+        - problem
+        - recorded_at
+      properties:
+        number:
+          x-tubebe-class: C2
+          type: integer
+        backend:
+          x-tubebe-class: C2
+          type: string
+          description: 'What the attempt reached: the external system''s endpoint or the Tubebe operation.'
+        adapter:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The adapter and its version, for example erpnext@1.0.0.
+        template:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        request_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        started_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        latency_ms:
+          x-tubebe-class: C2
+          type: integer
+        outcome:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - succeeded
+            - failed
+            - retrying
+        problem:
+          x-tubebe-class: C2
+          oneOf:
+            - type: object
+              required:
+                - code
+                - source
+                - source_code
+                - detail
+              properties:
+                code:
+                  x-tubebe-class: C2
+                  type: string
+                source:
+                  x-tubebe-class: C2
+                  type: string
+                  enum:
+                    - tubebe
+                    - connection
+                    - source_system
+                  description: Whose fault it was.
+                source_code:
+                  x-tubebe-class: C2
+                  type:
+                    - string
+                    - 'null'
+                detail:
+                  x-tubebe-class: C2
+                  type:
+                    - string
+                    - 'null'
+            - type: 'null'
+        recorded_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    IntegrationMessage:
+      type: object
+      description: 'A message a connector handled (an event it delivered, a source record it applied), recorded by the connector wherever it runs, by its own ID per connection. Its content is never stored: its SHA-256 and size only. The state is the connector''s (received, parsed, mapped, applied, delivered, skipped, failed), or Tubebe''s: dead_lettered after a final failed attempt, replay_requested after a replay request.'
+      required:
+        - id
+        - object
+        - connection_id
+        - external_id
+        - direction
+        - template
+        - document_type
+        - document_number
+        - partner
+        - request_id
+        - correlation_id
+        - trade_id
+        - event_id
+        - sha256
+        - size_bytes
+        - state
+        - attempts
+        - dropped_fields
+        - last_error
+        - exception_id
+        - replay_reason
+        - replay_requested_by
+        - replay_requested_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^imsg_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: integration_message
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        external_id:
+          x-tubebe-class: C2
+          type: string
+          description: 'The connector''s own ID of the message: an event ID, or a source record with its version.'
+        direction:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - inbound
+            - outbound
+        template:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The mapping template and version it used.
+        document_type:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          enum:
+            - order
+            - order_response
+            - despatch_advice
+            - receipt_advice
+            - invoice
+            - credit_note
+            - product
+            - offer
+            - stock
+            - shipment
+            - delivery
+            - other
+            - null
+        document_number:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: 'The business document''s number: a PO, despatch or invoice number.'
+        partner:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        request_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The Tubebe API request that caused it or that it made.
+        correlation_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The tubebecorrelationid of the event behind it.
+        trade_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^trd_[0-9A-HJKMNP-TV-Z]{26}$
+        event_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^evt_[0-9A-HJKMNP-TV-Z]{26}$
+        sha256:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        size_bytes:
+          x-tubebe-class: C2
+          type:
+            - integer
+            - 'null'
+        state:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - received
+            - parsed
+            - mapped
+            - applied
+            - delivered
+            - skipped
+            - failed
+            - dead_lettered
+            - replay_requested
+          description: Clients must tolerate new values.
+        attempts:
+          x-tubebe-class: C2
+          type: integer
+        dropped_fields:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: string
+          description: The fields left out under allow_partial, exactly.
+        last_error:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        exception_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The integration exception its dead letter raised.
+        replay_reason:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        replay_requested_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: 'Who asked for the replay: a membership ID, or the client of a connector.'
+        replay_requested_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        attempt_list:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationMessageAttempt'
+          description: 'Every attempt, in order: present on a single message, not in lists.'
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+    IntegrationMessageList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationMessage'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    IntegrationMessageCreate:
+      type: object
+      required:
+        - connection_id
+        - external_id
+        - direction
+        - sha256
+        - state
+      additionalProperties: false
+      description: The same external_id on the same connection updates the message (200), so a connector may record each step.
+      properties:
+        connection_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+        external_id:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 200
+        direction:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - inbound
+            - outbound
+        template:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 200
+        document_type:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - order
+            - order_response
+            - despatch_advice
+            - receipt_advice
+            - invoice
+            - credit_note
+            - product
+            - offer
+            - stock
+            - shipment
+            - delivery
+            - other
+        document_number:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 100
+        partner:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 200
+        request_id:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 100
+        correlation_id:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 100
+        trade_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^trd_[0-9A-HJKMNP-TV-Z]{26}$
+        event_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^evt_[0-9A-HJKMNP-TV-Z]{26}$
+        sha256:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: Of the message content, which Tubebe never receives.
+        size_bytes:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+        state:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - received
+            - parsed
+            - mapped
+            - applied
+            - delivered
+            - skipped
+            - failed
+          description: 'dead_lettered and replay_requested are Tubebe''s: set by a final attempt and a replay request.'
+        dropped_fields:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 200
+          items:
+            type: string
+            minLength: 1
+            maxLength: 300
+        last_error:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 1000
+    IntegrationMessageAttemptCreate:
+      type: object
+      required:
+        - backend
+        - started_at
+        - latency_ms
+        - outcome
+      additionalProperties: false
+      description: 'A failed or retrying attempt names its problem (required_unless_succeeded). final: true on a failed attempt dead-letters the message and raises the integration exception connector_unavailable, once.'
+      properties:
+        backend:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 200
+        adapter:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 100
+        template:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 200
+        request_id:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 100
+        started_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        latency_ms:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          maximum: 86400000
+        outcome:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - succeeded
+            - failed
+            - retrying
+        final:
+          x-tubebe-class: C2
+          type: boolean
+          description: 'The connector gives up: the message is dead-lettered.'
+        problem:
+          x-tubebe-class: C2
+          type: object
+          required:
+            - code
+            - source
+          additionalProperties: false
+          properties:
+            code:
+              x-tubebe-class: C2
+              type: string
+              minLength: 1
+              maxLength: 100
+            source:
+              x-tubebe-class: C2
+              type: string
+              enum:
+                - tubebe
+                - connection
+                - source_system
+            source_code:
+              x-tubebe-class: C2
+              type: string
+              maxLength: 100
+            detail:
+              x-tubebe-class: C2
+              type: string
+              maxLength: 1000
+    IntegrationMessageReplay:
+      type: object
+      required:
+        - reason
+      additionalProperties: false
+      properties:
+        reason:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 500
     IntegrationMessageRef:
       type: object
       description: The connector's own stored message, by its ID and SHA-256 (lowercase hex). Never the content.

@@ -436,7 +436,45 @@ from .integration_exception_resolve_outcome import IntegrationExceptionResolveOu
 from .integration_exception_source import IntegrationExceptionSource
 from .integration_exception_stage import IntegrationExceptionStage
 from .integration_exception_status import IntegrationExceptionStatus
+from .integration_message import IntegrationMessage
+from .integration_message_attempt import IntegrationMessageAttempt
+from .integration_message_attempt_create import IntegrationMessageAttemptCreate
+from .integration_message_attempt_create_outcome import (
+    IntegrationMessageAttemptCreateOutcome,
+)
+from .integration_message_attempt_create_problem import (
+    IntegrationMessageAttemptCreateProblem,
+)
+from .integration_message_attempt_create_problem_source import (
+    IntegrationMessageAttemptCreateProblemSource,
+)
+from .integration_message_attempt_outcome import IntegrationMessageAttemptOutcome
+from .integration_message_attempt_problem_type_0 import (
+    IntegrationMessageAttemptProblemType0,
+)
+from .integration_message_attempt_problem_type_0_source import (
+    IntegrationMessageAttemptProblemType0Source,
+)
+from .integration_message_create import IntegrationMessageCreate
+from .integration_message_create_direction import IntegrationMessageCreateDirection
+from .integration_message_create_document_type import (
+    IntegrationMessageCreateDocumentType,
+)
+from .integration_message_create_state import IntegrationMessageCreateState
+from .integration_message_direction import IntegrationMessageDirection
+from .integration_message_document_type_type_1 import (
+    IntegrationMessageDocumentTypeType1,
+)
+from .integration_message_document_type_type_2_type_1 import (
+    IntegrationMessageDocumentTypeType2Type1,
+)
+from .integration_message_document_type_type_3_type_1 import (
+    IntegrationMessageDocumentTypeType3Type1,
+)
+from .integration_message_list import IntegrationMessageList
 from .integration_message_ref import IntegrationMessageRef
+from .integration_message_replay import IntegrationMessageReplay
+from .integration_message_state import IntegrationMessageState
 from .integrator_of_record import IntegratorOfRecord
 from .inventory_authorization import InventoryAuthorization
 from .inventory_authorization_create import InventoryAuthorizationCreate
@@ -508,6 +546,7 @@ from .list_consent_grants_status import ListConsentGrantsStatus
 from .list_consignments_status import ListConsignmentsStatus
 from .list_custom_fields_object import ListCustomFieldsObject
 from .list_integration_exceptions_status import ListIntegrationExceptionsStatus
+from .list_integration_messages_state import ListIntegrationMessagesState
 from .list_inventory_authorizations_role import ListInventoryAuthorizationsRole
 from .list_inventory_authorizations_status import ListInventoryAuthorizationsStatus
 from .list_inventory_exceptions_status import ListInventoryExceptionsStatus
@@ -1607,7 +1646,27 @@ __all__ = (
     "IntegrationExceptionSource",
     "IntegrationExceptionStage",
     "IntegrationExceptionStatus",
+    "IntegrationMessage",
+    "IntegrationMessageAttempt",
+    "IntegrationMessageAttemptCreate",
+    "IntegrationMessageAttemptCreateOutcome",
+    "IntegrationMessageAttemptCreateProblem",
+    "IntegrationMessageAttemptCreateProblemSource",
+    "IntegrationMessageAttemptOutcome",
+    "IntegrationMessageAttemptProblemType0",
+    "IntegrationMessageAttemptProblemType0Source",
+    "IntegrationMessageCreate",
+    "IntegrationMessageCreateDirection",
+    "IntegrationMessageCreateDocumentType",
+    "IntegrationMessageCreateState",
+    "IntegrationMessageDirection",
+    "IntegrationMessageDocumentTypeType1",
+    "IntegrationMessageDocumentTypeType2Type1",
+    "IntegrationMessageDocumentTypeType3Type1",
+    "IntegrationMessageList",
     "IntegrationMessageRef",
+    "IntegrationMessageReplay",
+    "IntegrationMessageState",
     "IntegratorOfRecord",
     "InventoryAuthorization",
     "InventoryAuthorizationCreate",
@@ -1673,6 +1732,7 @@ __all__ = (
     "ListConsignmentsStatus",
     "ListCustomFieldsObject",
     "ListIntegrationExceptionsStatus",
+    "ListIntegrationMessagesState",
     "ListInventoryAuthorizationsRole",
     "ListInventoryAuthorizationsStatus",
     "ListInventoryExceptionsStatus",

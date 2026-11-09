@@ -33,6 +33,8 @@ T = TypeVar("T", bound="ConnectionCapabilitiesHealth")
 @_attrs_define
 class ConnectionCapabilitiesHealth:
     status: ConnectionCapabilitiesHealthStatus
+    contained: bool
+    probation_until: datetime.datetime | None
     last_sync_at: datetime.datetime | None
     last_sync_status: (
         ConnectionCapabilitiesHealthLastSyncStatusType1
@@ -42,10 +44,25 @@ class ConnectionCapabilitiesHealth:
     )
     open_exceptions: int
     """ Integration exceptions open or retrying. """
+    pending_messages: int
+    """ Messages received, parsed or mapped and not yet done (the queue depth). """
+    failed_messages: int
+    dead_letters: int
+    last_success_at: datetime.datetime | None
+    """ When a message was last applied or delivered. """
+    replays_requested: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         status: str = self.status
+
+        contained = self.contained
+
+        probation_until: None | str
+        if isinstance(self.probation_until, datetime.datetime):
+            probation_until = self.probation_until.isoformat()
+        else:
+            probation_until = self.probation_until
 
         last_sync_at: None | str
         if isinstance(self.last_sync_at, datetime.datetime):
@@ -65,14 +82,35 @@ class ConnectionCapabilitiesHealth:
 
         open_exceptions = self.open_exceptions
 
+        pending_messages = self.pending_messages
+
+        failed_messages = self.failed_messages
+
+        dead_letters = self.dead_letters
+
+        last_success_at: None | str
+        if isinstance(self.last_success_at, datetime.datetime):
+            last_success_at = self.last_success_at.isoformat()
+        else:
+            last_success_at = self.last_success_at
+
+        replays_requested = self.replays_requested
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "status": status,
+                "contained": contained,
+                "probation_until": probation_until,
                 "last_sync_at": last_sync_at,
                 "last_sync_status": last_sync_status,
                 "open_exceptions": open_exceptions,
+                "pending_messages": pending_messages,
+                "failed_messages": failed_messages,
+                "dead_letters": dead_letters,
+                "last_success_at": last_success_at,
+                "replays_requested": replays_requested,
             }
         )
 
@@ -82,6 +120,23 @@ class ConnectionCapabilitiesHealth:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
         status = check_connection_capabilities_health_status(d.pop("status"))
+
+        contained = d.pop("contained")
+
+        def _parse_probation_until(data: object) -> datetime.datetime | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                probation_until_type_0 = datetime.datetime.fromisoformat(data)
+
+                return probation_until_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None, data)
+
+        probation_until = _parse_probation_until(d.pop("probation_until"))
 
         def _parse_last_sync_at(data: object) -> datetime.datetime | None:
             if data is None:
@@ -154,11 +209,41 @@ class ConnectionCapabilitiesHealth:
 
         open_exceptions = d.pop("open_exceptions")
 
+        pending_messages = d.pop("pending_messages")
+
+        failed_messages = d.pop("failed_messages")
+
+        dead_letters = d.pop("dead_letters")
+
+        def _parse_last_success_at(data: object) -> datetime.datetime | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                last_success_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return last_success_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None, data)
+
+        last_success_at = _parse_last_success_at(d.pop("last_success_at"))
+
+        replays_requested = d.pop("replays_requested")
+
         connection_capabilities_health = cls(
             status=status,
+            contained=contained,
+            probation_until=probation_until,
             last_sync_at=last_sync_at,
             last_sync_status=last_sync_status,
             open_exceptions=open_exceptions,
+            pending_messages=pending_messages,
+            failed_messages=failed_messages,
+            dead_letters=dead_letters,
+            last_success_at=last_success_at,
+            replays_requested=replays_requested,
         )
 
         connection_capabilities_health.additional_properties = d

@@ -97,6 +97,13 @@ class Connection:
     connector_version: None | str | Unset = UNSET
     """ The connector version it runs: set on create (an exact version, or latest resolved then) and changed only by
     an explicit upgrade (PATCH). A running connection never moves to a newer version by itself. """
+    contained_at: datetime.datetime | Unset = UNSET
+    """ Present while Tubebe security contains the connection: every write naming it in Tubebe-Connection, every
+    message, attempt and exception recorded on it, and every change to it is refused (403 connection_contained).
+    Reads stay open. """
+    probation_until: datetime.datetime | None | Unset = UNSET
+    """ A new connection is on probation for its first 30 days: writes through it run at a lower limit (429
+    probation_rate_limited, the detail says when to retry). Null for none. """
     connector_deprecation: ConnectorDeprecation | None | Unset = UNSET
     """ The notice of a deprecated pinned version (at least twelve months before it expires), or null. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -164,6 +171,18 @@ class Connection:
         else:
             connector_version = self.connector_version
 
+        contained_at: str | Unset = UNSET
+        if not isinstance(self.contained_at, Unset):
+            contained_at = self.contained_at.isoformat()
+
+        probation_until: None | str | Unset
+        if isinstance(self.probation_until, Unset):
+            probation_until = UNSET
+        elif isinstance(self.probation_until, datetime.datetime):
+            probation_until = self.probation_until.isoformat()
+        else:
+            probation_until = self.probation_until
+
         connector_deprecation: dict[str, Any] | None | Unset
         if isinstance(self.connector_deprecation, Unset):
             connector_deprecation = UNSET
@@ -200,6 +219,10 @@ class Connection:
             field_dict["connector"] = connector
         if connector_version is not UNSET:
             field_dict["connector_version"] = connector_version
+        if contained_at is not UNSET:
+            field_dict["contained_at"] = contained_at
+        if probation_until is not UNSET:
+            field_dict["probation_until"] = probation_until
         if connector_deprecation is not UNSET:
             field_dict["connector_deprecation"] = connector_deprecation
 
@@ -339,6 +362,30 @@ class Connection:
 
         connector_version = _parse_connector_version(d.pop("connector_version", UNSET))
 
+        _contained_at = d.pop("contained_at", UNSET)
+        contained_at: datetime.datetime | Unset
+        if isinstance(_contained_at, Unset):
+            contained_at = UNSET
+        else:
+            contained_at = datetime.datetime.fromisoformat(_contained_at)
+
+        def _parse_probation_until(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                probation_until_type_0 = datetime.datetime.fromisoformat(data)
+
+                return probation_until_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        probation_until = _parse_probation_until(d.pop("probation_until", UNSET))
+
         def _parse_connector_deprecation(
             data: object,
         ) -> ConnectorDeprecation | None | Unset:
@@ -377,6 +424,8 @@ class Connection:
             certificate=certificate,
             connector=connector,
             connector_version=connector_version,
+            contained_at=contained_at,
+            probation_until=probation_until,
             connector_deprecation=connector_deprecation,
         )
 

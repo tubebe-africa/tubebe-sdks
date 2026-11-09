@@ -27,6 +27,7 @@ from ..models.stock_reservation_status import (
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.object_origin import ObjectOrigin
     from ..models.quantity import Quantity
 
 
@@ -61,6 +62,9 @@ class StockReservation:
     """ The order line this reservation holds stock for: set when an acceptance reserves its accepted lines
     (follows_order); null for a reservation you make yourself. """
     trade_id: None | str | Unset = UNSET
+    origin: ObjectOrigin | Unset = UNSET
+    """ Which of your connections created this object: set when the write sent the `Tubebe-Connection` header. Shown
+    to the connection's own organisation only (never to a counterparty); absent otherwise. """
     follows_order: bool | Unset = UNSET
     """ Made when the order was accepted (reserve_from_location_id, or automatic acceptance): what remains is
     released automatically if the order is cancelled or its remainder closed. Dispatching a shipment of the order
@@ -122,6 +126,10 @@ class StockReservation:
         else:
             trade_id = self.trade_id
 
+        origin: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.origin, Unset):
+            origin = self.origin.to_dict()
+
         follows_order = self.follows_order
 
         expires_at: None | str | Unset
@@ -160,6 +168,8 @@ class StockReservation:
             field_dict["order_line_id"] = order_line_id
         if trade_id is not UNSET:
             field_dict["trade_id"] = trade_id
+        if origin is not UNSET:
+            field_dict["origin"] = origin
         if follows_order is not UNSET:
             field_dict["follows_order"] = follows_order
         if expires_at is not UNSET:
@@ -169,6 +179,7 @@ class StockReservation:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.object_origin import ObjectOrigin
         from ..models.quantity import Quantity
 
         d = dict(src_dict)
@@ -240,6 +251,13 @@ class StockReservation:
 
         trade_id = _parse_trade_id(d.pop("trade_id", UNSET))
 
+        _origin = d.pop("origin", UNSET)
+        origin: ObjectOrigin | Unset
+        if isinstance(_origin, Unset):
+            origin = UNSET
+        else:
+            origin = ObjectOrigin.from_dict(_origin)
+
         follows_order = d.pop("follows_order", UNSET)
 
         def _parse_expires_at(data: object) -> datetime.datetime | None | Unset:
@@ -278,6 +296,7 @@ class StockReservation:
             order_id=order_id,
             order_line_id=order_line_id,
             trade_id=trade_id,
+            origin=origin,
             follows_order=follows_order,
             expires_at=expires_at,
         )

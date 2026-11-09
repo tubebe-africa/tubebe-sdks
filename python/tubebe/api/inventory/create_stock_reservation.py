@@ -16,11 +16,15 @@ def _get_kwargs(
     *,
     body: StockReservationCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
     if not isinstance(idempotency_key, Unset):
         headers["Idempotency-Key"] = idempotency_key
+
+    if not isinstance(tubebe_connection, Unset):
+        headers["Tubebe-Connection"] = tubebe_connection
 
     if not isinstance(tubebe_version, Unset):
         headers["Tubebe-Version"] = tubebe_version
@@ -73,6 +77,7 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: StockReservationCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[StockReservation]:
     """Hold available stock for an order (refused when not enough is available; a resent operation_id
@@ -80,6 +85,7 @@ def sync_detailed(
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockReservationCreate):
 
@@ -94,6 +100,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         body=body,
         idempotency_key=idempotency_key,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     )
 
@@ -109,6 +116,7 @@ def sync(
     client: AuthenticatedClient,
     body: StockReservationCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> StockReservation | None:
     """Hold available stock for an order (refused when not enough is available; a resent operation_id
@@ -116,6 +124,7 @@ def sync(
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockReservationCreate):
 
@@ -131,6 +140,7 @@ def sync(
         client=client,
         body=body,
         idempotency_key=idempotency_key,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     ).parsed
 
@@ -140,6 +150,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: StockReservationCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[StockReservation]:
     """Hold available stock for an order (refused when not enough is available; a resent operation_id
@@ -147,6 +158,7 @@ async def asyncio_detailed(
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockReservationCreate):
 
@@ -161,6 +173,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         body=body,
         idempotency_key=idempotency_key,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     )
 
@@ -174,6 +187,7 @@ async def asyncio(
     client: AuthenticatedClient,
     body: StockReservationCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> StockReservation | None:
     """Hold available stock for an order (refused when not enough is available; a resent operation_id
@@ -181,6 +195,7 @@ async def asyncio(
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockReservationCreate):
 
@@ -197,6 +212,7 @@ async def asyncio(
             client=client,
             body=body,
             idempotency_key=idempotency_key,
+            tubebe_connection=tubebe_connection,
             tubebe_version=tubebe_version,
         )
     ).parsed
