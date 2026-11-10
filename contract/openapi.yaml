@@ -9461,6 +9461,101 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /people/me/terms:
+    get:
+      operationId: getMyTerms
+      summary: The terms in force and those you have still to accept (people only)
+      description: The Workspace and the Driver app ask this after every sign-in (agreement register gaps G-c, G-d). required lists the documents in force (the Tubebe User Terms, the Acceptable Use Policy and the privacy notice, each behind its flag); pending those you have not accepted at their current version in this organisation. The apps show the pending ones with an unticked box before going on. Machine clients have no membership (403 person_required).
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      tags:
+        - People
+      security:
+        - oauth2:
+            - organizations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+        - $ref: '#/components/parameters/TubebeOrganization'
+      responses:
+        '200':
+          description: The terms.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberTerms'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: acceptMyTerms
+      summary: Accept the terms you have still to accept (people only; never an AI agent)
+      description: 'Records your acceptance of every pending document at once (an append-only record: the document, its version, the SHA-256 of the text shown and its language, how and where, and the time). A missing document is 422 acceptances must_include_<document>, an earlier version not_current; with nothing pending, 409 nothing_to_accept. Only the person accepts: machine clients are refused (403 person_required).'
+      x-tubebe-action-class: a4
+      x-tubebe-ai: not_available
+      tags:
+        - People
+      security:
+        - oauth2:
+            - organizations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+        - $ref: '#/components/parameters/TubebeOrganization'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberTermsAccept'
+      responses:
+        '201':
+          description: Accepted.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberTermsAcceptance'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /people/me/organizations:
     get:
       operationId: listMyOrganizations
@@ -9902,7 +9997,7 @@ paths:
     post:
       operationId: acceptInvitation
       summary: Accept an invitation with its token (no bearer token; the invited person has no account yet)
-      description: 'Called by the Workspace''s acceptance page with the token from the invitation link. The only operation without a bearer token: the token is the credential, single-use and expiring. For a new address Tubebe ID creates the account and e-mails the person its own set-up link, where they verify the address, choose their password and enrol their authenticator (next_step check_email); an existing account without an organisation is linked (next_step sign_in). Refused for an account of another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited per address.'
+      description: 'Called by the Workspace''s acceptance page with the token from the invitation link. The only operation without a bearer token: the token is the credential, single-use and expiring. For a new address Tubebe ID creates the account and e-mails the person its own set-up link, where they verify the address, choose their password and enrol their authenticator (next_step check_email); an existing account without an organisation is linked (next_step sign_in). Refused for an account of another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited per address. While GET /terms/required lists documents, acceptances names each one (the person''s clickwrap; 422 otherwise, before anything is used up) and the acceptance is recorded with the membership.'
       x-tubebe-action-class: a4
       x-tubebe-ai: not_available
       tags:
@@ -9934,10 +10029,38 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /terms/required:
+    get:
+      operationId: getRequiredTerms
+      summary: The terms a person accepts to use Tubebe now (no bearer token; the invitation page)
+      description: 'The documents the Workspace''s invitation page shows before the person accepts an invitation (agreement register gap G-b): the Tubebe User Terms and the Acceptable Use Policy with their texts, and the privacy notice by its version and path, each behind its flag. Empty while the flags are off. POST /invitations/accept names each one in acceptances.'
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      tags:
+        - People
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The terms in force.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermsRequirements'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /invitations/{invitation_id}:
     parameters:
       - name: invitation_id
@@ -29695,6 +29818,186 @@ components:
           oneOf:
             - type: 'null'
             - $ref: '#/components/schemas/OwnRecipient'
+    TermsText:
+      type: object
+      required:
+        - locale
+        - text_sha256
+      properties:
+        locale:
+          x-tubebe-class: C0
+          type: string
+          enum:
+            - en
+            - sw
+        text_sha256:
+          x-tubebe-class: C0
+          type: string
+          description: The SHA-256 of this text; an acceptance records it.
+        text:
+          x-tubebe-class: C0
+          type: string
+          description: The document's text (one paragraph per line); absent for the privacy notice, which the apps show at path.
+    TermsDocument:
+      type: object
+      required:
+        - document
+        - version
+        - title
+        - kind
+        - texts
+      properties:
+        document:
+          x-tubebe-class: C0
+          type: string
+          enum:
+            - user_terms
+            - acceptable_use
+            - privacy_notice
+        version:
+          x-tubebe-class: C0
+          type: string
+        title:
+          x-tubebe-class: C0
+          type: string
+        kind:
+          x-tubebe-class: C0
+          type: string
+          enum:
+            - accept
+            - acknowledge
+          description: 'accept: agreed to (the User Terms, the Acceptable Use Policy); acknowledge: read (the privacy notice).'
+        texts:
+          x-tubebe-class: C0
+          type: array
+          items:
+            $ref: '#/components/schemas/TermsText'
+        path:
+          x-tubebe-class: C0
+          type: string
+          description: 'Where the apps show the document (the privacy notice: /privacy?version=...).'
+    MemberTerms:
+      type: object
+      required:
+        - object
+        - required
+        - pending
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: member_terms
+        required:
+          x-tubebe-class: C0
+          type: array
+          items:
+            $ref: '#/components/schemas/TermsDocument'
+        pending:
+          x-tubebe-class: C0
+          type: array
+          items:
+            $ref: '#/components/schemas/TermsDocument'
+          description: 'The required documents you have not accepted at their current version in this organisation: the apps ask before going on.'
+    TermsAcceptanceMethod:
+      x-tubebe-class: C1
+      type: string
+      enum:
+        - checkbox+button
+        - api
+      default: api
+      description: How the documents were accepted. checkbox+button for the apps' unticked box and button; api otherwise.
+    TermsAcceptanceInput:
+      type: object
+      additionalProperties: false
+      required:
+        - document
+        - version
+      properties:
+        document:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - user_terms
+            - acceptable_use
+            - privacy_notice
+        version:
+          x-tubebe-class: C1
+          type: string
+          maxLength: 64
+          description: The document's current version.
+        text_sha256:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: Optional. The SHA-256 of the text shown; refused (not_current) when it is not the current text's.
+        locale:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - en
+            - sw
+          default: en
+          description: The language of the text shown.
+    MemberTermsAccept:
+      type: object
+      additionalProperties: false
+      required:
+        - surface
+        - acceptances
+      properties:
+        surface:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - workspace
+            - driver
+        acceptance_method:
+          $ref: '#/components/schemas/TermsAcceptanceMethod'
+        acceptances:
+          x-tubebe-class: C1
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/TermsAcceptanceInput'
+          description: Every pending document at its current version.
+    MemberTermsAcceptance:
+      type: object
+      required:
+        - object
+        - accepted_at
+        - accepted
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: terms_acceptance
+        accepted_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        accepted:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: object
+            required:
+              - document
+              - version
+              - locale
+              - text_sha256
+            properties:
+              document:
+                x-tubebe-class: C1
+                type: string
+              version:
+                x-tubebe-class: C1
+                type: string
+              locale:
+                x-tubebe-class: C1
+                type: string
+              text_sha256:
+                x-tubebe-class: C1
+                type: string
     OrganizationMembership:
       type: object
       description: 'One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its own roles: what the person may do in one never carries to another.'
@@ -29990,6 +30293,15 @@ components:
           minLength: 43
           maxLength: 43
           description: 'The token from the invitation link (after #token=).'
+        acceptances:
+          x-tubebe-class: C1
+          type: array
+          maxItems: 10
+          description: 'The documents accepted with the invitation (agreement register gap G-b): each one GET /terms/required lists, at its current version. Required while any is listed (422 acceptances must_include_<document>; an earlier version not_current), refused when none is (not_required), checked before anything is used up.'
+          items:
+            $ref: '#/components/schemas/TermsAcceptanceInput'
+        acceptance_method:
+          $ref: '#/components/schemas/TermsAcceptanceMethod'
     InvitationAcceptance:
       type: object
       required:
@@ -30019,6 +30331,22 @@ components:
             - check_email
             - sign_in
           description: 'check_email: Tubebe ID has e-mailed the set-up link to the invited address (verify it, choose a password, enrol an authenticator), then sign in. sign_in: the account is ready.'
+    TermsRequirements:
+      type: object
+      required:
+        - object
+        - documents
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: terms_requirements
+        documents:
+          x-tubebe-class: C0
+          type: array
+          items:
+            $ref: '#/components/schemas/TermsDocument'
+          description: The documents a person must accept now; empty while the terms flags are off.
     ApiKeyRole:
       type: string
       description: 'The Workspace role whose work the key does (the Role schema): orders, finance, dispatch or viewer. Never admin: a key never manages people, keys, webhooks or usage.'

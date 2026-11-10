@@ -74,7 +74,9 @@ def sync_detailed(
     existing account without an organisation is linked (next_step sign_in). Refused for an account of
     another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked
     (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited
-    per address.
+    per address. While GET /terms/required lists documents, acceptances names each one (the person's
+    clickwrap; 422 otherwise, before anything is used up) and the acceptance is recorded with the
+    membership.
 
     Args:
         tubebe_version (str | Unset):
@@ -115,7 +117,9 @@ def sync(
     existing account without an organisation is linked (next_step sign_in). Refused for an account of
     another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked
     (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited
-    per address.
+    per address. While GET /terms/required lists documents, acceptances names each one (the person's
+    clickwrap; 422 otherwise, before anything is used up) and the acceptance is recorded with the
+    membership.
 
     Args:
         tubebe_version (str | Unset):
@@ -151,7 +155,9 @@ async def asyncio_detailed(
     existing account without an organisation is linked (next_step sign_in). Refused for an account of
     another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked
     (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited
-    per address.
+    per address. While GET /terms/required lists documents, acceptances names each one (the person's
+    clickwrap; 422 otherwise, before anything is used up) and the acceptance is recorded with the
+    membership.
 
     Args:
         tubebe_version (str | Unset):
@@ -190,7 +196,9 @@ async def asyncio(
     existing account without an organisation is linked (next_step sign_in). Refused for an account of
     another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked
     (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited
-    per address.
+    per address. While GET /terms/required lists documents, acceptances names each one (the person's
+    clickwrap; 422 otherwise, before anything is used up) and the acceptance is recorded with the
+    membership.
 
     Args:
         tubebe_version (str | Unset):

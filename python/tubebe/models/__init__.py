@@ -699,6 +699,11 @@ from .member_context import MemberContext
 from .member_identity_sync import MemberIdentitySync
 from .member_list import MemberList
 from .member_status import MemberStatus
+from .member_terms import MemberTerms
+from .member_terms_accept import MemberTermsAccept
+from .member_terms_accept_surface import MemberTermsAcceptSurface
+from .member_terms_acceptance import MemberTermsAcceptance
+from .member_terms_acceptance_accepted_item import MemberTermsAcceptanceAcceptedItem
 from .member_update import MemberUpdate
 from .metadata import Metadata
 from .method_option import MethodOption
@@ -1244,6 +1249,16 @@ from .temperature_profile_template_list import TemperatureProfileTemplateList
 from .temperature_profile_template_list_data_item import (
     TemperatureProfileTemplateListDataItem,
 )
+from .terms_acceptance_input import TermsAcceptanceInput
+from .terms_acceptance_input_document import TermsAcceptanceInputDocument
+from .terms_acceptance_input_locale import TermsAcceptanceInputLocale
+from .terms_acceptance_method import TermsAcceptanceMethod
+from .terms_document import TermsDocument
+from .terms_document_document import TermsDocumentDocument
+from .terms_document_kind import TermsDocumentKind
+from .terms_requirements import TermsRequirements
+from .terms_text import TermsText
+from .terms_text_locale import TermsTextLocale
 from .trace_event import TraceEvent
 from .trace_event_action import TraceEventAction
 from .trace_event_correction_reason_type_1 import TraceEventCorrectionReasonType1
@@ -1923,6 +1938,11 @@ __all__ = (
     "MemberIdentitySync",
     "MemberList",
     "MemberStatus",
+    "MemberTerms",
+    "MemberTermsAccept",
+    "MemberTermsAcceptSurface",
+    "MemberTermsAcceptance",
+    "MemberTermsAcceptanceAcceptedItem",
     "MemberUpdate",
     "Metadata",
     "MethodOption",
@@ -2384,6 +2404,16 @@ __all__ = (
     "TemperatureProfileStatus",
     "TemperatureProfileTemplateList",
     "TemperatureProfileTemplateListDataItem",
+    "TermsAcceptanceInput",
+    "TermsAcceptanceInputDocument",
+    "TermsAcceptanceInputLocale",
+    "TermsAcceptanceMethod",
+    "TermsDocument",
+    "TermsDocumentDocument",
+    "TermsDocumentKind",
+    "TermsRequirements",
+    "TermsText",
+    "TermsTextLocale",
     "TraceEvent",
     "TraceEventAction",
     "TraceEventCorrectionReasonType1",

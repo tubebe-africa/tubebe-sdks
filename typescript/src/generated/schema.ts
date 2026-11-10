@@ -2427,6 +2427,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/people/me/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The terms in force and those you have still to accept (people only)
+         * @description The Workspace and the Driver app ask this after every sign-in (agreement register gaps G-c, G-d). required lists the documents in force (the Tubebe User Terms, the Acceptable Use Policy and the privacy notice, each behind its flag); pending those you have not accepted at their current version in this organisation. The apps show the pending ones with an unticked box before going on. Machine clients have no membership (403 person_required).
+         */
+        get: operations["getMyTerms"];
+        put?: never;
+        /**
+         * Accept the terms you have still to accept (people only; never an AI agent)
+         * @description Records your acceptance of every pending document at once (an append-only record: the document, its version, the SHA-256 of the text shown and its language, how and where, and the time). A missing document is 422 acceptances must_include_<document>, an earlier version not_current; with nothing pending, 409 nothing_to_accept. Only the person accepts: machine clients are refused (403 person_required).
+         */
+        post: operations["acceptMyTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/people/me/organizations": {
         parameters: {
             query?: never;
@@ -2561,9 +2585,29 @@ export interface paths {
         put?: never;
         /**
          * Accept an invitation with its token (no bearer token; the invited person has no account yet)
-         * @description Called by the Workspace's acceptance page with the token from the invitation link. The only operation without a bearer token: the token is the credential, single-use and expiring. For a new address Tubebe ID creates the account and e-mails the person its own set-up link, where they verify the address, choose their password and enrol their authenticator (next_step check_email); an existing account without an organisation is linked (next_step sign_in). Refused for an account of another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited per address.
+         * @description Called by the Workspace's acceptance page with the token from the invitation link. The only operation without a bearer token: the token is the credential, single-use and expiring. For a new address Tubebe ID creates the account and e-mails the person its own set-up link, where they verify the address, choose their password and enrol their authenticator (next_step check_email); an existing account without an organisation is linked (next_step sign_in). Refused for an account of another organisation (409 member_of_another_organization), and for a used (invitation_used), revoked (invitation_revoked) or expired (invitation_expired) invitation; an unknown token is 404. Limited per address. While GET /terms/required lists documents, acceptances names each one (the person's clickwrap; 422 otherwise, before anything is used up) and the acceptance is recorded with the membership.
          */
         post: operations["acceptInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/terms/required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The terms a person accepts to use Tubebe now (no bearer token; the invitation page)
+         * @description The documents the Workspace's invitation page shows before the person accepts an invitation (agreement register gap G-b): the Tubebe User Terms and the Acceptable Use Policy with their texts, and the privacy notice by its version and path, each behind its flag. Empty while the flags are off. POST /invitations/accept names each one in acceptances.
+         */
+        get: operations["getRequiredTerms"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9092,6 +9136,74 @@ export interface components {
             /** @description The organisation's own registration as a recipient of shared data (Sharing), or null when it is not a registered recipient or Sharing is off in this environment. The Workspace shows a recipient its own menu and dashboard; the shared reads enforce access regardless. */
             recipient?: null | components["schemas"]["OwnRecipient"];
         };
+        TermsText: {
+            /** @enum {string} */
+            locale: "en" | "sw";
+            /** @description The SHA-256 of this text; an acceptance records it. */
+            text_sha256: string;
+            /** @description The document's text (one paragraph per line); absent for the privacy notice, which the apps show at path. */
+            text?: string;
+        };
+        TermsDocument: {
+            /** @enum {string} */
+            document: "user_terms" | "acceptable_use" | "privacy_notice";
+            version: string;
+            title: string;
+            /**
+             * @description accept: agreed to (the User Terms, the Acceptable Use Policy); acknowledge: read (the privacy notice).
+             * @enum {string}
+             */
+            kind: "accept" | "acknowledge";
+            texts: components["schemas"]["TermsText"][];
+            /** @description Where the apps show the document (the privacy notice: /privacy?version=...). */
+            path?: string;
+        };
+        MemberTerms: {
+            /** @constant */
+            object: "member_terms";
+            required: components["schemas"]["TermsDocument"][];
+            /** @description The required documents you have not accepted at their current version in this organisation: the apps ask before going on. */
+            pending: components["schemas"]["TermsDocument"][];
+        };
+        /**
+         * @description How the documents were accepted. checkbox+button for the apps' unticked box and button; api otherwise.
+         * @default api
+         * @enum {string}
+         */
+        TermsAcceptanceMethod: "checkbox+button" | "api";
+        TermsAcceptanceInput: {
+            /** @enum {string} */
+            document: "user_terms" | "acceptable_use" | "privacy_notice";
+            /** @description The document's current version. */
+            version: string;
+            /** @description Optional. The SHA-256 of the text shown; refused (not_current) when it is not the current text's. */
+            text_sha256?: string;
+            /**
+             * @description The language of the text shown.
+             * @default en
+             * @enum {string}
+             */
+            locale?: "en" | "sw";
+        };
+        MemberTermsAccept: {
+            /** @enum {string} */
+            surface: "workspace" | "driver";
+            acceptance_method?: components["schemas"]["TermsAcceptanceMethod"];
+            /** @description Every pending document at its current version. */
+            acceptances: components["schemas"]["TermsAcceptanceInput"][];
+        };
+        MemberTermsAcceptance: {
+            /** @constant */
+            object: "terms_acceptance";
+            /** Format: date-time */
+            accepted_at: string;
+            accepted: {
+                document: string;
+                version: string;
+                locale: string;
+                text_sha256: string;
+            }[];
+        };
         /** @description One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its own roles: what the person may do in one never carries to another. */
         OrganizationMembership: {
             /** @constant */
@@ -9202,6 +9314,9 @@ export interface components {
         InvitationAccept: {
             /** @description The token from the invitation link (after #token=). */
             token: string;
+            /** @description The documents accepted with the invitation (agreement register gap G-b): each one GET /terms/required lists, at its current version. Required while any is listed (422 acceptances must_include_<document>; an earlier version not_current), refused when none is (not_required), checked before anything is used up. */
+            acceptances?: components["schemas"]["TermsAcceptanceInput"][];
+            acceptance_method?: components["schemas"]["TermsAcceptanceMethod"];
         };
         InvitationAcceptance: {
             /** @constant */
@@ -9214,6 +9329,12 @@ export interface components {
              * @enum {string}
              */
             next_step: "check_email" | "sign_in";
+        };
+        TermsRequirements: {
+            /** @constant */
+            object: "terms_requirements";
+            /** @description The documents a person must accept now; empty while the terms flags are off. */
+            documents: components["schemas"]["TermsDocument"][];
         };
         /**
          * @description The Workspace role whose work the key does (the Role schema): orders, finance, dispatch or viewer. Never admin: a key never manages people, keys, webhooks or usage.
@@ -19996,6 +20117,82 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getMyTerms: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+                /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+                "X-Tubebe-Organization"?: components["parameters"]["TubebeOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The terms. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberTerms"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    acceptMyTerms: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+                /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+                "X-Tubebe-Organization"?: components["parameters"]["TubebeOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberTermsAccept"];
+            };
+        };
+        responses: {
+            /** @description Accepted. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberTermsAcceptance"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listMyOrganizations: {
         parameters: {
             query?: never;
@@ -20350,8 +20547,35 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
             503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getRequiredTerms: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The terms in force. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsRequirements"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getInvitation: {

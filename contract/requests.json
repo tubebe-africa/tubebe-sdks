@@ -4085,6 +4085,55 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "getMyTerms",
+   "method": "GET",
+   "path": "/people/me/terms",
+   "tag": "People",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01",
+     "X-Tubebe-Organization": "org_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "acceptMyTerms",
+   "method": "POST",
+   "path": "/people/me/terms",
+   "tag": "People",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01",
+     "X-Tubebe-Organization": "org_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "surface": "workspace",
+    "acceptance_method": "checkbox+button",
+    "acceptances": [
+     {
+      "document": "user_terms",
+      "version": "sample",
+      "text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locale": "en"
+     }
+    ]
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listMyOrganizations",
    "method": "GET",
    "path": "/people/me/organizations",
@@ -4268,7 +4317,33 @@
    },
    "contentType": "application/json",
    "body": {
-    "token": "samplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "token": "samplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "acceptances": [
+     {
+      "document": "user_terms",
+      "version": "sample",
+      "text_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locale": "en"
+     }
+    ],
+    "acceptance_method": "checkbox+button"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getRequiredTerms",
+   "method": "GET",
+   "path": "/terms/required",
+   "tag": "People",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
    },
    "success": [
     200
