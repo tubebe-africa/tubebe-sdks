@@ -4693,6 +4693,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connection-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What your connected systems used in a month, and your connection allowance
+         * @description For one month (East Africa Time): how many connections your plan includes and how many are in use; and for each connection the calls its connector made, the part of them not billed as API calls, the documents it synced and what failed, its open exceptions, when it first and last synced a document, and the trading partners named on those documents. Technical activity is shown apart from billable usage: nothing here is a price or a charge. What you are billed is in your billing documents, and your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getConnectionUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections/{connection_id}": {
         parameters: {
             query?: never;
@@ -12545,6 +12565,58 @@ export interface components {
             connector_version?: string;
             /** @description Optional: where the connector keeps the external system's credential (a reference, never the credential). */
             credential_ref?: components["schemas"]["CredentialRefInput"] | null;
+        };
+        /** @description What your organisation's connected systems used in one month (East Africa Time), and its connection allowance. Technical activity (calls, documents) is shown apart from billable usage; nothing here is a price or a charge. */
+        ConnectionUsage: {
+            /** @constant */
+            object: "connection_usage";
+            /** @description YYYY-MM, East Africa Time. */
+            month: string;
+            allowance: {
+                /** @description The connections your plan or order form includes; null when you have no limit. */
+                included: number | null;
+                /** @description Your connections that are not disabled. A paused connection keeps its place. */
+                in_use: number;
+                /** @description Whether a connection above the allowance is refused today (409 connection_allowance_reached). */
+                enforced: boolean;
+                /** @description Every included connection is in use. */
+                reached: boolean;
+            };
+            /** @description Whether a connector's own calls for its connection are not billed as API calls for your organisation today. */
+            sync_unbilled: boolean;
+            /** @description The calls per connection per day a connector may make without them counting as API calls, when sync_unbilled is true. */
+            fair_use_per_day: number;
+            connections: {
+                connection_id: string;
+                display_name: string;
+                /** @enum {string} */
+                status: "active" | "paused" | "disabled";
+                /** @description The catalogued connector it runs, if any. */
+                connector: string | null;
+                /** @description Successful calls its connector made in the month (those that named the connection in Tubebe-Connection). Technical usage. */
+                calls: number;
+                /** @description The part of calls not billed as API calls: zero unless sync_unbilled is true and the connection runs a catalogued or listed connector; then each day's calls up to fair_use_per_day. */
+                calls_unbilled: number;
+                /** @description The documents its connector recorded in the month, by outcome. */
+                documents: {
+                    synced: number;
+                    failed: number;
+                    dead_lettered: number;
+                    skipped: number;
+                    in_flight: number;
+                };
+                /** @description Integration exceptions open or retrying now. */
+                open_exceptions: number;
+                /**
+                 * Format: date-time
+                 * @description When it first synced a document, ever.
+                 */
+                first_synced_at: string | null;
+                /** Format: date-time */
+                last_synced_at: string | null;
+                /** @description The trading partners named on the documents it synced, ever. */
+                partners: number;
+            }[];
         };
         /** @description Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), set or clear (null) its partner listing, or set or clear (null) its credential reference. A disabled connection is never changed (409 invalid_state). */
         ConnectionUpdate: {
@@ -25758,6 +25830,43 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getConnectionUsage: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM (East Africa Time); defaults to the current month. */
+                month?: string;
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The month's usage. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionUsage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };

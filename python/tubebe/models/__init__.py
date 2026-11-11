@@ -218,6 +218,15 @@ from .connection_system_type import ConnectionSystemType
 from .connection_update import ConnectionUpdate
 from .connection_update_last_sync_status import ConnectionUpdateLastSyncStatus
 from .connection_update_status import ConnectionUpdateStatus
+from .connection_usage import ConnectionUsage
+from .connection_usage_allowance import ConnectionUsageAllowance
+from .connection_usage_connections_item import ConnectionUsageConnectionsItem
+from .connection_usage_connections_item_documents import (
+    ConnectionUsageConnectionsItemDocuments,
+)
+from .connection_usage_connections_item_status import (
+    ConnectionUsageConnectionsItemStatus,
+)
 from .connector import Connector
 from .connector_assurance import ConnectorAssurance
 from .connector_deprecation import ConnectorDeprecation
@@ -1516,6 +1525,11 @@ __all__ = (
     "ConnectionUpdate",
     "ConnectionUpdateLastSyncStatus",
     "ConnectionUpdateStatus",
+    "ConnectionUsage",
+    "ConnectionUsageAllowance",
+    "ConnectionUsageConnectionsItem",
+    "ConnectionUsageConnectionsItemDocuments",
+    "ConnectionUsageConnectionsItemStatus",
     "Connector",
     "ConnectorAssurance",
     "ConnectorDeprecation",

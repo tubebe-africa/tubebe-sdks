@@ -17171,6 +17171,58 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /connection-usage:
+    get:
+      operationId: getConnectionUsage
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connector_kit_enabled
+      summary: What your connected systems used in a month, and your connection allowance
+      description: 'For one month (East Africa Time): how many connections your plan includes and how many are in use; and for each connection the calls its connector made, the part of them not billed as API calls, the documents it synced and what failed, its open exceptions, when it first and last synced a document, and the trading partners named on those documents. Technical activity is shown apart from billable usage: nothing here is a price or a charge. What you are billed is in your billing documents, and your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - name: month
+          in: query
+          x-tubebe-class: C1
+          required: false
+          description: YYYY-MM (East Africa Time); defaults to the current month.
+          schema:
+            type: string
+            pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The month's usage.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionUsage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /connections/{connection_id}:
     parameters:
       - name: connection_id
@@ -40443,6 +40495,153 @@ components:
           oneOf:
             - $ref: '#/components/schemas/CredentialRefInput'
             - type: 'null'
+    ConnectionUsage:
+      type: object
+      description: What your organisation's connected systems used in one month (East Africa Time), and its connection allowance. Technical activity (calls, documents) is shown apart from billable usage; nothing here is a price or a charge.
+      required:
+        - object
+        - month
+        - allowance
+        - sync_unbilled
+        - fair_use_per_day
+        - connections
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: connection_usage
+        month:
+          x-tubebe-class: C1
+          type: string
+          description: YYYY-MM, East Africa Time.
+        allowance:
+          x-tubebe-class: C2
+          type: object
+          required:
+            - included
+            - in_use
+            - enforced
+            - reached
+          properties:
+            included:
+              x-tubebe-class: C2
+              type:
+                - integer
+                - 'null'
+              description: The connections your plan or order form includes; null when you have no limit.
+            in_use:
+              x-tubebe-class: C2
+              type: integer
+              description: Your connections that are not disabled. A paused connection keeps its place.
+            enforced:
+              x-tubebe-class: C1
+              type: boolean
+              description: Whether a connection above the allowance is refused today (409 connection_allowance_reached).
+            reached:
+              x-tubebe-class: C2
+              type: boolean
+              description: Every included connection is in use.
+        sync_unbilled:
+          x-tubebe-class: C1
+          type: boolean
+          description: Whether a connector's own calls for its connection are not billed as API calls for your organisation today.
+        fair_use_per_day:
+          x-tubebe-class: C1
+          type: integer
+          description: The calls per connection per day a connector may make without them counting as API calls, when sync_unbilled is true.
+        connections:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: object
+            required:
+              - connection_id
+              - display_name
+              - status
+              - connector
+              - calls
+              - calls_unbilled
+              - documents
+              - open_exceptions
+              - first_synced_at
+              - last_synced_at
+              - partners
+            properties:
+              connection_id:
+                x-tubebe-class: C2
+                type: string
+                pattern: ^con_[0-9A-HJKMNP-TV-Z]{26}$
+              display_name:
+                x-tubebe-class: C2
+                type: string
+              status:
+                x-tubebe-class: C2
+                type: string
+                enum:
+                  - active
+                  - paused
+                  - disabled
+              connector:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+                description: The catalogued connector it runs, if any.
+              calls:
+                x-tubebe-class: C2
+                type: integer
+                description: Successful calls its connector made in the month (those that named the connection in Tubebe-Connection). Technical usage.
+              calls_unbilled:
+                x-tubebe-class: C2
+                type: integer
+                description: 'The part of calls not billed as API calls: zero unless sync_unbilled is true and the connection runs a catalogued or listed connector; then each day''s calls up to fair_use_per_day.'
+              documents:
+                x-tubebe-class: C2
+                type: object
+                description: The documents its connector recorded in the month, by outcome.
+                required:
+                  - synced
+                  - failed
+                  - dead_lettered
+                  - skipped
+                  - in_flight
+                properties:
+                  synced:
+                    x-tubebe-class: C2
+                    type: integer
+                  failed:
+                    x-tubebe-class: C2
+                    type: integer
+                  dead_lettered:
+                    x-tubebe-class: C2
+                    type: integer
+                  skipped:
+                    x-tubebe-class: C2
+                    type: integer
+                  in_flight:
+                    x-tubebe-class: C2
+                    type: integer
+              open_exceptions:
+                x-tubebe-class: C2
+                type: integer
+                description: Integration exceptions open or retrying now.
+              first_synced_at:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+                description: When it first synced a document, ever.
+              last_synced_at:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+              partners:
+                x-tubebe-class: C2
+                type: integer
+                description: The trading partners named on the documents it synced, ever.
     ConnectionUpdate:
       type: object
       additionalProperties: false

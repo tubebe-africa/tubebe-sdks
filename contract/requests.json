@@ -7850,6 +7850,25 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "getConnectionUsage",
+   "method": "GET",
+   "path": "/connection-usage",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {
+     "month": "2026-10"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "getConnection",
    "method": "GET",
    "path": "/connections/{connection_id}",
