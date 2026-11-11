@@ -23,6 +23,8 @@ if TYPE_CHECKING:
         ConnectionCapabilitiesDeclaredType0RefusedItem,
     )
     from ..models.connector_document import ConnectorDocument
+    from ..models.connector_readiness import ConnectorReadiness
+    from ..models.connector_support import ConnectorSupport
 
 
 T = TypeVar("T", bound="ConnectionCapabilitiesDeclaredType0")
@@ -50,6 +52,16 @@ class ConnectionCapabilitiesDeclaredType0:
     expires_at: datetime.date | None | Unset = UNSET
     successor: None | str | Unset = UNSET
     docs_url: None | str | Unset = UNSET
+    readiness: ConnectorReadiness | Unset = UNSET
+    """ How far this connector version has been proven, with the evidence. label is written by Tubebe from the state
+    and the evidence and is the only status text to show: until a run on an authorised customer system it starts
+    "Contract-tested — awaiting live <system> validation". certification_pending and certified come only from the
+    certificate register (a signed certificate for this exact version), never from the manifest. Present on every
+    connector Tubebe publishes; clients must tolerate its absence on others and new state values. """
+    supported_versions: list[str] | Unset = UNSET
+    support: ConnectorSupport | Unset = UNSET
+    licence: str | Unset = UNSET
+    changes: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -123,6 +135,22 @@ class ConnectionCapabilitiesDeclaredType0:
         else:
             docs_url = self.docs_url
 
+        readiness: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.readiness, Unset):
+            readiness = self.readiness.to_dict()
+
+        supported_versions: list[str] | Unset = UNSET
+        if not isinstance(self.supported_versions, Unset):
+            supported_versions = self.supported_versions
+
+        support: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.support, Unset):
+            support = self.support.to_dict()
+
+        licence = self.licence
+
+        changes = self.changes
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -162,6 +190,16 @@ class ConnectionCapabilitiesDeclaredType0:
             field_dict["successor"] = successor
         if docs_url is not UNSET:
             field_dict["docs_url"] = docs_url
+        if readiness is not UNSET:
+            field_dict["readiness"] = readiness
+        if supported_versions is not UNSET:
+            field_dict["supported_versions"] = supported_versions
+        if support is not UNSET:
+            field_dict["support"] = support
+        if licence is not UNSET:
+            field_dict["licence"] = licence
+        if changes is not UNSET:
+            field_dict["changes"] = changes
 
         return field_dict
 
@@ -177,6 +215,8 @@ class ConnectionCapabilitiesDeclaredType0:
             ConnectionCapabilitiesDeclaredType0RefusedItem,
         )
         from ..models.connector_document import ConnectorDocument
+        from ..models.connector_readiness import ConnectorReadiness
+        from ..models.connector_support import ConnectorSupport
 
         d = dict(src_dict)
         format_ = d.pop("format")
@@ -282,6 +322,26 @@ class ConnectionCapabilitiesDeclaredType0:
 
         docs_url = _parse_docs_url(d.pop("docs_url", UNSET))
 
+        _readiness = d.pop("readiness", UNSET)
+        readiness: ConnectorReadiness | Unset
+        if isinstance(_readiness, Unset):
+            readiness = UNSET
+        else:
+            readiness = ConnectorReadiness.from_dict(_readiness)
+
+        supported_versions = cast(list[str], d.pop("supported_versions", UNSET))
+
+        _support = d.pop("support", UNSET)
+        support: ConnectorSupport | Unset
+        if isinstance(_support, Unset):
+            support = UNSET
+        else:
+            support = ConnectorSupport.from_dict(_support)
+
+        licence = d.pop("licence", UNSET)
+
+        changes = d.pop("changes", UNSET)
+
         connection_capabilities_declared_type_0 = cls(
             format_=format_,
             connector=connector,
@@ -303,6 +363,11 @@ class ConnectionCapabilitiesDeclaredType0:
             expires_at=expires_at,
             successor=successor,
             docs_url=docs_url,
+            readiness=readiness,
+            supported_versions=supported_versions,
+            support=support,
+            licence=licence,
+            changes=changes,
         )
 
         connection_capabilities_declared_type_0.additional_properties = d

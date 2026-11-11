@@ -4684,7 +4684,7 @@ export interface paths {
         put?: never;
         /**
          * Register a connection to one of your external systems (no credentials)
-         * @description Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes can carry their origin and its sync failures can be reported as integration exceptions. Tubebe stores no credential of the external system. A second connection with the same display name, while the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a business may name its own listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the same for every listing that cannot be named); the connection stays the business's own and the partner gets no access to it. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         * @description Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes can carry their origin and its sync failures can be reported as integration exceptions. Tubebe stores no credential of the external system. A second connection with the same display name, while the first is not disabled, is 409 duplicate_connection. While connect_connection_allowance_enforced is on for your organisation (off in both environments today), a connection above your plan's connector allowance (GET /entitlements; a disabled connection frees its place, a paused one keeps it) is 409 connection_allowance_reached. A connector names its connection in the `Tubebe-Connection` header on every call it makes, reads included, so Tubebe can meter a connector's own sync apart from your application's calls. A partner app creating the connection for a business may name its own listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the same for every listing that cannot be named); the connection stays the business's own and the partner gets no access to it. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         post: operations["createConnection"];
         delete?: never;
@@ -11055,7 +11055,7 @@ export interface components {
         ListingDelist: {
             reason?: string;
         };
-        /** @description The publication eligibility predicate for one of your listings (directory-eligibility@2): eligible only when every condition holds; otherwise blockers names each one that does not (flag_off, not_published, revision_not_approved, profile_not_active, kyb_not_current, publisher_not_verified, no_valid_certificate, claims_exceed_certificate, suspended, licence_not_verified, jurisdiction_not_admitted, predicate_error; clients tolerate new values). */
+        /** @description The publication eligibility predicate for one of your listings (directory-eligibility@3): eligible only when every condition holds; otherwise blockers names each one that does not (flag_off, not_published, revision_not_approved, profile_not_active, kyb_not_current, publisher_not_verified, no_valid_certificate, claims_exceed_certificate, suspended, licence_not_verified, jurisdiction_not_admitted, probation_not_passed (a connector or SaaS app listing until the certificate it shows has passed Tubebe's review at the end of its 30-day probation), predicate_error; clients tolerate new values). */
         PublicationEligibility: {
             /** @constant */
             object: "publication_eligibility";
@@ -12598,6 +12598,35 @@ export interface components {
             roles: ("supplier" | "buyer" | "carrier")[];
             description?: string;
         };
+        /** @description How far this connector version has been proven, with the evidence. label is written by Tubebe from the state and the evidence and is the only status text to show: until a run on an authorised customer system it starts "Contract-tested — awaiting live <system> validation". certification_pending and certified come only from the certificate register (a signed certificate for this exact version), never from the manifest. Present on every connector Tubebe publishes; clients must tolerate its absence on others and new state values. */
+        ConnectorReadiness: {
+            /** @enum {string} */
+            state: "contract_tested" | "integration_tested" | "vendor_sandbox_run" | "live_validated" | "certification_pending" | "certified" | "retired";
+            /** @description The system's name as the label uses it. */
+            system: string;
+            /** @example Contract-tested — awaiting live Business Central validation */
+            label: string;
+            evidence: {
+                /** @enum {string} */
+                kind: "contract_tests" | "ci_integration_run" | "vendor_sandbox_run" | "customer_system_run";
+                /** @description Where it ran: the vendor contract, a vendor build in Tubebe's CI, the vendor's test environment or an authorised customer system. */
+                environment: string;
+                /** @enum {string} */
+                scope: "read_write" | "read_only";
+                result: string;
+                /** @description The run or report that holds the proof. */
+                ref: string;
+                /** Format: date */
+                date: string;
+            }[];
+        };
+        ConnectorSupport: {
+            maintainer: string;
+            /** @description What the publisher supports and what stays with the business or its implementation partner. */
+            boundary: string;
+            /** @enum {string} */
+            implementation: "self_service" | "partner_assisted";
+        };
         /** @description What a connection does, declared and measured. declared is the manifest of the connector version it runs (null when it names no catalogued connector). measured is computed by Tubebe from the syncs the connection reported (PATCH /connections/{id} with last_sync_at and last_sync_status, and last_sync_latency_ms): uptime is the share of syncs that did not fail (a business's own data errors are per document, integration exceptions, and never count against it), and latency the reported sync durations. Each figure is null until the window holds min_sample reports. */
         ConnectionCapabilities: {
             /** @constant */
@@ -12637,6 +12666,11 @@ export interface components {
                     [key: string]: number | string;
                 };
                 docs_url?: string | null;
+                readiness?: components["schemas"]["ConnectorReadiness"];
+                supported_versions?: string[];
+                support?: components["schemas"]["ConnectorSupport"];
+                licence?: string;
+                changes?: string;
             } | null;
             deprecation: components["schemas"]["ConnectorDeprecation"] | null;
             measured: {
@@ -12878,6 +12912,14 @@ export interface components {
             };
             /** Format: uri */
             docs_url: string | null;
+            readiness?: components["schemas"]["ConnectorReadiness"];
+            /** @description The vendor product and API versions this connector version supports. */
+            supported_versions?: string[];
+            support?: components["schemas"]["ConnectorSupport"];
+            /** @description The licence of the connector and of any part installed in your system. */
+            licence?: string;
+            /** @description What changed in this version. */
+            changes?: string;
             /** @description Every version offered in this environment, newest first. */
             versions: {
                 version: string;

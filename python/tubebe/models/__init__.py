@@ -231,7 +231,14 @@ from .connector_features_additional_property import ConnectorFeaturesAdditionalP
 from .connector_hosting import ConnectorHosting
 from .connector_limits import ConnectorLimits
 from .connector_list import ConnectorList
+from .connector_readiness import ConnectorReadiness
+from .connector_readiness_evidence_item import ConnectorReadinessEvidenceItem
+from .connector_readiness_evidence_item_kind import ConnectorReadinessEvidenceItemKind
+from .connector_readiness_evidence_item_scope import ConnectorReadinessEvidenceItemScope
+from .connector_readiness_state import ConnectorReadinessState
 from .connector_refused_item import ConnectorRefusedItem
+from .connector_support import ConnectorSupport
+from .connector_support_implementation import ConnectorSupportImplementation
 from .connector_system_type import ConnectorSystemType
 from .connector_versions_item import ConnectorVersionsItem
 from .consent_grant import ConsentGrant
@@ -1522,7 +1529,14 @@ __all__ = (
     "ConnectorHosting",
     "ConnectorLimits",
     "ConnectorList",
+    "ConnectorReadiness",
+    "ConnectorReadinessEvidenceItem",
+    "ConnectorReadinessEvidenceItemKind",
+    "ConnectorReadinessEvidenceItemScope",
+    "ConnectorReadinessState",
     "ConnectorRefusedItem",
+    "ConnectorSupport",
+    "ConnectorSupportImplementation",
     "ConnectorSystemType",
     "ConnectorVersionsItem",
     "ConsentGrant",

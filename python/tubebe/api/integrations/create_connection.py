@@ -75,12 +75,16 @@ def sync_detailed(
      Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes
     can carry their origin and its sync failures can be reported as integration exceptions. Tubebe
     stores no credential of the external system. A second connection with the same display name, while
-    the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
-    business may name its own listing in `partner_listing_id` (published or certified; anything else is
-    422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
-    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
-    (text, not a problem).
+    the first is not disabled, is 409 duplicate_connection. While connect_connection_allowance_enforced
+    is on for your organisation (off in both environments today), a connection above your plan's
+    connector allowance (GET /entitlements; a disabled connection frees its place, a paused one keeps
+    it) is 409 connection_allowance_reached. A connector names its connection in the `Tubebe-Connection`
+    header on every call it makes, reads included, so Tubebe can meter a connector's own sync apart from
+    your application's calls. A partner app creating the connection for a business may name its own
+    listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the
+    same for every listing that cannot be named); the connection stays the business's own and the
+    partner gets no access to it. While connector_kit_enabled is off for your organisation (sandbox on,
+    production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):
@@ -121,12 +125,16 @@ def sync(
      Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes
     can carry their origin and its sync failures can be reported as integration exceptions. Tubebe
     stores no credential of the external system. A second connection with the same display name, while
-    the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
-    business may name its own listing in `partner_listing_id` (published or certified; anything else is
-    422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
-    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
-    (text, not a problem).
+    the first is not disabled, is 409 duplicate_connection. While connect_connection_allowance_enforced
+    is on for your organisation (off in both environments today), a connection above your plan's
+    connector allowance (GET /entitlements; a disabled connection frees its place, a paused one keeps
+    it) is 409 connection_allowance_reached. A connector names its connection in the `Tubebe-Connection`
+    header on every call it makes, reads included, so Tubebe can meter a connector's own sync apart from
+    your application's calls. A partner app creating the connection for a business may name its own
+    listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the
+    same for every listing that cannot be named); the connection stays the business's own and the
+    partner gets no access to it. While connector_kit_enabled is off for your organisation (sandbox on,
+    production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):
@@ -162,12 +170,16 @@ async def asyncio_detailed(
      Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes
     can carry their origin and its sync failures can be reported as integration exceptions. Tubebe
     stores no credential of the external system. A second connection with the same display name, while
-    the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
-    business may name its own listing in `partner_listing_id` (published or certified; anything else is
-    422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
-    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
-    (text, not a problem).
+    the first is not disabled, is 409 duplicate_connection. While connect_connection_allowance_enforced
+    is on for your organisation (off in both environments today), a connection above your plan's
+    connector allowance (GET /entitlements; a disabled connection frees its place, a paused one keeps
+    it) is 409 connection_allowance_reached. A connector names its connection in the `Tubebe-Connection`
+    header on every call it makes, reads included, so Tubebe can meter a connector's own sync apart from
+    your application's calls. A partner app creating the connection for a business may name its own
+    listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the
+    same for every listing that cannot be named); the connection stays the business's own and the
+    partner gets no access to it. While connector_kit_enabled is off for your organisation (sandbox on,
+    production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):
@@ -206,12 +218,16 @@ async def asyncio(
      Records an ERP, WMS, POS, e-commerce store or carrier TMS your organisation connects, so its writes
     can carry their origin and its sync failures can be reported as integration exceptions. Tubebe
     stores no credential of the external system. A second connection with the same display name, while
-    the first is not disabled, is 409 duplicate_connection. A partner app creating the connection for a
-    business may name its own listing in `partner_listing_id` (published or certified; anything else is
-    422 unknown_listing, the same for every listing that cannot be named); the connection stays the
-    business's own and the partner gets no access to it. While connector_kit_enabled is off for your
-    organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path
-    (text, not a problem).
+    the first is not disabled, is 409 duplicate_connection. While connect_connection_allowance_enforced
+    is on for your organisation (off in both environments today), a connection above your plan's
+    connector allowance (GET /entitlements; a disabled connection frees its place, a paused one keeps
+    it) is 409 connection_allowance_reached. A connector names its connection in the `Tubebe-Connection`
+    header on every call it makes, reads included, so Tubebe can meter a connector's own sync apart from
+    your application's calls. A partner app creating the connection for a business may name its own
+    listing in `partner_listing_id` (published or certified; anything else is 422 unknown_listing, the
+    same for every listing that cannot be named); the connection stays the business's own and the
+    partner gets no access to it. While connector_kit_enabled is off for your organisation (sandbox on,
+    production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         idempotency_key (str | Unset):

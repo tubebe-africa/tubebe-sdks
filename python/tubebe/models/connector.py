@@ -26,12 +26,15 @@ from ..models.connector_system_type import (
     ConnectorSystemType,
     check_connector_system_type,
 )
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.connector_document import ConnectorDocument
     from ..models.connector_features import ConnectorFeatures
     from ..models.connector_limits import ConnectorLimits
+    from ..models.connector_readiness import ConnectorReadiness
     from ..models.connector_refused_item import ConnectorRefusedItem
+    from ..models.connector_support import ConnectorSupport
     from ..models.connector_versions_item import ConnectorVersionsItem
 
 
@@ -83,6 +86,19 @@ class Connector:
     docs_url: None | str
     versions: list[ConnectorVersionsItem]
     """ Every version offered in this environment, newest first. """
+    readiness: ConnectorReadiness | Unset = UNSET
+    """ How far this connector version has been proven, with the evidence. label is written by Tubebe from the state
+    and the evidence and is the only status text to show: until a run on an authorised customer system it starts
+    "Contract-tested — awaiting live <system> validation". certification_pending and certified come only from the
+    certificate register (a signed certificate for this exact version), never from the manifest. Present on every
+    connector Tubebe publishes; clients must tolerate its absence on others and new state values. """
+    supported_versions: list[str] | Unset = UNSET
+    """ The vendor product and API versions this connector version supports. """
+    support: ConnectorSupport | Unset = UNSET
+    licence: str | Unset = UNSET
+    """ The licence of the connector and of any part installed in your system. """
+    changes: str | Unset = UNSET
+    """ What changed in this version. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -154,6 +170,22 @@ class Connector:
             versions_item = versions_item_data.to_dict()
             versions.append(versions_item)
 
+        readiness: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.readiness, Unset):
+            readiness = self.readiness.to_dict()
+
+        supported_versions: list[str] | Unset = UNSET
+        if not isinstance(self.supported_versions, Unset):
+            supported_versions = self.supported_versions
+
+        support: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.support, Unset):
+            support = self.support.to_dict()
+
+        licence = self.licence
+
+        changes = self.changes
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -183,6 +215,16 @@ class Connector:
                 "versions": versions,
             }
         )
+        if readiness is not UNSET:
+            field_dict["readiness"] = readiness
+        if supported_versions is not UNSET:
+            field_dict["supported_versions"] = supported_versions
+        if support is not UNSET:
+            field_dict["support"] = support
+        if licence is not UNSET:
+            field_dict["licence"] = licence
+        if changes is not UNSET:
+            field_dict["changes"] = changes
 
         return field_dict
 
@@ -191,9 +233,11 @@ class Connector:
         from ..models.connector_document import ConnectorDocument
         from ..models.connector_features import ConnectorFeatures
         from ..models.connector_limits import ConnectorLimits
+        from ..models.connector_readiness import ConnectorReadiness
         from ..models.connector_refused_item import (
             ConnectorRefusedItem,
         )
+        from ..models.connector_support import ConnectorSupport
         from ..models.connector_versions_item import (
             ConnectorVersionsItem,
         )
@@ -309,6 +353,26 @@ class Connector:
 
             versions.append(versions_item)
 
+        _readiness = d.pop("readiness", UNSET)
+        readiness: ConnectorReadiness | Unset
+        if isinstance(_readiness, Unset):
+            readiness = UNSET
+        else:
+            readiness = ConnectorReadiness.from_dict(_readiness)
+
+        supported_versions = cast(list[str], d.pop("supported_versions", UNSET))
+
+        _support = d.pop("support", UNSET)
+        support: ConnectorSupport | Unset
+        if isinstance(_support, Unset):
+            support = UNSET
+        else:
+            support = ConnectorSupport.from_dict(_support)
+
+        licence = d.pop("licence", UNSET)
+
+        changes = d.pop("changes", UNSET)
+
         connector = cls(
             object_=object_,
             format_=format_,
@@ -333,6 +397,11 @@ class Connector:
             limits=limits,
             docs_url=docs_url,
             versions=versions,
+            readiness=readiness,
+            supported_versions=supported_versions,
+            support=support,
+            licence=licence,
+            changes=changes,
         )
 
         connector.additional_properties = d
