@@ -99,6 +99,9 @@ class Connector:
     """ The licence of the connector and of any part installed in your system. """
     changes: str | Unset = UNSET
     """ What changed in this version. """
+    scopes: list[str] | Unset = UNSET
+    """ The API scopes the connector needs on your organisation, worked out from its code. Its Partner Directory
+    listing declares exactly these. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -186,6 +189,10 @@ class Connector:
 
         changes = self.changes
 
+        scopes: list[str] | Unset = UNSET
+        if not isinstance(self.scopes, Unset):
+            scopes = self.scopes
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -225,6 +232,8 @@ class Connector:
             field_dict["licence"] = licence
         if changes is not UNSET:
             field_dict["changes"] = changes
+        if scopes is not UNSET:
+            field_dict["scopes"] = scopes
 
         return field_dict
 
@@ -373,6 +382,8 @@ class Connector:
 
         changes = d.pop("changes", UNSET)
 
+        scopes = cast(list[str], d.pop("scopes", UNSET))
+
         connector = cls(
             object_=object_,
             format_=format_,
@@ -402,6 +413,7 @@ class Connector:
             support=support,
             licence=licence,
             changes=changes,
+            scopes=scopes,
         )
 
         connector.additional_properties = d

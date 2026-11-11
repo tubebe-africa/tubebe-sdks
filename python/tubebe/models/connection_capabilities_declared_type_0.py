@@ -62,6 +62,7 @@ class ConnectionCapabilitiesDeclaredType0:
     support: ConnectorSupport | Unset = UNSET
     licence: str | Unset = UNSET
     changes: str | Unset = UNSET
+    scopes: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -151,6 +152,10 @@ class ConnectionCapabilitiesDeclaredType0:
 
         changes = self.changes
 
+        scopes: list[str] | Unset = UNSET
+        if not isinstance(self.scopes, Unset):
+            scopes = self.scopes
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -200,6 +205,8 @@ class ConnectionCapabilitiesDeclaredType0:
             field_dict["licence"] = licence
         if changes is not UNSET:
             field_dict["changes"] = changes
+        if scopes is not UNSET:
+            field_dict["scopes"] = scopes
 
         return field_dict
 
@@ -342,6 +349,8 @@ class ConnectionCapabilitiesDeclaredType0:
 
         changes = d.pop("changes", UNSET)
 
+        scopes = cast(list[str], d.pop("scopes", UNSET))
+
         connection_capabilities_declared_type_0 = cls(
             format_=format_,
             connector=connector,
@@ -368,6 +377,7 @@ class ConnectionCapabilitiesDeclaredType0:
             support=support,
             licence=licence,
             changes=changes,
+            scopes=scopes,
         )
 
         connection_capabilities_declared_type_0.additional_properties = d

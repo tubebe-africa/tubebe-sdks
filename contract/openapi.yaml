@@ -41020,6 +41020,11 @@ components:
                 changes:
                   x-tubebe-class: C1
                   type: string
+                scopes:
+                  x-tubebe-class: C1
+                  type: array
+                  items:
+                    type: string
             - type: 'null'
         deprecation:
           x-tubebe-class: C1
@@ -41738,6 +41743,12 @@ components:
           x-tubebe-class: C1
           type: string
           description: What changed in this version.
+        scopes:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+          description: The API scopes the connector needs on your organisation, worked out from its code. Its Partner Directory listing declares exactly these.
         versions:
           x-tubebe-class: C1
           type: array

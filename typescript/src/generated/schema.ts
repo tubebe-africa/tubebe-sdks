@@ -12743,6 +12743,7 @@ export interface components {
                 support?: components["schemas"]["ConnectorSupport"];
                 licence?: string;
                 changes?: string;
+                scopes?: string[];
             } | null;
             deprecation: components["schemas"]["ConnectorDeprecation"] | null;
             measured: {
@@ -12992,6 +12993,8 @@ export interface components {
             licence?: string;
             /** @description What changed in this version. */
             changes?: string;
+            /** @description The API scopes the connector needs on your organisation, worked out from its code. Its Partner Directory listing declares exactly these. */
+            scopes?: string[];
             /** @description Every version offered in this environment, newest first. */
             versions: {
                 version: string;
