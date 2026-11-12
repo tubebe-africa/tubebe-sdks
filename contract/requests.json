@@ -5926,6 +5926,84 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listPartnerProjectBriefs",
+   "method": "GET",
+   "path": "/partner/project-briefs",
+   "tag": "Partners",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getPartnerProjectBrief",
+   "method": "GET",
+   "path": "/partner/project-briefs/{brief_id}",
+   "tag": "Partners",
+   "params": {
+    "path": {
+     "brief_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "acceptPartnerProjectBrief",
+   "method": "POST",
+   "path": "/partner/project-briefs/{brief_id}/accept",
+   "tag": "Partners",
+   "params": {
+    "path": {
+     "brief_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "declinePartnerProjectBrief",
+   "method": "POST",
+   "path": "/partner/project-briefs/{brief_id}/decline",
+   "tag": "Partners",
+   "params": {
+    "path": {
+     "brief_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "reason": "sample"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "getPartnerListingEligibility",
    "method": "GET",
    "path": "/partner/listings/{listing_id}/eligibility",
@@ -7926,6 +8004,117 @@
     },
     "mode": "alert",
     "reason": "sample"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listConnectionProjectBriefs",
+   "method": "GET",
+   "path": "/connection-project-briefs",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createConnectionProjectBrief",
+   "method": "POST",
+   "path": "/connection-project-briefs",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "connector": "sample",
+    "other_system": "sample",
+    "sync_scope": "samplexxxx",
+    "timeline": "within_a_month",
+    "contact": {
+     "name": "sample",
+     "email": "ops@example.com",
+     "phone": "+254700000123"
+    },
+    "listing_id": "lst_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getConnectionProjectBrief",
+   "method": "GET",
+   "path": "/connection-project-briefs/{brief_id}",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "brief_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "sendConnectionProjectBrief",
+   "method": "POST",
+   "path": "/connection-project-briefs/{brief_id}/send",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "brief_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "consent": {
+     "agreed": true,
+     "statement_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "withdrawConnectionProjectBrief",
+   "method": "POST",
+   "path": "/connection-project-briefs/{brief_id}/withdraw",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "brief_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
    },
    "success": [
     200

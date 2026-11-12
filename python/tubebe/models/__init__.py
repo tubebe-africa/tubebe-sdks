@@ -925,6 +925,21 @@ from .partner_payments_capabilities_payment_methods_item import (
 )
 from .partner_profile import PartnerProfile
 from .partner_profile_status import PartnerProfileStatus
+from .partner_project_brief import PartnerProjectBrief
+from .partner_project_brief_decline import PartnerProjectBriefDecline
+from .partner_project_brief_list import PartnerProjectBriefList
+from .partner_project_brief_listing import PartnerProjectBriefListing
+from .partner_project_brief_shared_fields_item import (
+    PartnerProjectBriefSharedFieldsItem,
+)
+from .partner_project_brief_status import PartnerProjectBriefStatus
+from .partner_project_brief_timeline_type_1 import PartnerProjectBriefTimelineType1
+from .partner_project_brief_timeline_type_2_type_1 import (
+    PartnerProjectBriefTimelineType2Type1,
+)
+from .partner_project_brief_timeline_type_3_type_1 import (
+    PartnerProjectBriefTimelineType3Type1,
+)
 from .partner_proposed_offer import PartnerProposedOffer
 from .partner_proposed_offer_delivery_model import PartnerProposedOfferDeliveryModel
 from .partner_proposed_offer_type import PartnerProposedOfferType
@@ -1037,6 +1052,18 @@ from .product_status import ProductStatus
 from .product_update import ProductUpdate
 from .product_update_item_type import ProductUpdateItemType
 from .product_update_status import ProductUpdateStatus
+from .project_brief import ProjectBrief
+from .project_brief_consent import ProjectBriefConsent
+from .project_brief_consent_shares_item import ProjectBriefConsentSharesItem
+from .project_brief_contact import ProjectBriefContact
+from .project_brief_create import ProjectBriefCreate
+from .project_brief_create_timeline import ProjectBriefCreateTimeline
+from .project_brief_list import ProjectBriefList
+from .project_brief_partner import ProjectBriefPartner
+from .project_brief_send import ProjectBriefSend
+from .project_brief_send_consent import ProjectBriefSendConsent
+from .project_brief_status import ProjectBriefStatus
+from .project_brief_timeline import ProjectBriefTimeline
 from .proof_of_delivery import ProofOfDelivery
 from .publication_eligibility import PublicationEligibility
 from .purpose import Purpose
@@ -2161,6 +2188,15 @@ __all__ = (
     "PartnerPaymentsCapabilitiesPaymentMethodsItem",
     "PartnerProfile",
     "PartnerProfileStatus",
+    "PartnerProjectBrief",
+    "PartnerProjectBriefDecline",
+    "PartnerProjectBriefList",
+    "PartnerProjectBriefListing",
+    "PartnerProjectBriefSharedFieldsItem",
+    "PartnerProjectBriefStatus",
+    "PartnerProjectBriefTimelineType1",
+    "PartnerProjectBriefTimelineType2Type1",
+    "PartnerProjectBriefTimelineType3Type1",
     "PartnerProposedOffer",
     "PartnerProposedOfferDeliveryModel",
     "PartnerProposedOfferType",
@@ -2245,6 +2281,18 @@ __all__ = (
     "ProductUpdate",
     "ProductUpdateItemType",
     "ProductUpdateStatus",
+    "ProjectBrief",
+    "ProjectBriefConsent",
+    "ProjectBriefConsentSharesItem",
+    "ProjectBriefContact",
+    "ProjectBriefCreate",
+    "ProjectBriefCreateTimeline",
+    "ProjectBriefList",
+    "ProjectBriefPartner",
+    "ProjectBriefSend",
+    "ProjectBriefSendConsent",
+    "ProjectBriefStatus",
+    "ProjectBriefTimeline",
     "ProofOfDelivery",
     "PublicationEligibility",
     "Purpose",

@@ -3564,6 +3564,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partner/project-briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project briefs customers sent you with their consent, newest first
+         * @description Each brief holds only what the customer's consent names (its organisation's name, the brief and one contact). A brief whose consent the customer withdrew is not returned; a declined brief keeps no content. While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+         */
+        get: operations["listPartnerProjectBriefs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/project-briefs/{brief_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A project brief a customer sent you
+         * @description 404 once the customer withdrew its consent. While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+         */
+        get: operations["getPartnerProjectBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/project-briefs/{brief_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a project brief (you will contact the customer)
+         * @description 409 invalid_transition when it was already accepted or declined. Administrators signed in as a person only (403 person_required for a machine client or an AI agent). While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+         */
+        post: operations["acceptPartnerProjectBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/project-briefs/{brief_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a project brief (its content is erased from your copy)
+         * @description An optional reason the customer sees. The brief's content and contact are erased from your copy. 409 invalid_transition when it was already accepted or declined. Administrators signed in as a person only (403 person_required for a machine client or an AI agent). While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+         */
+        post: operations["declinePartnerProjectBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner/listings/{listing_id}/eligibility": {
         parameters: {
             query?: never;
@@ -4751,6 +4837,96 @@ export interface paths {
          * @description A new version of the cap: the amount in KES (null removes it) and the mode, alert (the default: a warning at 80% and at 100%, nothing blocked) or pause (at 100%, new orders, products, stock movements and reservations sent through a connection are held with 409 spending_cap_reached; the connector sends them again and they go through once each when the cap is raised or removed, the mode is set back to alert, or the month ends). Only a person signed in to Tubebe ID with the Admin role in your organisation may call it (403 person_required for an API key, a machine client or an AI agent; 403 role_not_permitted for other roles). Every version records who set it and when. While connect_spending_caps is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         post: operations["setConnectionSpendingCap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connection-project-briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your project briefs for implementation partners, newest first
+         * @description The briefs your organisation wrote, with their consent and where each stands. An Admin signed in to Tubebe ID only (403 person_required for an API key, a machine client or an AI agent; 403 role_not_permitted for other roles). While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listConnectionProjectBriefs"];
+        put?: never;
+        /**
+         * Write a project brief for an implementation partner (a draft; nothing is shared)
+         * @description The system to connect (a catalogued connector, or "other" with its name), what you want synced, the timeline, one contact, and an implementation partner listed in the Partner Directory (an implementation_service listing the directory shows; 422 listing_id not_a_listed_implementation_partner otherwise). The draft shares nothing: its consent.statement says who would receive it and exactly what. An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["createConnectionProjectBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connection-project-briefs/{brief_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A project brief
+         * @description An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getConnectionProjectBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connection-project-briefs/{brief_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give consent and send a draft brief to the partner you chose
+         * @description Your consent to the draft's consent.statement, by its SHA-256 (422 consent.statement_sha256 not_the_current_statement when it is not the statement the draft shows now). Only then does the partner get its copy, holding only what the statement names: your organisation's name, the brief and the named contact. The listing must still be listed (422 partner.listing_id no_longer_listed). 409 invalid_transition when the brief is not a draft. An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["sendConnectionProjectBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connection-project-briefs/{brief_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw your consent (or discard a draft); the partner loses access at once
+         * @description At any time, whatever the partner answered. The partner's copy is erased in the same transaction and the partner can no longer read the brief. 409 invalid_transition when it is already withdrawn. An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["withdrawConnectionProjectBrief"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11132,6 +11308,48 @@ export interface components {
         ListingDelist: {
             reason?: string;
         };
+        /** @description The one person the partner may contact about this brief. */
+        ProjectBriefContact: {
+            name: string;
+            /** Format: email */
+            email: string;
+            /** @description E.164, optional. */
+            phone?: string | null;
+        };
+        /** @description A project brief a customer sent you, holding only what its consent names (shared_fields). status: sent (waiting for your answer), accepted, declined (the content is no longer shown to you). A brief whose consent the customer withdrew is not returned at all. */
+        PartnerProjectBrief: {
+            /** @constant */
+            object: "partner_project_brief";
+            id: string;
+            /** @enum {string} */
+            status: "sent" | "accepted" | "declined";
+            listing: {
+                id: string;
+                name: string;
+            };
+            shared_fields: ("organisation_name" | "brief" | "contact")[];
+            organisation_name: string | null;
+            connector: string | null;
+            other_system: string | null;
+            sync_scope: string | null;
+            /** @enum {string|null} */
+            timeline: "within_a_month" | "one_to_three_months" | "three_to_six_months" | "not_fixed" | null;
+            contact: components["schemas"]["ProjectBriefContact"] | null;
+            /** Format: date-time */
+            sent_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            decline_reason: string | null;
+        };
+        PartnerProjectBriefList: {
+            data: components["schemas"]["PartnerProjectBrief"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        PartnerProjectBriefDecline: {
+            /** @description Optional; the customer sees it. */
+            reason?: string;
+        };
         /** @description The publication eligibility predicate for one of your listings (directory-eligibility@4): eligible only when every condition holds; otherwise blockers names each one that does not (flag_off, not_published, revision_not_approved, editorial_policy_superseded, profile_not_active, kyb_not_current, publisher_not_verified, no_valid_certificate, claims_exceed_certificate, suspended, category_not_permitted, licence_not_verified (a regulated offering until Tubebe has recorded a current licence check for the activity it shows), jurisdiction_not_admitted, probation_not_passed (a connector or SaaS app listing until the certificate it shows has passed Tubebe's review at the end of its 30-day probation), certification_state_stale (Tubebe's certification status could not be confirmed in the last 15 minutes; it clears without any action of yours), predicate_error; clients tolerate new values). */
         PublicationEligibility: {
             /** @constant */
@@ -12789,6 +13007,72 @@ export interface components {
              */
             mode?: "alert" | "pause";
             reason?: string;
+        };
+        /** @description Your project brief. status: draft (nothing shared), sent (the partner can read it), accepted or declined (the partner's answer; a declined brief's content is erased from the partner's copy), withdrawn (your consent withdrawn, or a draft discarded: the partner reads nothing of it). consent.statement names the partner and exactly what it receives. */
+        ProjectBrief: {
+            /** @constant */
+            object: "project_brief";
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "sent" | "accepted" | "declined" | "withdrawn";
+            connector: string;
+            other_system: string | null;
+            sync_scope: string;
+            /** @enum {string} */
+            timeline: "within_a_month" | "one_to_three_months" | "three_to_six_months" | "not_fixed";
+            contact: components["schemas"]["ProjectBriefContact"];
+            partner: {
+                listing_id: string;
+                listing_name: string;
+                legal_name: string;
+            };
+            consent: {
+                /** @description The consent statement: the one shown before sending, then the one agreed to. */
+                statement: string | null;
+                sha256: string | null;
+                shares: ("organisation_name" | "brief" | "contact")[];
+                /** Format: date-time */
+                given_at: string | null;
+                given_by_member: string | null;
+                /** Format: date-time */
+                withdrawn_at: string | null;
+                withdrawn_by_member: string | null;
+                partner_has_access: boolean;
+            };
+            /** Format: date-time */
+            decided_at: string | null;
+            decline_reason: string | null;
+            created_by_member: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ProjectBriefList: {
+            data: components["schemas"]["ProjectBrief"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        ProjectBriefCreate: {
+            /** @description A catalogued connector (GET /connectors), or "other". */
+            connector: string;
+            /** @description The system, when connector is "other" (and only then). */
+            other_system?: string;
+            /** @description What you want synced, in your own words. */
+            sync_scope: string;
+            /** @enum {string} */
+            timeline: "within_a_month" | "one_to_three_months" | "three_to_six_months" | "not_fixed";
+            contact: components["schemas"]["ProjectBriefContact"];
+            /** @description An implementation_service listing the Partner Directory shows (GET /directory/listings?type=implementation_service). */
+            listing_id: string;
+        };
+        ProjectBriefSend: {
+            consent: {
+                /** @constant */
+                agreed: true;
+                /** @description The SHA-256 of the consent.statement of the brief you were shown. */
+                statement_sha256: string;
+            };
         };
         /** @description Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), set or clear (null) its partner listing, or set or clear (null) its credential reference. A disabled connection is never changed (409 invalid_state). */
         ConnectionUpdate: {
@@ -22879,6 +23163,159 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    listPartnerProjectBriefs: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The briefs (at most 200). */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerProjectBriefList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPartnerProjectBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The brief. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerProjectBrief"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    acceptPartnerProjectBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerProjectBrief"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    declinePartnerProjectBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerProjectBriefDecline"];
+            };
+        };
+        responses: {
+            /** @description Declined. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerProjectBrief"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getPartnerListingEligibility: {
         parameters: {
             query?: never;
@@ -26156,6 +26593,203 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listConnectionProjectBriefs: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your briefs (at most 200). */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBriefList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createConnectionProjectBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectBriefCreate"];
+            };
+        };
+        responses: {
+            /** @description The draft. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBrief"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getConnectionProjectBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The brief. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBrief"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    sendConnectionProjectBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectBriefSend"];
+            };
+        };
+        responses: {
+            /** @description Sent. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBrief"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    withdrawConnectionProjectBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawn. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBrief"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
         };
     };

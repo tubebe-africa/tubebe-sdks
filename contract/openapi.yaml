@@ -12836,6 +12836,225 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /partner/project-briefs:
+    get:
+      operationId: listPartnerProjectBriefs
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: The partner organisation the customer chose only
+      summary: Project briefs customers sent you with their consent, newest first
+      description: Each brief holds only what the customer's consent names (its organisation's name, the brief and one contact). A brief whose consent the customer withdrew is not returned; a declined brief keeps no content. While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+      tags:
+        - Partners
+      security:
+        - oauth2:
+            - partner:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The briefs (at most 200).
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerProjectBriefList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /partner/project-briefs/{brief_id}:
+    parameters:
+      - name: brief_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPartnerProjectBrief
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: 'The partner organisation the customer chose only. Any other organisation, or after the customer withdrew consent: 404'
+      summary: A project brief a customer sent you
+      description: 404 once the customer withdrew its consent. While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+      tags:
+        - Partners
+      security:
+        - oauth2:
+            - partner:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The brief.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerProjectBrief'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /partner/project-briefs/{brief_id}/accept:
+    parameters:
+      - name: brief_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: acceptPartnerProjectBrief
+      x-tubebe-action-class: a1
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: 'The partner organisation the customer chose only. Any other organisation, or after the customer withdrew consent: 404'
+      summary: Accept a project brief (you will contact the customer)
+      description: 409 invalid_transition when it was already accepted or declined. Administrators signed in as a person only (403 person_required for a machine client or an AI agent). While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+      tags:
+        - Partners
+      security:
+        - oauth2:
+            - partner:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Accepted.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerProjectBrief'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /partner/project-briefs/{brief_id}/decline:
+    parameters:
+      - name: brief_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: declinePartnerProjectBrief
+      x-tubebe-action-class: a1
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: 'The partner organisation the customer chose only. Any other organisation, or after the customer withdrew consent: 404'
+      summary: Decline a project brief (its content is erased from your copy)
+      description: An optional reason the customer sees. The brief's content and contact are erased from your copy. 409 invalid_transition when it was already accepted or declined. Administrators signed in as a person only (403 person_required for a machine client or an AI agent). While partner_programme_enabled is off this operation answers 404 exactly as an unknown path (text, not a problem), before any authentication or database call; so does it while connect_project_briefs is off for your organisation (off in both environments).
+      tags:
+        - Partners
+      security:
+        - oauth2:
+            - partner:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerProjectBriefDecline'
+      responses:
+        '200':
+          description: Declined.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerProjectBrief'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /partner/listings/{listing_id}/eligibility:
     parameters:
       - name: listing_id
@@ -17380,6 +17599,285 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connection-project-briefs:
+    get:
+      operationId: listConnectionProjectBriefs
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: The owning organisation only
+      summary: Your project briefs for implementation partners, newest first
+      description: The briefs your organisation wrote, with their consent and where each stands. An Admin signed in to Tubebe ID only (403 person_required for an API key, a machine client or an AI agent; 403 role_not_permitted for other roles). While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Your briefs (at most 200).
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectBriefList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createConnectionProjectBrief
+      x-tubebe-action-class: a1
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: The owning organisation only
+      summary: Write a project brief for an implementation partner (a draft; nothing is shared)
+      description: 'The system to connect (a catalogued connector, or "other" with its name), what you want synced, the timeline, one contact, and an implementation partner listed in the Partner Directory (an implementation_service listing the directory shows; 422 listing_id not_a_listed_implementation_partner otherwise). The draft shares nothing: its consent.statement says who would receive it and exactly what. An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectBriefCreate'
+      responses:
+        '201':
+          description: The draft.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectBrief'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connection-project-briefs/{brief_id}:
+    parameters:
+      - name: brief_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getConnectionProjectBrief
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: 'The owning organisation only. Any other organisation: 404'
+      summary: A project brief
+      description: An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The brief.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectBrief'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connection-project-briefs/{brief_id}/send:
+    parameters:
+      - name: brief_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: sendConnectionProjectBrief
+      x-tubebe-action-class: a1
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: 'The owning organisation only. Any other organisation: 404'
+      summary: Give consent and send a draft brief to the partner you chose
+      description: 'Your consent to the draft''s consent.statement, by its SHA-256 (422 consent.statement_sha256 not_the_current_statement when it is not the statement the draft shows now). Only then does the partner get its copy, holding only what the statement names: your organisation''s name, the brief and the named contact. The listing must still be listed (422 partner.listing_id no_longer_listed). 409 invalid_transition when the brief is not a draft. An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectBriefSend'
+      responses:
+        '200':
+          description: Sent.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectBrief'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connection-project-briefs/{brief_id}/withdraw:
+    parameters:
+      - name: brief_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: withdrawConnectionProjectBrief
+      x-tubebe-action-class: a1
+      x-tubebe-ai: not_available
+      x-tubebe-flag: connect_project_briefs
+      x-tubebe-parties: 'The owning organisation only. Any other organisation: 404'
+      summary: Withdraw your consent (or discard a draft); the partner loses access at once
+      description: At any time, whatever the partner answered. The partner's copy is erased in the same transaction and the partner can no longer read the brief. 409 invalid_transition when it is already withdrawn. An Admin signed in to Tubebe ID only. While connect_project_briefs is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Withdrawn.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectBrief'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /connections/{connection_id}:
@@ -35902,6 +36400,169 @@ components:
           x-tubebe-class: C2
           type: string
           maxLength: 500
+    ProjectBriefContact:
+      type: object
+      additionalProperties: false
+      description: The one person the partner may contact about this brief.
+      required:
+        - name
+        - email
+      properties:
+        name:
+          x-tubebe-class: C3
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          x-tubebe-class: C3
+          type: string
+          maxLength: 254
+          format: email
+        phone:
+          x-tubebe-class: C3
+          type:
+            - string
+            - 'null'
+          pattern: ^\+[1-9][0-9]{7,14}$
+          description: E.164, optional.
+    PartnerProjectBrief:
+      type: object
+      additionalProperties: false
+      description: 'A project brief a customer sent you, holding only what its consent names (shared_fields). status: sent (waiting for your answer), accepted, declined (the content is no longer shown to you). A brief whose consent the customer withdrew is not returned at all.'
+      required:
+        - object
+        - id
+        - status
+        - listing
+        - shared_fields
+        - organisation_name
+        - connector
+        - other_system
+        - sync_scope
+        - timeline
+        - contact
+        - sent_at
+        - decided_at
+        - decline_reason
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: partner_project_brief
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^pbr_[0-9A-HJKMNP-TV-Z]{26}$
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - sent
+            - accepted
+            - declined
+        listing:
+          x-tubebe-class: C2
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - name
+          properties:
+            id:
+              x-tubebe-class: C2
+              type: string
+            name:
+              x-tubebe-class: C2
+              type: string
+        shared_fields:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+            enum:
+              - organisation_name
+              - brief
+              - contact
+        organisation_name:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        connector:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        other_system:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        sync_scope:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        timeline:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          enum:
+            - within_a_month
+            - one_to_three_months
+            - three_to_six_months
+            - not_fixed
+            - null
+        contact:
+          x-tubebe-class: C3
+          oneOf:
+            - $ref: '#/components/schemas/ProjectBriefContact'
+            - type: 'null'
+        sent_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        decided_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        decline_reason:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+    PartnerProjectBriefList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C3
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerProjectBrief'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    PartnerProjectBriefDecline:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Optional; the customer sees it.
     PublicationEligibility:
       type: object
       additionalProperties: false
@@ -41233,6 +41894,249 @@ components:
           x-tubebe-class: C2
           type: string
           maxLength: 500
+    ProjectBrief:
+      type: object
+      additionalProperties: false
+      description: 'Your project brief. status: draft (nothing shared), sent (the partner can read it), accepted or declined (the partner''s answer; a declined brief''s content is erased from the partner''s copy), withdrawn (your consent withdrawn, or a draft discarded: the partner reads nothing of it). consent.statement names the partner and exactly what it receives.'
+      required:
+        - object
+        - id
+        - status
+        - connector
+        - other_system
+        - sync_scope
+        - timeline
+        - contact
+        - partner
+        - consent
+        - decided_at
+        - decline_reason
+        - created_by_member
+        - created_at
+        - updated_at
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: project_brief
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^pbr_[0-9A-HJKMNP-TV-Z]{26}$
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - draft
+            - sent
+            - accepted
+            - declined
+            - withdrawn
+        connector:
+          x-tubebe-class: C2
+          type: string
+        other_system:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        sync_scope:
+          x-tubebe-class: C2
+          type: string
+        timeline:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - within_a_month
+            - one_to_three_months
+            - three_to_six_months
+            - not_fixed
+        contact:
+          x-tubebe-class: C3
+          $ref: '#/components/schemas/ProjectBriefContact'
+        partner:
+          x-tubebe-class: C2
+          type: object
+          additionalProperties: false
+          required:
+            - listing_id
+            - listing_name
+            - legal_name
+          properties:
+            listing_id:
+              x-tubebe-class: C2
+              type: string
+            listing_name:
+              x-tubebe-class: C2
+              type: string
+            legal_name:
+              x-tubebe-class: C2
+              type: string
+        consent:
+          x-tubebe-class: C3
+          type: object
+          additionalProperties: false
+          required:
+            - statement
+            - sha256
+            - shares
+            - given_at
+            - given_by_member
+            - withdrawn_at
+            - withdrawn_by_member
+            - partner_has_access
+          properties:
+            statement:
+              x-tubebe-class: C3
+              type:
+                - string
+                - 'null'
+              description: 'The consent statement: the one shown before sending, then the one agreed to.'
+            sha256:
+              x-tubebe-class: C1
+              type:
+                - string
+                - 'null'
+            shares:
+              x-tubebe-class: C1
+              type: array
+              items:
+                type: string
+                enum:
+                  - organisation_name
+                  - brief
+                  - contact
+            given_at:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+              format: date-time
+            given_by_member:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+            withdrawn_at:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+              format: date-time
+            withdrawn_by_member:
+              x-tubebe-class: C2
+              type:
+                - string
+                - 'null'
+            partner_has_access:
+              x-tubebe-class: C1
+              type: boolean
+        decided_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        decline_reason:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        created_by_member:
+          x-tubebe-class: C2
+          type: string
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    ProjectBriefList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C3
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectBrief'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    ProjectBriefCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - connector
+        - sync_scope
+        - timeline
+        - contact
+        - listing_id
+      properties:
+        connector:
+          x-tubebe-class: C2
+          type: string
+          description: A catalogued connector (GET /connectors), or "other".
+        other_system:
+          x-tubebe-class: C2
+          type: string
+          minLength: 2
+          maxLength: 120
+          description: The system, when connector is "other" (and only then).
+        sync_scope:
+          x-tubebe-class: C2
+          type: string
+          minLength: 10
+          maxLength: 2000
+          description: What you want synced, in your own words.
+        timeline:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - within_a_month
+            - one_to_three_months
+            - three_to_six_months
+            - not_fixed
+        contact:
+          x-tubebe-class: C3
+          $ref: '#/components/schemas/ProjectBriefContact'
+        listing_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^lst_[0-9A-HJKMNP-TV-Z]{26}$
+          description: An implementation_service listing the Partner Directory shows (GET /directory/listings?type=implementation_service).
+    ProjectBriefSend:
+      type: object
+      additionalProperties: false
+      required:
+        - consent
+      properties:
+        consent:
+          x-tubebe-class: C2
+          type: object
+          additionalProperties: false
+          required:
+            - agreed
+            - statement_sha256
+          properties:
+            agreed:
+              x-tubebe-class: C1
+              type: boolean
+              const: true
+            statement_sha256:
+              x-tubebe-class: C1
+              type: string
+              pattern: ^[0-9a-f]{64}$
+              description: The SHA-256 of the consent.statement of the brief you were shown.
     ConnectionUpdate:
       type: object
       additionalProperties: false
