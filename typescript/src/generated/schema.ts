@@ -10049,8 +10049,13 @@ export interface components {
             monthly_orders_band?: components["schemas"]["MonthlyOrdersBand"];
             /** @description Optional: businesses you trade with today (plain text names, 2 to 200 characters each), so Tubebe can plan who joins together. Kept with your request and erased with it. */
             trading_partners?: string[];
-            /** @description Optional, while join_cross_border_enabled is on and sources_from_kenyan_exporters is yes or planning (else 422 not_applicable; flag off: 422 unknown_field): the Kenyan exporters you buy from (plain text names, 2 to 200 characters each, no duplicates), so Tubebe staff can confirm with them. Never shown back; kept with your request and erased with it. Notice join-notice-2026-11-v5. */
+            /** @description Optional, while join_cross_border_enabled is on and sources_from_kenyan_exporters is yes or planning (else 422 not_applicable; flag off: 422 unknown_field): the Kenyan exporters you buy from (plain text names, 2 to 200 characters each, no duplicates). Tubebe checks whether one of them is on the network; staff ask a named exporter to confirm only when exporter_confirmation_opt_in is true. Never shown back; kept with your request and erased with it. Notice join-notice-2026-11-v5 or join-notice-2026-11-v6. */
             kenyan_suppliers?: string[];
+            /**
+             * @description The separate box "You may ask the exporters I named to confirm they supply us", unticked by default and shown only with kenyan_suppliers. Only when true may Tubebe ask a Kenyan exporter you named that is on the network to confirm that it supplies your organisation, telling it only your organisation's name. true needs kenyan_suppliers (else 422 not_applicable) and consent_text_version join-notice-2026-11-v6 (else 422 must_be_join-notice-2026-11-v6). Stored with the request and never changed.
+             * @default false
+             */
+            exporter_confirmation_opt_in?: boolean;
             /** @description Optional plain text, never required. The names of the systems you run (for example "SAP, Sage 300, Odoo"). Kept with your request and erased with it. */
             vendors?: string;
             contact_name: string;
@@ -10082,7 +10087,7 @@ export interface components {
              */
             consent: true;
             /**
-             * @description The requester notice the form showed: join-notice-2026-11-v4, or join-notice-2026-11-v5, which a request answering the overseas buyers' questions must name. Any other version is refused (422 not_current). The request stores the SHA-256 of that version's text (agreement register gap G-e).
+             * @description The requester notice the form showed: join-notice-2026-11-v4, join-notice-2026-11-v5 (or v6) when the request answers the overseas buyers' questions, or join-notice-2026-11-v6, which a request with exporter_confirmation_opt_in true must name. Any other version is refused (422 not_current). The request stores the SHA-256 of that version's text (agreement register gap G-e).
              * @example join-notice-2026-11-v4
              */
             consent_text_version: string;
@@ -10693,7 +10698,7 @@ export interface components {
             support_hours?: "business_hours" | "extended_hours" | "round_the_clock" | "none";
             has_incident_process?: boolean;
         };
-        /** @description "Become a partner". Version 1 (the minimal body: legal name, country, contact, roles_requested, consent) stays valid as it was. A body that carries any other field below is a version 2 application, which must also name tracks, primary_track, partner_categories (or roles_requested, mapped one to one onto categories), declaration_accurate true and consent_text_version partners-applicant-notice@3. Every field is checked on the server; free text is plain text; there are no uploads, keys, passwords or reports. Submitting grants nothing: no account, credential, partner status, certification, listing or right to transact. */
+        /** @description "Become a partner". Version 1 (the minimal body: legal name, country, contact, roles_requested, consent) stays valid as it was. A body that carries any other field below is a version 2 application, which must also name tracks, primary_track, partner_categories (or roles_requested, mapped one to one onto categories), declaration_accurate true and consent_text_version partners-applicant-notice@5 (or @3, from a form shown before @5). Every field is checked on the server (any other notice: 422 must_be_partners-applicant-notice@5); free text is plain text; there are no uploads, keys, passwords or reports. Submitting grants nothing: no account, credential, partner status, certification, listing or right to transact. */
         PartnerApplicationCreate: {
             legal_name: string;
             /** @description The country of registration. */
@@ -10717,7 +10722,7 @@ export interface components {
              * @constant
              */
             consent: true;
-            /** @description Version 2 applications: partners-applicant-notice@3. */
+            /** @description Version 2 applications: partners-applicant-notice@5 (the current notice), or @3. */
             consent_text_version: string;
             /** @description The Cloudflare Turnstile token, required when the environment has a challenge configured (none yet). */
             turnstile_token?: string;

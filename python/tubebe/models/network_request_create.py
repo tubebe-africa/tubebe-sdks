@@ -84,9 +84,10 @@ class NetworkRequestCreate:
     consent: bool
     """ Consent to be contacted about this enquiry under the notice named by consent_text_version. """
     consent_text_version: str
-    """ The requester notice the form showed: join-notice-2026-11-v4, or join-notice-2026-11-v5, which a request
-    answering the overseas buyers' questions must name. Any other version is refused (422 not_current). The request
-    stores the SHA-256 of that version's text (agreement register gap G-e). """
+    """ The requester notice the form showed: join-notice-2026-11-v4, join-notice-2026-11-v5 (or v6) when the
+    request answers the overseas buyers' questions, or join-notice-2026-11-v6, which a request with
+    exporter_confirmation_opt_in true must name. Any other version is refused (422 not_current). The request stores
+    the SHA-256 of that version's text (agreement register gap G-e). """
     stakeholder_roles: list[NetworkStakeholderRole] | Unset = UNSET
     """ At least one role (or business_type); several are allowed. """
     primary_role: NetworkStakeholderRole | Unset = UNSET
@@ -152,8 +153,15 @@ class NetworkRequestCreate:
     kenyan_suppliers: list[str] | Unset = UNSET
     """ Optional, while join_cross_border_enabled is on and sources_from_kenyan_exporters is yes or planning (else
     422 not_applicable; flag off: 422 unknown_field): the Kenyan exporters you buy from (plain text names, 2 to 200
-    characters each, no duplicates), so Tubebe staff can confirm with them. Never shown back; kept with your request
-    and erased with it. Notice join-notice-2026-11-v5. """
+    characters each, no duplicates). Tubebe checks whether one of them is on the network; staff ask a named exporter
+    to confirm only when exporter_confirmation_opt_in is true. Never shown back; kept with your request and erased
+    with it. Notice join-notice-2026-11-v5 or join-notice-2026-11-v6. """
+    exporter_confirmation_opt_in: bool | Unset = False
+    """ The separate box "You may ask the exporters I named to confirm they supply us", unticked by default and
+    shown only with kenyan_suppliers. Only when true may Tubebe ask a Kenyan exporter you named that is on the
+    network to confirm that it supplies your organisation, telling it only your organisation's name. true needs
+    kenyan_suppliers (else 422 not_applicable) and consent_text_version join-notice-2026-11-v6 (else 422
+    must_be_join-notice-2026-11-v6). Stored with the request and never changed. """
     vendors: str | Unset = UNSET
     """ Optional plain text, never required. The names of the systems you run (for example "SAP, Sage 300, Odoo").
     Kept with your request and erased with it. """
@@ -341,6 +349,8 @@ class NetworkRequestCreate:
         if not isinstance(self.kenyan_suppliers, Unset):
             kenyan_suppliers = self.kenyan_suppliers
 
+        exporter_confirmation_opt_in = self.exporter_confirmation_opt_in
+
         vendors = self.vendors
 
         contact_title = self.contact_title
@@ -439,6 +449,8 @@ class NetworkRequestCreate:
             field_dict["trading_partners"] = trading_partners
         if kenyan_suppliers is not UNSET:
             field_dict["kenyan_suppliers"] = kenyan_suppliers
+        if exporter_confirmation_opt_in is not UNSET:
+            field_dict["exporter_confirmation_opt_in"] = exporter_confirmation_opt_in
         if vendors is not UNSET:
             field_dict["vendors"] = vendors
         if contact_title is not UNSET:
@@ -691,6 +703,8 @@ class NetworkRequestCreate:
 
         kenyan_suppliers = cast(list[str], d.pop("kenyan_suppliers", UNSET))
 
+        exporter_confirmation_opt_in = d.pop("exporter_confirmation_opt_in", UNSET)
+
         vendors = d.pop("vendors", UNSET)
 
         contact_title = d.pop("contact_title", UNSET)
@@ -760,6 +774,7 @@ class NetworkRequestCreate:
             monthly_orders_band=monthly_orders_band,
             trading_partners=trading_partners,
             kenyan_suppliers=kenyan_suppliers,
+            exporter_confirmation_opt_in=exporter_confirmation_opt_in,
             vendors=vendors,
             contact_title=contact_title,
             contact_phone=contact_phone,

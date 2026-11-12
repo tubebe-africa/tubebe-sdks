@@ -90,8 +90,9 @@ def sync_detailed(
             name, country, contact, roles_requested, consent) stays valid as it was. A body that
             carries any other field below is a version 2 application, which must also name tracks,
             primary_track, partner_categories (or roles_requested, mapped one to one onto categories),
-            declaration_accurate true and consent_text_version partners-applicant-notice@3. Every
-            field is checked on the server; free text is plain text; there are no uploads, keys,
+            declaration_accurate true and consent_text_version partners-applicant-notice@5 (or @3,
+            from a form shown before @5). Every field is checked on the server (any other notice: 422
+            must_be_partners-applicant-notice@5); free text is plain text; there are no uploads, keys,
             passwords or reports. Submitting grants nothing: no account, credential, partner status,
             certification, listing or right to transact.
 
@@ -143,8 +144,9 @@ def sync(
             name, country, contact, roles_requested, consent) stays valid as it was. A body that
             carries any other field below is a version 2 application, which must also name tracks,
             primary_track, partner_categories (or roles_requested, mapped one to one onto categories),
-            declaration_accurate true and consent_text_version partners-applicant-notice@3. Every
-            field is checked on the server; free text is plain text; there are no uploads, keys,
+            declaration_accurate true and consent_text_version partners-applicant-notice@5 (or @3,
+            from a form shown before @5). Every field is checked on the server (any other notice: 422
+            must_be_partners-applicant-notice@5); free text is plain text; there are no uploads, keys,
             passwords or reports. Submitting grants nothing: no account, credential, partner status,
             certification, listing or right to transact.
 
@@ -191,8 +193,9 @@ async def asyncio_detailed(
             name, country, contact, roles_requested, consent) stays valid as it was. A body that
             carries any other field below is a version 2 application, which must also name tracks,
             primary_track, partner_categories (or roles_requested, mapped one to one onto categories),
-            declaration_accurate true and consent_text_version partners-applicant-notice@3. Every
-            field is checked on the server; free text is plain text; there are no uploads, keys,
+            declaration_accurate true and consent_text_version partners-applicant-notice@5 (or @3,
+            from a form shown before @5). Every field is checked on the server (any other notice: 422
+            must_be_partners-applicant-notice@5); free text is plain text; there are no uploads, keys,
             passwords or reports. Submitting grants nothing: no account, credential, partner status,
             certification, listing or right to transact.
 
@@ -242,8 +245,9 @@ async def asyncio(
             name, country, contact, roles_requested, consent) stays valid as it was. A body that
             carries any other field below is a version 2 application, which must also name tracks,
             primary_track, partner_categories (or roles_requested, mapped one to one onto categories),
-            declaration_accurate true and consent_text_version partners-applicant-notice@3. Every
-            field is checked on the server; free text is plain text; there are no uploads, keys,
+            declaration_accurate true and consent_text_version partners-applicant-notice@5 (or @3,
+            from a form shown before @5). Every field is checked on the server (any other notice: 422
+            must_be_partners-applicant-notice@5); free text is plain text; there are no uploads, keys,
             passwords or reports. Submitting grants nothing: no account, credential, partner status,
             certification, listing or right to transact.
 

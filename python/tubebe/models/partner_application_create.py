@@ -73,8 +73,9 @@ class PartnerApplicationCreate:
     """ "Become a partner". Version 1 (the minimal body: legal name, country, contact, roles_requested, consent) stays valid
     as it was. A body that carries any other field below is a version 2 application, which must also name tracks,
     primary_track, partner_categories (or roles_requested, mapped one to one onto categories), declaration_accurate true
-    and consent_text_version partners-applicant-notice@3. Every field is checked on the server; free text is plain text;
-    there are no uploads, keys, passwords or reports. Submitting grants nothing: no account, credential, partner status,
+    and consent_text_version partners-applicant-notice@5 (or @3, from a form shown before @5). Every field is checked on
+    the server (any other notice: 422 must_be_partners-applicant-notice@5); free text is plain text; there are no
+    uploads, keys, passwords or reports. Submitting grants nothing: no account, credential, partner status,
     certification, listing or right to transact.
 
     """
@@ -86,7 +87,7 @@ class PartnerApplicationCreate:
     consent: bool
     """ Consent to the privacy notice named by consent_text_version. """
     consent_text_version: str
-    """ Version 2 applications: partners-applicant-notice@3. """
+    """ Version 2 applications: partners-applicant-notice@5 (the current notice), or @3. """
     roles_requested: list[PartnerRole] | Unset = UNSET
     """ Version 1: required. Version 2: optional, mapped onto partner_categories. """
     website: str | Unset = UNSET

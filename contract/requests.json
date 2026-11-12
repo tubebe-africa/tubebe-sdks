@@ -4830,6 +4830,7 @@
     "kenyan_suppliers": [
      "sample"
     ],
+    "exporter_confirmation_opt_in": true,
     "vendors": "sample",
     "contact_name": "sample",
     "contact_email": "ops@example.com",
