@@ -21,12 +21,14 @@ T = TypeVar("T", bound="PublicationEligibility")
 
 @_attrs_define
 class PublicationEligibility:
-    """The publication eligibility predicate for one of your listings (directory-eligibility@3): eligible only when every
+    """The publication eligibility predicate for one of your listings (directory-eligibility@4): eligible only when every
     condition holds; otherwise blockers names each one that does not (flag_off, not_published, revision_not_approved,
-    profile_not_active, kyb_not_current, publisher_not_verified, no_valid_certificate, claims_exceed_certificate,
-    suspended, licence_not_verified, jurisdiction_not_admitted, probation_not_passed (a connector or SaaS app listing
-    until the certificate it shows has passed Tubebe's review at the end of its 30-day probation), predicate_error;
-    clients tolerate new values).
+    editorial_policy_superseded, profile_not_active, kyb_not_current, publisher_not_verified, no_valid_certificate,
+    claims_exceed_certificate, suspended, category_not_permitted, licence_not_verified (a regulated offering until
+    Tubebe has recorded a current licence check for the activity it shows), jurisdiction_not_admitted,
+    probation_not_passed (a connector or SaaS app listing until the certificate it shows has passed Tubebe's review at
+    the end of its 30-day probation), certification_state_stale (Tubebe's certification status could not be confirmed in
+    the last 15 minutes; it clears without any action of yours), predicate_error; clients tolerate new values).
 
     """
 
