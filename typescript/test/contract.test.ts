@@ -72,6 +72,8 @@ test("every operation: request accepted by the contract mock, response parsed", 
       const init: Record<string, unknown> = { params: op.params };
       // Binary downloads: images (GET /files/{id}/content) and PDFs (certification evidence).
       if (op.responseContentType?.startsWith("image/") || op.responseContentType === "application/pdf") init.parseAs = "blob";
+      // Text downloads: CSV (the connection usage export).
+      if (op.responseContentType?.startsWith("text/")) init.parseAs = "text";
       let result: { data: unknown; response: Response };
       try {
         if (op.contentType?.startsWith("image/")) {
@@ -106,6 +108,8 @@ test("every operation: request accepted by the contract mock, response parsed", 
         }
       } else if (op.responseContentType?.startsWith("image/") || op.responseContentType === "application/pdf") {
         assert.ok(data instanceof Blob, "binary content parsed as a Blob");
+      } else if (op.responseContentType?.startsWith("text/")) {
+        assert.equal(typeof data, "string", "text content parsed as a string");
       }
       exercised++;
     });

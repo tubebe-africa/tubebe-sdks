@@ -4702,11 +4702,55 @@ export interface paths {
         };
         /**
          * What your connected systems used in a month, and your connection allowance
-         * @description For one month (East Africa Time): how many connections your plan includes and how many are in use; and for each connection the calls its connector made, the part of them not billed as API calls, the documents it synced and what failed, its open exceptions, when it first and last synced a document, and the trading partners named on those documents. Technical activity is shown apart from billable usage: nothing here is a price or a charge. What you are billed is in your billing documents, and your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         * @description For one month (East Africa Time): how many connections your plan includes and how many are in use; and for each connection the calls its connector made, the part of them not billed as API calls, the documents it synced and what failed, its open exceptions, when it first and last synced a document, and the trading partners named on those documents. Technical activity is shown apart from billable usage. While connect_usage_estimates is on for your organisation (off in both environments) it also carries `estimate`: the month's estimated Connect charge, priced only by the price version in force (status unavailable, with no amount, when none is); while connect_spending_caps is on, `spending_cap` for the current month. What you are billed is in your billing documents, and your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         get: operations["getConnectionUsage"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connection-usage/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download your connector usage and rated charges by day, connection and meter (CSV)
+         * @description A CSV for the period from `from` to `to` (dates in East Africa Time, both included, at most 366 days). One `usage` row per day and connection, meter api_call: the calls, the part not billed (a connector's own sync within the fair use, or an exemption) and the billable part, by the rule rating uses (the row with no connection is your own application's calls). One `charge` row per charge Tubebe's rating posted for you in the period (production: your billing book; sandbox: the rehearsal book), with its meter contract, amount and status. Columns: date, record, connection_id, connection_name, meter, calls, calls_not_billed, calls_billable, charge_subject, charge_kind, charge_status, charge_amount, currency. Your organisation's data only. A spending cap never blocks it. While connect_usage_export is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["exportConnectionUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connection-spending-cap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your monthly Connect spending cap, where you stand against it, and its history
+         * @description The cap in force, the estimated API-call charge of the month so far, the state (none, ok, warning at 80% or more, reached at 100% or more, unknown when no estimate can be made), whether new connector writes are held, what the cap does in words, and every version with who set it. While connect_spending_caps is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getConnectionSpendingCap"];
+        put?: never;
+        /**
+         * Set, change or remove your monthly Connect spending cap (an Admin, signed in)
+         * @description A new version of the cap: the amount in KES (null removes it) and the mode, alert (the default: a warning at 80% and at 100%, nothing blocked) or pause (at 100%, new orders, products, stock movements and reservations sent through a connection are held with 409 spending_cap_reached; the connector sends them again and they go through once each when the cap is raised or removed, the mode is set back to alert, or the month ends). Only a person signed in to Tubebe ID with the Admin role in your organisation may call it (403 person_required for an API key, a machine client or an AI agent; 403 role_not_permitted for other roles). Every version records who set it and when. While connect_spending_caps is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["setConnectionSpendingCap"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12566,6 +12610,63 @@ export interface components {
             /** @description Optional: where the connector keeps the external system's credential (a reference, never the credential). */
             credential_ref?: components["schemas"]["CredentialRefInput"] | null;
         };
+        /** @description An estimate, not an invoice: your organisation's Connect usage this month priced by the price version in force for your plan, to date and projected to the month's end. Priced only by Tubebe's rating engine; when no price is in force the status is unavailable and no amount is given. Your invoice in Billing is what you pay. */
+        ConnectionCostEstimate: {
+            /** @enum {string} */
+            status: "available" | "unavailable" | "exempt";
+            /**
+             * @description Why there is no estimate.
+             * @enum {string|null}
+             */
+            reason: "no_contract" | "price_book_off" | "no_price_in_force" | "billing_exemption" | null;
+            /** Format: date-time */
+            as_of: string;
+            plan: string | null;
+            /** @description The price version that priced it. */
+            price_version_id: string | null;
+            /** @description exclusive: the amounts are before tax. */
+            tax_mode: string | null;
+            lines: {
+                /** @enum {string} */
+                key: "api_call" | "connections";
+                sku: string;
+                meter_contract_id: string;
+                /** @description False when the price version has no price for your plan and funding method: the amount is then zero. */
+                priced: boolean;
+                /** @description API calls counted so far (a connector's own sync not counted when your plan says so), or the connections on your order form. */
+                quantity_to_date: number;
+                quantity_projected: number;
+                amount_to_date: components["schemas"]["Money"] | null;
+                amount_projected: components["schemas"]["Money"] | null;
+                funding_method: string | null;
+                unit_rate: components["schemas"]["Money"] | null;
+                /** @description The unit rate is per this many units. */
+                rate_per_quantity: string | null;
+                /** @description Included in your plan each month before the rate applies. */
+                included_quantity: string | null;
+            }[];
+            /** @description The usage-driven part (API calls): what a spending cap compares with. */
+            usage_to_date: components["schemas"]["Money"] | null;
+            usage_projected: components["schemas"]["Money"] | null;
+            total_to_date: components["schemas"]["Money"] | null;
+            total_projected: components["schemas"]["Money"] | null;
+            /** @description What the estimate is, in words. */
+            basis: string;
+        };
+        ConnectionSpendingCapSummary: {
+            /**
+             * @description warning: 80% or more of the cap; reached: 100% or more; unknown: no estimate to compare (never pauses).
+             * @enum {string}
+             */
+            state: "none" | "ok" | "warning" | "reached" | "unknown";
+            amount: components["schemas"]["Money"] | null;
+            /** @enum {string} */
+            mode: "alert" | "pause";
+            used: components["schemas"]["Money"] | null;
+            percent: number | null;
+            /** @description New connector writes are held now (pause mode, cap reached). */
+            holding: boolean;
+        };
         /** @description What your organisation's connected systems used in one month (East Africa Time), and its connection allowance. Technical activity (calls, documents) is shown apart from billable usage; nothing here is a price or a charge. */
         ConnectionUsage: {
             /** @constant */
@@ -12617,6 +12718,62 @@ export interface components {
                 /** @description The trading partners named on the documents it synced, ever. */
                 partners: number;
             }[];
+            /** @description The month's estimated Connect charge; null while estimates are off for your organisation. */
+            estimate?: components["schemas"]["ConnectionCostEstimate"] | null;
+            /** @description Your spending cap this month; null while caps are off for your organisation, or for another month. */
+            spending_cap?: components["schemas"]["ConnectionSpendingCapSummary"] | null;
+        };
+        /** @description Your organisation's monthly spending cap on its usage-driven Connect charge (the estimated API-call charge). A customer control, not a price. Alert only by default; in pause mode, once the cap is reached, new orders, products, stock movements and reservations sent through a connection are held (409 spending_cap_reached) until the cap is raised or removed, the mode is set back to alert, or the month ends. Reads, exports, sync records, exceptions, replays, connection management, your own application's calls, anything already under way and payments are never blocked. */
+        ConnectionSpendingCap: {
+            /** @constant */
+            object: "connection_spending_cap";
+            /** @enum {string} */
+            state: "none" | "ok" | "warning" | "reached" | "unknown";
+            /** @description YYYY-MM, East Africa Time. */
+            month: string;
+            amount: components["schemas"]["Money"] | null;
+            /** @enum {string} */
+            mode: "alert" | "pause";
+            /** @description The estimated API-call charge of the month so far. */
+            used: components["schemas"]["Money"] | null;
+            percent: number | null;
+            holding: boolean;
+            estimate_status: string | null;
+            estimate_reason: string | null;
+            version: number | null;
+            /** @description The admin member who set the version in force. */
+            set_by_member: string | null;
+            /** Format: date-time */
+            set_at: string | null;
+            rules: {
+                warning_percent: number;
+                reached_percent: number;
+                alert: string;
+                pause: string;
+                never_blocked: string;
+                basis: string;
+            };
+            /** @description Every version, newest first (at most 50). */
+            history: {
+                version: number;
+                amount: components["schemas"]["Money"] | null;
+                /** @enum {string} */
+                mode: "alert" | "pause";
+                set_by_member: string;
+                /** Format: date-time */
+                set_at: string;
+                reason: string | null;
+            }[];
+        };
+        ConnectionSpendingCapInput: {
+            /** @description The monthly cap in KES; null removes it. */
+            amount: components["schemas"]["Money"] | null;
+            /**
+             * @description Default alert. pause needs an amount.
+             * @enum {string}
+             */
+            mode?: "alert" | "pause";
+            reason?: string;
         };
         /** @description Rename it, pause or resume it, record its last sync (last_sync_at and last_sync_status together), set or clear (null) its partner listing, or set or clear (null) its credential reference. A disabled connection is never changed (409 invalid_state). */
         ConnectionUpdate: {
@@ -25870,6 +26027,119 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    exportConnectionUsage: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CSV, as an attachment. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getConnectionSpendingCap: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cap. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionSpendingCap"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    setConnectionSpendingCap: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionSpendingCapInput"];
+            };
+        };
+        responses: {
+            /** @description The cap as it now stands. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionSpendingCap"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };

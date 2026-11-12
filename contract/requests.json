@@ -7869,6 +7869,69 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "exportConnectionUsage",
+   "method": "GET",
+   "path": "/connection-usage/export",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {
+     "from": "2026-10-01",
+     "to": "2026-10-01"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "text/csv"
+  },
+  {
+   "operationId": "getConnectionSpendingCap",
+   "method": "GET",
+   "path": "/connection-spending-cap",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "setConnectionSpendingCap",
+   "method": "POST",
+   "path": "/connection-spending-cap",
+   "tag": "Integrations",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "amount": {
+     "amount": "1250.00",
+     "currency": "KES"
+    },
+    "mode": "alert",
+    "reason": "sample"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "getConnection",
    "method": "GET",
    "path": "/connections/{connection_id}",

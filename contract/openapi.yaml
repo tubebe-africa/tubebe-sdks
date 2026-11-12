@@ -17177,7 +17177,7 @@ paths:
       x-tubebe-action-class: a0
       x-tubebe-flag: connector_kit_enabled
       summary: What your connected systems used in a month, and your connection allowance
-      description: 'For one month (East Africa Time): how many connections your plan includes and how many are in use; and for each connection the calls its connector made, the part of them not billed as API calls, the documents it synced and what failed, its open exceptions, when it first and last synced a document, and the trading partners named on those documents. Technical activity is shown apart from billable usage: nothing here is a price or a charge. What you are billed is in your billing documents, and your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      description: 'For one month (East Africa Time): how many connections your plan includes and how many are in use; and for each connection the calls its connector made, the part of them not billed as API calls, the documents it synced and what failed, its open exceptions, when it first and last synced a document, and the trading partners named on those documents. Technical activity is shown apart from billable usage. While connect_usage_estimates is on for your organisation (off in both environments) it also carries `estimate`: the month''s estimated Connect charge, priced only by the price version in force (status unavailable, with no amount, when none is); while connect_spending_caps is on, `spending_cap` for the current month. What you are billed is in your billing documents, and your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
       tags:
         - Integrations
       security:
@@ -17219,6 +17219,165 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connection-usage/export:
+    get:
+      operationId: exportConnectionUsage
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connect_usage_export
+      summary: Download your connector usage and rated charges by day, connection and meter (CSV)
+      description: 'A CSV for the period from `from` to `to` (dates in East Africa Time, both included, at most 366 days). One `usage` row per day and connection, meter api_call: the calls, the part not billed (a connector''s own sync within the fair use, or an exemption) and the billable part, by the rule rating uses (the row with no connection is your own application''s calls). One `charge` row per charge Tubebe''s rating posted for you in the period (production: your billing book; sandbox: the rehearsal book), with its meter contract, amount and status. Columns: date, record, connection_id, connection_name, meter, calls, calls_not_billed, calls_billable, charge_subject, charge_kind, charge_status, charge_amount, currency. Your organisation''s data only. A spending cap never blocks it. While connect_usage_export is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - name: from
+          in: query
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+            format: date
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The CSV, as an attachment.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            text/csv:
+              schema:
+                x-tubebe-class: C2
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /connection-spending-cap:
+    get:
+      operationId: getConnectionSpendingCap
+      x-tubebe-action-class: a0
+      x-tubebe-flag: connect_spending_caps
+      summary: Your monthly Connect spending cap, where you stand against it, and its history
+      description: The cap in force, the estimated API-call charge of the month so far, the state (none, ok, warning at 80% or more, reached at 100% or more, unknown when no estimate can be made), whether new connector writes are held, what the cap does in words, and every version with who set it. While connect_spending_caps is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The cap.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionSpendingCap'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: setConnectionSpendingCap
+      x-tubebe-action-class: a1
+      x-tubebe-flag: connect_spending_caps
+      x-tubebe-ai: not_available
+      summary: Set, change or remove your monthly Connect spending cap (an Admin, signed in)
+      description: 'A new version of the cap: the amount in KES (null removes it) and the mode, alert (the default: a warning at 80% and at 100%, nothing blocked) or pause (at 100%, new orders, products, stock movements and reservations sent through a connection are held with 409 spending_cap_reached; the connector sends them again and they go through once each when the cap is raised or removed, the mode is set back to alert, or the month ends). Only a person signed in to Tubebe ID with the Admin role in your organisation may call it (403 person_required for an API key, a machine client or an AI agent; 403 role_not_permitted for other roles). Every version records who set it and when. While connect_spending_caps is off for your organisation (off in both environments) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionSpendingCapInput'
+      responses:
+        '200':
+          description: The cap as it now stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionSpendingCap'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationFailed'
         '429':
@@ -40495,6 +40654,207 @@ components:
           oneOf:
             - $ref: '#/components/schemas/CredentialRefInput'
             - type: 'null'
+    ConnectionCostEstimate:
+      type: object
+      description: 'An estimate, not an invoice: your organisation''s Connect usage this month priced by the price version in force for your plan, to date and projected to the month''s end. Priced only by Tubebe''s rating engine; when no price is in force the status is unavailable and no amount is given. Your invoice in Billing is what you pay.'
+      required:
+        - status
+        - reason
+        - as_of
+        - plan
+        - price_version_id
+        - tax_mode
+        - lines
+        - usage_to_date
+        - usage_projected
+        - total_to_date
+        - total_projected
+        - basis
+      properties:
+        status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - available
+            - unavailable
+            - exempt
+        reason:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          enum:
+            - no_contract
+            - price_book_off
+            - no_price_in_force
+            - billing_exemption
+            - null
+          description: Why there is no estimate.
+        as_of:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        plan:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        price_version_id:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The price version that priced it.
+        tax_mode:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: 'exclusive: the amounts are before tax.'
+        lines:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: object
+            required:
+              - key
+              - sku
+              - meter_contract_id
+              - priced
+              - quantity_to_date
+              - quantity_projected
+              - amount_to_date
+              - amount_projected
+              - funding_method
+              - unit_rate
+              - rate_per_quantity
+              - included_quantity
+            properties:
+              key:
+                x-tubebe-class: C1
+                type: string
+                enum:
+                  - api_call
+                  - connections
+              sku:
+                x-tubebe-class: C1
+                type: string
+              meter_contract_id:
+                x-tubebe-class: C1
+                type: string
+              priced:
+                x-tubebe-class: C1
+                type: boolean
+                description: 'False when the price version has no price for your plan and funding method: the amount is then zero.'
+              quantity_to_date:
+                x-tubebe-class: C2
+                type: integer
+                description: API calls counted so far (a connector's own sync not counted when your plan says so), or the connections on your order form.
+              quantity_projected:
+                x-tubebe-class: C2
+                type: integer
+              amount_to_date:
+                x-tubebe-class: C2
+                oneOf:
+                  - $ref: '#/components/schemas/Money'
+                  - type: 'null'
+              amount_projected:
+                x-tubebe-class: C2
+                oneOf:
+                  - $ref: '#/components/schemas/Money'
+                  - type: 'null'
+              funding_method:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+              unit_rate:
+                x-tubebe-class: C1
+                oneOf:
+                  - $ref: '#/components/schemas/Money'
+                  - type: 'null'
+              rate_per_quantity:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+                description: The unit rate is per this many units.
+              included_quantity:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+                description: Included in your plan each month before the rate applies.
+        usage_to_date:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+          description: 'The usage-driven part (API calls): what a spending cap compares with.'
+        usage_projected:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        total_to_date:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        total_projected:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        basis:
+          x-tubebe-class: C1
+          type: string
+          description: What the estimate is, in words.
+    ConnectionSpendingCapSummary:
+      type: object
+      required:
+        - state
+        - amount
+        - mode
+        - used
+        - percent
+        - holding
+      properties:
+        state:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - none
+            - ok
+            - warning
+            - reached
+            - unknown
+          description: 'warning: 80% or more of the cap; reached: 100% or more; unknown: no estimate to compare (never pauses).'
+        amount:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        mode:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - alert
+            - pause
+        used:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        percent:
+          x-tubebe-class: C2
+          type:
+            - integer
+            - 'null'
+        holding:
+          x-tubebe-class: C1
+          type: boolean
+          description: New connector writes are held now (pause mode, cap reached).
     ConnectionUsage:
       type: object
       description: What your organisation's connected systems used in one month (East Africa Time), and its connection allowance. Technical activity (calls, documents) is shown apart from billable usage; nothing here is a price or a charge.
@@ -40642,6 +41002,199 @@ components:
                 x-tubebe-class: C2
                 type: integer
                 description: The trading partners named on the documents it synced, ever.
+        estimate:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/ConnectionCostEstimate'
+            - type: 'null'
+          description: The month's estimated Connect charge; null while estimates are off for your organisation.
+        spending_cap:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/ConnectionSpendingCapSummary'
+            - type: 'null'
+          description: Your spending cap this month; null while caps are off for your organisation, or for another month.
+    ConnectionSpendingCap:
+      type: object
+      description: Your organisation's monthly spending cap on its usage-driven Connect charge (the estimated API-call charge). A customer control, not a price. Alert only by default; in pause mode, once the cap is reached, new orders, products, stock movements and reservations sent through a connection are held (409 spending_cap_reached) until the cap is raised or removed, the mode is set back to alert, or the month ends. Reads, exports, sync records, exceptions, replays, connection management, your own application's calls, anything already under way and payments are never blocked.
+      required:
+        - object
+        - state
+        - month
+        - amount
+        - mode
+        - used
+        - percent
+        - holding
+        - estimate_status
+        - estimate_reason
+        - version
+        - set_by_member
+        - set_at
+        - rules
+        - history
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: connection_spending_cap
+        state:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - none
+            - ok
+            - warning
+            - reached
+            - unknown
+        month:
+          x-tubebe-class: C1
+          type: string
+          description: YYYY-MM, East Africa Time.
+        amount:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        mode:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - alert
+            - pause
+        used:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+          description: The estimated API-call charge of the month so far.
+        percent:
+          x-tubebe-class: C2
+          type:
+            - integer
+            - 'null'
+        holding:
+          x-tubebe-class: C1
+          type: boolean
+        estimate_status:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        estimate_reason:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        version:
+          x-tubebe-class: C1
+          type:
+            - integer
+            - 'null'
+        set_by_member:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The admin member who set the version in force.
+        set_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        rules:
+          x-tubebe-class: C1
+          type: object
+          required:
+            - warning_percent
+            - reached_percent
+            - alert
+            - pause
+            - never_blocked
+            - basis
+          properties:
+            warning_percent:
+              x-tubebe-class: C1
+              type: integer
+            reached_percent:
+              x-tubebe-class: C1
+              type: integer
+            alert:
+              x-tubebe-class: C1
+              type: string
+            pause:
+              x-tubebe-class: C1
+              type: string
+            never_blocked:
+              x-tubebe-class: C1
+              type: string
+            basis:
+              x-tubebe-class: C1
+              type: string
+        history:
+          x-tubebe-class: C2
+          type: array
+          description: Every version, newest first (at most 50).
+          items:
+            type: object
+            required:
+              - version
+              - amount
+              - mode
+              - set_by_member
+              - set_at
+              - reason
+            properties:
+              version:
+                x-tubebe-class: C1
+                type: integer
+              amount:
+                x-tubebe-class: C2
+                oneOf:
+                  - $ref: '#/components/schemas/Money'
+                  - type: 'null'
+              mode:
+                x-tubebe-class: C1
+                type: string
+                enum:
+                  - alert
+                  - pause
+              set_by_member:
+                x-tubebe-class: C2
+                type: string
+              set_at:
+                x-tubebe-class: C2
+                type: string
+                format: date-time
+              reason:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+    ConnectionSpendingCapInput:
+      type: object
+      additionalProperties: false
+      required:
+        - amount
+      properties:
+        amount:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+          description: The monthly cap in KES; null removes it.
+        mode:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - alert
+            - pause
+          description: Default alert. pause needs an amount.
+        reason:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 500
     ConnectionUpdate:
       type: object
       additionalProperties: false

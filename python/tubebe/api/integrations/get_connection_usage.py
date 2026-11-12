@@ -73,10 +73,12 @@ def sync_detailed(
     and for each connection the calls its connector made, the part of them not billed as API calls, the
     documents it synced and what failed, its open exceptions, when it first and last synced a document,
     and the trading partners named on those documents. Technical activity is shown apart from billable
-    usage: nothing here is a price or a charge. What you are billed is in your billing documents, and
-    your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation
-    (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a
-    problem).
+    usage. While connect_usage_estimates is on for your organisation (off in both environments) it also
+    carries `estimate`: the month's estimated Connect charge, priced only by the price version in force
+    (status unavailable, with no amount, when none is); while connect_spending_caps is on,
+    `spending_cap` for the current month. What you are billed is in your billing documents, and your
+    meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox
+    on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         month (str | Unset):
@@ -114,10 +116,12 @@ def sync(
     and for each connection the calls its connector made, the part of them not billed as API calls, the
     documents it synced and what failed, its open exceptions, when it first and last synced a document,
     and the trading partners named on those documents. Technical activity is shown apart from billable
-    usage: nothing here is a price or a charge. What you are billed is in your billing documents, and
-    your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation
-    (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a
-    problem).
+    usage. While connect_usage_estimates is on for your organisation (off in both environments) it also
+    carries `estimate`: the month's estimated Connect charge, priced only by the price version in force
+    (status unavailable, with no amount, when none is); while connect_spending_caps is on,
+    `spending_cap` for the current month. What you are billed is in your billing documents, and your
+    meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox
+    on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         month (str | Unset):
@@ -150,10 +154,12 @@ async def asyncio_detailed(
     and for each connection the calls its connector made, the part of them not billed as API calls, the
     documents it synced and what failed, its open exceptions, when it first and last synced a document,
     and the trading partners named on those documents. Technical activity is shown apart from billable
-    usage: nothing here is a price or a charge. What you are billed is in your billing documents, and
-    your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation
-    (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a
-    problem).
+    usage. While connect_usage_estimates is on for your organisation (off in both environments) it also
+    carries `estimate`: the month's estimated Connect charge, priced only by the price version in force
+    (status unavailable, with no amount, when none is); while connect_spending_caps is on,
+    `spending_cap` for the current month. What you are billed is in your billing documents, and your
+    meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox
+    on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         month (str | Unset):
@@ -189,10 +195,12 @@ async def asyncio(
     and for each connection the calls its connector made, the part of them not billed as API calls, the
     documents it synced and what failed, its open exceptions, when it first and last synced a document,
     and the trading partners named on those documents. Technical activity is shown apart from billable
-    usage: nothing here is a price or a charge. What you are billed is in your billing documents, and
-    your meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation
-    (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a
-    problem).
+    usage. While connect_usage_estimates is on for your organisation (off in both environments) it also
+    carries `estimate`: the month's estimated Connect charge, priced only by the price version in force
+    (status unavailable, with no amount, when none is); while connect_spending_caps is on,
+    `spending_cap` for the current month. What you are billed is in your billing documents, and your
+    meters are in GET /usage/summary. While connector_kit_enabled is off for your organisation (sandbox
+    on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
 
     Args:
         month (str | Unset):

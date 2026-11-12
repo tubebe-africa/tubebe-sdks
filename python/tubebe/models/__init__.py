@@ -162,6 +162,17 @@ from .connection_capabilities_measured_windows_item_window import (
 )
 from .connection_certificate import ConnectionCertificate
 from .connection_certificate_status import ConnectionCertificateStatus
+from .connection_cost_estimate import ConnectionCostEstimate
+from .connection_cost_estimate_lines_item import ConnectionCostEstimateLinesItem
+from .connection_cost_estimate_lines_item_key import ConnectionCostEstimateLinesItemKey
+from .connection_cost_estimate_reason_type_1 import ConnectionCostEstimateReasonType1
+from .connection_cost_estimate_reason_type_2_type_1 import (
+    ConnectionCostEstimateReasonType2Type1,
+)
+from .connection_cost_estimate_reason_type_3_type_1 import (
+    ConnectionCostEstimateReasonType3Type1,
+)
+from .connection_cost_estimate_status import ConnectionCostEstimateStatus
 from .connection_create import ConnectionCreate
 from .connection_create_system_type import ConnectionCreateSystemType
 from .connection_disable import ConnectionDisable
@@ -213,6 +224,19 @@ from .connection_partner_profile_save import ConnectionPartnerProfileSave
 from .connection_partner_reference import ConnectionPartnerReference
 from .connection_probation_limit import ConnectionProbationLimit
 from .connection_probation_limit_source import ConnectionProbationLimitSource
+from .connection_spending_cap import ConnectionSpendingCap
+from .connection_spending_cap_history_item import ConnectionSpendingCapHistoryItem
+from .connection_spending_cap_history_item_mode import (
+    ConnectionSpendingCapHistoryItemMode,
+)
+from .connection_spending_cap_input import ConnectionSpendingCapInput
+from .connection_spending_cap_input_mode import ConnectionSpendingCapInputMode
+from .connection_spending_cap_mode import ConnectionSpendingCapMode
+from .connection_spending_cap_rules import ConnectionSpendingCapRules
+from .connection_spending_cap_state import ConnectionSpendingCapState
+from .connection_spending_cap_summary import ConnectionSpendingCapSummary
+from .connection_spending_cap_summary_mode import ConnectionSpendingCapSummaryMode
+from .connection_spending_cap_summary_state import ConnectionSpendingCapSummaryState
 from .connection_status import ConnectionStatus
 from .connection_system_type import ConnectionSystemType
 from .connection_update import ConnectionUpdate
@@ -1495,6 +1519,13 @@ __all__ = (
     "ConnectionCapabilitiesMeasuredWindowsItemWindow",
     "ConnectionCertificate",
     "ConnectionCertificateStatus",
+    "ConnectionCostEstimate",
+    "ConnectionCostEstimateLinesItem",
+    "ConnectionCostEstimateLinesItemKey",
+    "ConnectionCostEstimateReasonType1",
+    "ConnectionCostEstimateReasonType2Type1",
+    "ConnectionCostEstimateReasonType3Type1",
+    "ConnectionCostEstimateStatus",
     "ConnectionCreate",
     "ConnectionCreateSystemType",
     "ConnectionDisable",
@@ -1520,6 +1551,17 @@ __all__ = (
     "ConnectionPartnerReference",
     "ConnectionProbationLimit",
     "ConnectionProbationLimitSource",
+    "ConnectionSpendingCap",
+    "ConnectionSpendingCapHistoryItem",
+    "ConnectionSpendingCapHistoryItemMode",
+    "ConnectionSpendingCapInput",
+    "ConnectionSpendingCapInputMode",
+    "ConnectionSpendingCapMode",
+    "ConnectionSpendingCapRules",
+    "ConnectionSpendingCapState",
+    "ConnectionSpendingCapSummary",
+    "ConnectionSpendingCapSummaryMode",
+    "ConnectionSpendingCapSummaryState",
     "ConnectionStatus",
     "ConnectionSystemType",
     "ConnectionUpdate",
