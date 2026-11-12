@@ -8321,6 +8321,13 @@ export interface components {
             tax: components["schemas"]["Money"];
             amount: components["schemas"]["Money"];
         };
+        /** @description On a connector add-on line (TB-CONN-CNX-001) billed by active connections: the order form's quantity, the most connections active on any one EAT day of the month (a paused or disabled connection is not active), the plan's inclusion and the billed quantity, min(contracted, active_peak) less the inclusion, never below 0. Absent on every other line, and while billing by active connections is not switched on for you. */
+        BillingConnectorQuantities: {
+            contracted: number;
+            active_peak: number;
+            included: string;
+            billed: string;
+        };
         /** @description One charge on the document, with its trade and milestone. */
         BillingDocumentLine: {
             line_no: number;
@@ -8339,6 +8346,7 @@ export interface components {
             net: components["schemas"]["Money"];
             tax: components["schemas"]["Money"];
             amount: components["schemas"]["Money"];
+            connections?: components["schemas"]["BillingConnectorQuantities"];
         };
         /** @description The charge breakdown behind one Tubebe invoice to you: a monthly close of an EAT month, or a threshold close when accrued fees reached your threshold. It is not an invoice and has no legal status of its own: once issued, invoice_id is the one money-module invoice it breaks down (Tubebe the seller, you the buyer; its eTIMS status is the invoice's). */
         BillingDocument: {
@@ -12681,12 +12689,14 @@ export interface components {
             allowance: {
                 /** @description The connections your plan or order form includes; null when you have no limit. */
                 included: number | null;
-                /** @description Your connections that are not disabled. A paused connection keeps its place. */
+                /** @description Your connections that are not disabled; a paused connection keeps its place. While billing by active connections is switched on for you, only active connections: a paused one gives up its place, and resuming it must fit. */
                 in_use: number;
                 /** @description Whether a connection above the allowance is refused today (409 connection_allowance_reached). */
                 enforced: boolean;
                 /** @description Every included connection is in use. */
                 reached: boolean;
+                /** @description Whether a paused connection still takes a place in the allowance. False while billing by active connections is switched on for you: a paused connection then gives up its place, is not counted in in_use and is not billed, and resuming it must fit the allowance. */
+                paused_holds_place: boolean;
             };
             /** @description Whether a connector's own calls for its connection are not billed as API calls for your organisation today. */
             sync_unbilled: boolean;

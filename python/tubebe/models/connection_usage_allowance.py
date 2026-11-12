@@ -17,11 +17,17 @@ class ConnectionUsageAllowance:
     included: int | None
     """ The connections your plan or order form includes; null when you have no limit. """
     in_use: int
-    """ Your connections that are not disabled. A paused connection keeps its place. """
+    """ Your connections that are not disabled; a paused connection keeps its place. While billing by active
+    connections is switched on for you, only active connections: a paused one gives up its place, and resuming it
+    must fit. """
     enforced: bool
     """ Whether a connection above the allowance is refused today (409 connection_allowance_reached). """
     reached: bool
     """ Every included connection is in use. """
+    paused_holds_place: bool
+    """ Whether a paused connection still takes a place in the allowance. False while billing by active connections
+    is switched on for you: a paused connection then gives up its place, is not counted in in_use and is not billed,
+    and resuming it must fit the allowance. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -34,6 +40,8 @@ class ConnectionUsageAllowance:
 
         reached = self.reached
 
+        paused_holds_place = self.paused_holds_place
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -42,6 +50,7 @@ class ConnectionUsageAllowance:
                 "in_use": in_use,
                 "enforced": enforced,
                 "reached": reached,
+                "paused_holds_place": paused_holds_place,
             }
         )
 
@@ -64,11 +73,14 @@ class ConnectionUsageAllowance:
 
         reached = d.pop("reached")
 
+        paused_holds_place = d.pop("paused_holds_place")
+
         connection_usage_allowance = cls(
             included=included,
             in_use=in_use,
             enforced=enforced,
             reached=reached,
+            paused_holds_place=paused_holds_place,
         )
 
         connection_usage_allowance.additional_properties = d

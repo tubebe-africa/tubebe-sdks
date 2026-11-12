@@ -50,6 +50,7 @@ from .batch_record_list import BatchRecordList
 from .billing_account import BillingAccount
 from .billing_account_billing_period import BillingAccountBillingPeriod
 from .billing_account_update import BillingAccountUpdate
+from .billing_connector_quantities import BillingConnectorQuantities
 from .billing_document import BillingDocument
 from .billing_document_group import BillingDocumentGroup
 from .billing_document_group_tax_mode import BillingDocumentGroupTaxMode
@@ -1435,6 +1436,7 @@ __all__ = (
     "BillingAccount",
     "BillingAccountBillingPeriod",
     "BillingAccountUpdate",
+    "BillingConnectorQuantities",
     "BillingDocument",
     "BillingDocumentGroup",
     "BillingDocumentGroupTaxMode",

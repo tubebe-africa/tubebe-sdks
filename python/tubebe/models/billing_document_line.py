@@ -11,8 +11,10 @@ from attrs import field as _attrs_field
 from typing_extensions import Self
 
 from ..models.funding_method import FundingMethod, check_funding_method
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.billing_connector_quantities import BillingConnectorQuantities
     from ..models.money import Money
 
 
@@ -44,6 +46,11 @@ class BillingDocumentLine:
     """ A monetary amount. `amount` is a decimal string, never a float. """
     amount: Money
     """ A monetary amount. `amount` is a decimal string, never a float. """
+    connections: BillingConnectorQuantities | Unset = UNSET
+    """ On a connector add-on line (TB-CONN-CNX-001) billed by active connections: the order form's quantity, the
+    most connections active on any one EAT day of the month (a paused or disabled connection is not active), the
+    plan's inclusion and the billed quantity, min(contracted, active_peak) less the inclusion, never below 0. Absent
+    on every other line, and while billing by active connections is not switched on for you. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -76,6 +83,10 @@ class BillingDocumentLine:
 
         amount = self.amount.to_dict()
 
+        connections: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.connections, Unset):
+            connections = self.connections.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -96,11 +107,16 @@ class BillingDocumentLine:
                 "amount": amount,
             }
         )
+        if connections is not UNSET:
+            field_dict["connections"] = connections
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.billing_connector_quantities import (
+            BillingConnectorQuantities,
+        )
         from ..models.money import Money
 
         d = dict(src_dict)
@@ -137,6 +153,13 @@ class BillingDocumentLine:
 
         amount = Money.from_dict(d.pop("amount"))
 
+        _connections = d.pop("connections", UNSET)
+        connections: BillingConnectorQuantities | Unset
+        if isinstance(_connections, Unset):
+            connections = UNSET
+        else:
+            connections = BillingConnectorQuantities.from_dict(_connections)
+
         billing_document_line = cls(
             line_no=line_no,
             charge_id=charge_id,
@@ -152,6 +175,7 @@ class BillingDocumentLine:
             net=net,
             tax=tax,
             amount=amount,
+            connections=connections,
         )
 
         billing_document_line.additional_properties = d

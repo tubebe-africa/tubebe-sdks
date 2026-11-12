@@ -27593,6 +27593,31 @@ components:
         amount:
           x-tubebe-class: C2
           $ref: '#/components/schemas/Money'
+    BillingConnectorQuantities:
+      type: object
+      description: 'On a connector add-on line (TB-CONN-CNX-001) billed by active connections: the order form''s quantity, the most connections active on any one EAT day of the month (a paused or disabled connection is not active), the plan''s inclusion and the billed quantity, min(contracted, active_peak) less the inclusion, never below 0. Absent on every other line, and while billing by active connections is not switched on for you.'
+      required:
+        - contracted
+        - active_peak
+        - included
+        - billed
+      properties:
+        contracted:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+        active_peak:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+        included:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,12}(\.[0-9]{1,6})?$
+        billed:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,12}(\.[0-9]{1,6})?$
     BillingDocumentLine:
       type: object
       description: One charge on the document, with its trade and milestone.
@@ -27662,6 +27687,9 @@ components:
         amount:
           x-tubebe-class: C2
           $ref: '#/components/schemas/Money'
+        connections:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/BillingConnectorQuantities'
     BillingDocument:
       type: object
       description: 'The charge breakdown behind one Tubebe invoice to you: a monthly close of an EAT month, or a threshold close when accrued fees reached your threshold. It is not an invoice and has no legal status of its own: once issued, invoice_id is the one money-module invoice it breaks down (Tubebe the seller, you the buyer; its eTIMS status is the invoice''s).'
@@ -40887,6 +40915,7 @@ components:
             - in_use
             - enforced
             - reached
+            - paused_holds_place
           properties:
             included:
               x-tubebe-class: C2
@@ -40897,7 +40926,7 @@ components:
             in_use:
               x-tubebe-class: C2
               type: integer
-              description: Your connections that are not disabled. A paused connection keeps its place.
+              description: 'Your connections that are not disabled; a paused connection keeps its place. While billing by active connections is switched on for you, only active connections: a paused one gives up its place, and resuming it must fit.'
             enforced:
               x-tubebe-class: C1
               type: boolean
@@ -40906,6 +40935,10 @@ components:
               x-tubebe-class: C2
               type: boolean
               description: Every included connection is in use.
+            paused_holds_place:
+              x-tubebe-class: C1
+              type: boolean
+              description: 'Whether a paused connection still takes a place in the allowance. False while billing by active connections is switched on for you: a paused connection then gives up its place, is not counted in in_use and is not billed, and resuming it must fit the allowance.'
         sync_unbilled:
           x-tubebe-class: C1
           type: boolean
