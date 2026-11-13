@@ -37,6 +37,9 @@ class ConnectionUpdate:
     vendor: str | Unset = UNSET
     display_name: str | Unset = UNSET
     status: ConnectionUpdateStatus | Unset = UNSET
+    """ While connect_idle_pause_enabled is on (idle_pause shown): active on a connection Tubebe paused for
+    inactivity is an Admin's, signed in as a person (403 person_required or role_not_permitted), as POST
+    /connections/{id}/resume. """
     last_sync_at: datetime.datetime | Unset = UNSET
     """ Not more than 5 minutes in the future. """
     last_sync_status: ConnectionUpdateLastSyncStatus | Unset = UNSET
@@ -46,6 +49,9 @@ class ConnectionUpdate:
     last_sync_latency_ms: int | Unset = UNSET
     """ With last_sync_at: how long that sync took. Every reported sync is kept 90 days and measured (GET
     /connections/{id}/capabilities). """
+    last_sync_documents: int | Unset = UNSET
+    """ With last_sync_at: how many documents that sync pass handled. Above 0 it is activity for the connection's
+    dormancy (idle_pause). """
     connector: str | Unset = UNSET
     """ Pin a catalogued connector on a connection that names none; once named it never changes (422 immutable). """
     connector_version: str | Unset = UNSET
@@ -81,6 +87,8 @@ class ConnectionUpdate:
 
         last_sync_latency_ms = self.last_sync_latency_ms
 
+        last_sync_documents = self.last_sync_documents
+
         connector = self.connector
 
         connector_version = self.connector_version
@@ -110,6 +118,8 @@ class ConnectionUpdate:
             field_dict["partner_listing_id"] = partner_listing_id
         if last_sync_latency_ms is not UNSET:
             field_dict["last_sync_latency_ms"] = last_sync_latency_ms
+        if last_sync_documents is not UNSET:
+            field_dict["last_sync_documents"] = last_sync_documents
         if connector is not UNSET:
             field_dict["connector"] = connector
         if connector_version is not UNSET:
@@ -164,6 +174,8 @@ class ConnectionUpdate:
 
         last_sync_latency_ms = d.pop("last_sync_latency_ms", UNSET)
 
+        last_sync_documents = d.pop("last_sync_documents", UNSET)
+
         connector = d.pop("connector", UNSET)
 
         connector_version = d.pop("connector_version", UNSET)
@@ -193,6 +205,7 @@ class ConnectionUpdate:
             last_sync_status=last_sync_status,
             partner_listing_id=partner_listing_id,
             last_sync_latency_ms=last_sync_latency_ms,
+            last_sync_documents=last_sync_documents,
             connector=connector,
             connector_version=connector_version,
             credential_ref=credential_ref,

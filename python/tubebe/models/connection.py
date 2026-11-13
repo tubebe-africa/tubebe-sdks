@@ -37,6 +37,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.connection_certificate import ConnectionCertificate
+    from ..models.connection_idle_pause import ConnectionIdlePause
     from ..models.connection_probation_limit import ConnectionProbationLimit
     from ..models.connector_deprecation import ConnectorDeprecation
     from ..models.credential_ref import CredentialRef
@@ -114,6 +115,15 @@ class Connection:
     It never raises your organisation's ordinary rate limit. """
     connector_deprecation: ConnectorDeprecation | None | Unset = UNSET
     """ The notice of a deprecated pinned version (at least twelve months before it expires), or null. """
+    idle_pause: ConnectionIdlePause | Unset = UNSET
+    """ The connection's dormancy (R-5), present only while connect_idle_pause_enabled is on for your organisation
+    (off in the sandbox and in production). A connection with no activity for warn_after_days (50) is warned (an
+    e-mail to your organisation's Admins); after pause_after_days (60), and never sooner than 10 days after the
+    warning, Tubebe pauses it: its connector stops polling and syncing. Nothing is deleted, writes naming it are
+    still accepted and nothing is charged for the time it is paused. An Admin resumes it (POST
+    /connections/{id}/resume). Activity is a document recorded for the connection, a sync it reported with
+    last_sync_documents above 0, or a successful write naming it in Tubebe-Connection; reads and sync passes that
+    found nothing are not activity. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -210,6 +220,10 @@ class Connection:
         else:
             connector_deprecation = self.connector_deprecation
 
+        idle_pause: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.idle_pause, Unset):
+            idle_pause = self.idle_pause.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -247,6 +261,8 @@ class Connection:
             field_dict["probation_limit"] = probation_limit
         if connector_deprecation is not UNSET:
             field_dict["connector_deprecation"] = connector_deprecation
+        if idle_pause is not UNSET:
+            field_dict["idle_pause"] = idle_pause
 
         return field_dict
 
@@ -255,6 +271,7 @@ class Connection:
         from ..models.connection_certificate import (
             ConnectionCertificate,
         )
+        from ..models.connection_idle_pause import ConnectionIdlePause
         from ..models.connection_probation_limit import (
             ConnectionProbationLimit,
         )
@@ -455,6 +472,13 @@ class Connection:
             d.pop("connector_deprecation", UNSET)
         )
 
+        _idle_pause = d.pop("idle_pause", UNSET)
+        idle_pause: ConnectionIdlePause | Unset
+        if isinstance(_idle_pause, Unset):
+            idle_pause = UNSET
+        else:
+            idle_pause = ConnectionIdlePause.from_dict(_idle_pause)
+
         connection = cls(
             id=id,
             object_=object_,
@@ -477,6 +501,7 @@ class Connection:
             probation_until=probation_until,
             probation_limit=probation_limit,
             connector_deprecation=connector_deprecation,
+            idle_pause=idle_pause,
         )
 
         connection.additional_properties = d

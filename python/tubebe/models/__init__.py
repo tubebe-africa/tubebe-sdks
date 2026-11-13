@@ -177,6 +177,16 @@ from .connection_cost_estimate_status import ConnectionCostEstimateStatus
 from .connection_create import ConnectionCreate
 from .connection_create_system_type import ConnectionCreateSystemType
 from .connection_disable import ConnectionDisable
+from .connection_idle_pause import ConnectionIdlePause
+from .connection_idle_pause_paused_reason_type_1 import (
+    ConnectionIdlePausePausedReasonType1,
+)
+from .connection_idle_pause_paused_reason_type_2_type_1 import (
+    ConnectionIdlePausePausedReasonType2Type1,
+)
+from .connection_idle_pause_paused_reason_type_3_type_1 import (
+    ConnectionIdlePausePausedReasonType3Type1,
+)
 from .connection_last_sync_status_type_1 import ConnectionLastSyncStatusType1
 from .connection_last_sync_status_type_2_type_1 import (
     ConnectionLastSyncStatusType2Type1,
@@ -1558,6 +1568,10 @@ __all__ = (
     "ConnectionCreate",
     "ConnectionCreateSystemType",
     "ConnectionDisable",
+    "ConnectionIdlePause",
+    "ConnectionIdlePausePausedReasonType1",
+    "ConnectionIdlePausePausedReasonType2Type1",
+    "ConnectionIdlePausePausedReasonType3Type1",
     "ConnectionLastSyncStatusType1",
     "ConnectionLastSyncStatusType2Type1",
     "ConnectionLastSyncStatusType3Type1",

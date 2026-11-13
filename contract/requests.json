@@ -8164,6 +8164,7 @@
     "last_sync_status": "succeeded",
     "partner_listing_id": "lst_00000000000000000000000000",
     "last_sync_latency_ms": 1,
+    "last_sync_documents": 1,
     "connector": "erpnext",
     "connector_version": "sample",
     "credential_ref": {
@@ -8195,6 +8196,25 @@
    "contentType": "application/json",
    "body": {
     "reason": "sample"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "resumeConnection",
+   "method": "POST",
+   "path": "/connections/{connection_id}/resume",
+   "tag": "Integrations",
+   "params": {
+    "path": {
+     "connection_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
    },
    "success": [
     200

@@ -18055,6 +18055,64 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /connections/{connection_id}/resume:
+    parameters:
+      - name: connection_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: resumeConnection
+      x-tubebe-action-class: a2
+      x-tubebe-flag: connect_idle_pause_enabled
+      summary: Resume a paused connection (an Admin, signed in as a person)
+      description: 'Dormancy: a paused connection is active again and a new idle stretch starts; its connector resumes from where it stopped. Only an Admin of your organisation signed in to Tubebe ID may resume (403 person_required for an API key, a machine client or an AI agent; 403 role_not_permitted for another role). 409 invalid_state when the connection is not paused or is disabled. A connection Tubebe paused for inactivity gave up its place in the connector allowance (with connect_active_connection_billing on, every paused connection did): while connect_connection_allowance_enforced is on, resuming it when every place is taken answers 409 connection_allowance_reached and it stays paused. While connect_idle_pause_enabled is off for your organisation (off in the sandbox and in production) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Integrations
+      security:
+        - oauth2:
+            - integrations:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Resumed.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /connections/{connection_id}/capabilities:
     parameters:
       - name: connection_id
@@ -41070,6 +41128,64 @@ components:
           x-tubebe-class: C2
           type: string
           format: date-time
+    ConnectionIdlePause:
+      type: object
+      readOnly: true
+      description: 'The connection''s dormancy (R-5), present only while connect_idle_pause_enabled is on for your organisation (off in the sandbox and in production). A connection with no activity for warn_after_days (50) is warned (an e-mail to your organisation''s Admins); after pause_after_days (60), and never sooner than 10 days after the warning, Tubebe pauses it: its connector stops polling and syncing. Nothing is deleted, writes naming it are still accepted and nothing is charged for the time it is paused. An Admin resumes it (POST /connections/{id}/resume). Activity is a document recorded for the connection, a sync it reported with last_sync_documents above 0, or a successful write naming it in Tubebe-Connection; reads and sync passes that found nothing are not activity.'
+      required:
+        - paused_reason
+        - paused_at
+        - last_activity_at
+        - warned_at
+        - pauses_at
+        - warn_after_days
+        - pause_after_days
+      properties:
+        paused_reason:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          enum:
+            - idle
+            - owner
+            - null
+          description: 'idle: paused by Tubebe for inactivity; owner: paused by your organisation; null while not paused.'
+        paused_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_activity_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: The connection's last activity (its creation or last resume at the earliest).
+        warned_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: The warning of the current idle stretch, or null.
+        pauses_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: 'For an active connection: the earliest Tubebe pauses it if nothing happens before. Null otherwise.'
+        warn_after_days:
+          x-tubebe-class: C1
+          type: integer
+          const: 50
+        pause_after_days:
+          x-tubebe-class: C1
+          type: integer
+          const: 60
     Connection:
       type: object
       description: 'One external system your organisation connected to Tubebe: an ERP, WMS, POS, e-commerce store or carrier TMS. Its ID (`con_…`) is what every later write names in the `Tubebe-Connection` header (origin), and what every integration exception names. A connection holds no credential of the external system. Payment, banking, wallet and lending systems are not connections (API exposure policy, layer 1). Disabling is final; a disabled connection is kept, with its exceptions and the origin of what it created.'
@@ -41234,6 +41350,11 @@ components:
           oneOf:
             - $ref: '#/components/schemas/CredentialRef'
             - type: 'null'
+        idle_pause:
+          x-tubebe-class: C2
+          x-tubebe-flag: connect_idle_pause_enabled
+          allOf:
+            - $ref: '#/components/schemas/ConnectionIdlePause'
         created_at:
           x-tubebe-class: C2
           type: string
@@ -42159,6 +42280,7 @@ components:
           enum:
             - active
             - paused
+          description: 'While connect_idle_pause_enabled is on (idle_pause shown): active on a connection Tubebe paused for inactivity is an Admin''s, signed in as a person (403 person_required or role_not_permitted), as POST /connections/{id}/resume.'
         last_sync_at:
           x-tubebe-class: C2
           type: string
@@ -42186,6 +42308,12 @@ components:
           minimum: 0
           maximum: 86400000
           description: 'With last_sync_at: how long that sync took. Every reported sync is kept 90 days and measured (GET /connections/{id}/capabilities).'
+        last_sync_documents:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          description: 'With last_sync_at: how many documents that sync pass handled. Above 0 it is activity for the connection''s dormancy (idle_pause).'
         connector:
           x-tubebe-class: C2
           type: string

@@ -4981,6 +4981,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/{connection_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume a paused connection (an Admin, signed in as a person)
+         * @description Dormancy: a paused connection is active again and a new idle stretch starts; its connector resumes from where it stopped. Only an Admin of your organisation signed in to Tubebe ID may resume (403 person_required for an API key, a machine client or an AI agent; 403 role_not_permitted for another role). 409 invalid_state when the connection is not paused or is disabled. A connection Tubebe paused for inactivity gave up its place in the connector allowance (with connect_active_connection_billing on, every paused connection did): while connect_connection_allowance_enforced is on, resuming it when every place is taken answers 409 connection_allowance_reached and it stays paused. While connect_idle_pause_enabled is off for your organisation (off in the sandbox and in production) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["resumeConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections/{connection_id}/capabilities": {
         parameters: {
             query?: never;
@@ -12735,6 +12757,35 @@ export interface components {
             /** Format: date-time */
             set_at: string;
         };
+        /** @description The connection's dormancy (R-5), present only while connect_idle_pause_enabled is on for your organisation (off in the sandbox and in production). A connection with no activity for warn_after_days (50) is warned (an e-mail to your organisation's Admins); after pause_after_days (60), and never sooner than 10 days after the warning, Tubebe pauses it: its connector stops polling and syncing. Nothing is deleted, writes naming it are still accepted and nothing is charged for the time it is paused. An Admin resumes it (POST /connections/{id}/resume). Activity is a document recorded for the connection, a sync it reported with last_sync_documents above 0, or a successful write naming it in Tubebe-Connection; reads and sync passes that found nothing are not activity. */
+        ConnectionIdlePause: {
+            /**
+             * @description idle: paused by Tubebe for inactivity; owner: paused by your organisation; null while not paused.
+             * @enum {string|null}
+             */
+            paused_reason: "idle" | "owner" | null;
+            /** Format: date-time */
+            paused_at: string | null;
+            /**
+             * Format: date-time
+             * @description The connection's last activity (its creation or last resume at the earliest).
+             */
+            last_activity_at: string | null;
+            /**
+             * Format: date-time
+             * @description The warning of the current idle stretch, or null.
+             */
+            warned_at: string | null;
+            /**
+             * Format: date-time
+             * @description For an active connection: the earliest Tubebe pauses it if nothing happens before. Null otherwise.
+             */
+            pauses_at: string | null;
+            /** @constant */
+            warn_after_days: 50;
+            /** @constant */
+            pause_after_days: 60;
+        };
         /** @description One external system your organisation connected to Tubebe: an ERP, WMS, POS, e-commerce store or carrier TMS. Its ID (`con_…`) is what every later write names in the `Tubebe-Connection` header (origin), and what every integration exception names. A connection holds no credential of the external system. Payment, banking, wallet and lending systems are not connections (API exposure policy, layer 1). Disabling is final; a disabled connection is kept, with its exceptions and the origin of what it created. */
         Connection: {
             readonly id: string;
@@ -12802,6 +12853,7 @@ export interface components {
             readonly connector_deprecation?: components["schemas"]["ConnectorDeprecation"] | null;
             /** @description Where the connector keeps the external system's credential, or null. Never the credential itself. */
             readonly credential_ref: components["schemas"]["CredentialRef"] | null;
+            idle_pause?: components["schemas"]["ConnectionIdlePause"];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -13078,7 +13130,10 @@ export interface components {
         ConnectionUpdate: {
             vendor?: string;
             display_name?: string;
-            /** @enum {string} */
+            /**
+             * @description While connect_idle_pause_enabled is on (idle_pause shown): active on a connection Tubebe paused for inactivity is an Admin's, signed in as a person (403 person_required or role_not_permitted), as POST /connections/{id}/resume.
+             * @enum {string}
+             */
             status?: "active" | "paused";
             /**
              * Format: date-time
@@ -13094,6 +13149,8 @@ export interface components {
             partner_listing_id?: string | null;
             /** @description With last_sync_at: how long that sync took. Every reported sync is kept 90 days and measured (GET /connections/{id}/capabilities). */
             last_sync_latency_ms?: number;
+            /** @description With last_sync_at: how many documents that sync pass handled. Above 0 it is activity for the connection's dormancy (idle_pause). */
+            last_sync_documents?: number;
             /** @description Pin a catalogued connector on a connection that names none; once named it never changes (422 immutable). */
             connector?: string;
             /** @description An explicit upgrade (or downgrade): an exact version, or latest resolved now. */
@@ -26918,6 +26975,47 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    resumeConnection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumed. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
         };
     };
