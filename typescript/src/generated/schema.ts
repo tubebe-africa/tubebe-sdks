@@ -13777,10 +13777,10 @@ export interface components {
             /** @enum {string} */
             stage: "transport" | "parse" | "validate" | "map" | "apply" | "deliver";
             /**
-             * @description Clients must tolerate new values. stock_sync_stale is raised by Tubebe (source tubebe), never reported: an outlet whose stock of record is this connection's system had no successful sync within its staleness threshold (related names the location); its balances read stale.
+             * @description Clients must tolerate new values. unmapped_product: a Tubebe product has no counterpart in the external system (create it there, or link the existing record to the Tubebe product named in related). stock_sync_stale is raised by Tubebe (source tubebe), never reported: an outlet whose stock of record is this connection's system had no successful sync within its staleness threshold (related names the location); its balances read stale.
              * @enum {string}
              */
-            code: "unknown_gtin" | "unmapped_unit" | "order_not_found" | "state_conflict" | "price_change_not_supported" | "duplicate_document" | "unsupported_field" | "connector_unavailable" | "connector_auth_expired" | "period_closed" | "other" | "stock_sync_stale";
+            code: "unknown_gtin" | "unmapped_unit" | "order_not_found" | "state_conflict" | "price_change_not_supported" | "duplicate_document" | "unsupported_field" | "connector_unavailable" | "connector_auth_expired" | "period_closed" | "other" | "stock_sync_stale" | "unmapped_product";
             /** @description What went wrong, for a person. */
             detail: string;
             /**
@@ -13790,9 +13790,14 @@ export interface components {
             source: "tubebe" | "connection" | "source_system";
             /** @description The external system's own error code, verbatim. */
             source_code: string | null;
-            /** @description IDs of the Tubebe trade objects involved (orders, products, offers, locations, shipments, deliveries, invoices, stock items and movements, reservations, transfers, trades). */
+            /** @description IDs of the Tubebe trade objects involved (orders, products, offers, locations, shipments, deliveries, invoices, stock items and movements, reservations, transfers, trades). An exception that stands for several reports (occurrences above 1) collects the IDs of each, first come first, at most 100. */
             related: string[];
+            /** @description The message of the first report. */
             message_ref: components["schemas"]["IntegrationMessageRef"] | null;
+            /** @description The root cause as the connector reported it. At most one open or retrying exception per connection and fingerprint. */
+            fingerprint: string | null;
+            /** @description How many reports this exception stands for: while it is open, a report with the same fingerprint (the same cause on another order) adds its related IDs here and counts, instead of raising a new exception. */
+            occurrences: number;
             /** @enum {string} */
             status: "open" | "retrying" | "resolved" | "ignored";
             /** @description What was found and done; set when resolved or ignored. */
@@ -13821,13 +13826,15 @@ export interface components {
             /** @enum {string} */
             stage: "transport" | "parse" | "validate" | "map" | "apply" | "deliver";
             /** @enum {string} */
-            code: "unknown_gtin" | "unmapped_unit" | "order_not_found" | "state_conflict" | "price_change_not_supported" | "duplicate_document" | "unsupported_field" | "connector_unavailable" | "connector_auth_expired" | "period_closed" | "other";
+            code: "unknown_gtin" | "unmapped_unit" | "order_not_found" | "state_conflict" | "price_change_not_supported" | "duplicate_document" | "unsupported_field" | "connector_unavailable" | "connector_auth_expired" | "period_closed" | "other" | "unmapped_product";
             detail: string;
             /** @enum {string} */
             source: "tubebe" | "connection" | "source_system";
             source_code?: string;
             related?: string[];
             message_ref?: components["schemas"]["IntegrationMessageRef"];
+            /** @description The root cause, derived by the connector from the problem itself (never the document), so the same unmapped product or customer gives the same value on every order. While an exception with this fingerprint is open or retrying on the connection, the report is added to it (200, occurrences counted, related IDs appended) instead of raising a new one (201). */
+            fingerprint?: string;
         };
         IntegrationExceptionResolve: {
             /** @description What was found and done. */
@@ -27668,6 +27675,23 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Added to the open exception with the same fingerprint on this connection (occurrences counted, related IDs appended); no new exception and no new event. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationException"];
+                };
+            };
             /** @description Recorded. */
             201: {
                 headers: {

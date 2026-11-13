@@ -53,6 +53,11 @@ class IntegrationExceptionReport:
     related: list[str] | Unset = UNSET
     message_ref: IntegrationMessageRef | Unset = UNSET
     """ The connector's own stored message, by its ID and SHA-256 (lowercase hex). Never the content. """
+    fingerprint: str | Unset = UNSET
+    """ The root cause, derived by the connector from the problem itself (never the document), so the same unmapped
+    product or customer gives the same value on every order. While an exception with this fingerprint is open or
+    retrying on the connection, the report is added to it (200, occurrences counted, related IDs appended) instead
+    of raising a new one (201). """
 
     def to_dict(self) -> dict[str, Any]:
         connection_id = self.connection_id
@@ -85,6 +90,8 @@ class IntegrationExceptionReport:
         if not isinstance(self.message_ref, Unset):
             message_ref = self.message_ref.to_dict()
 
+        fingerprint = self.fingerprint
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -109,6 +116,8 @@ class IntegrationExceptionReport:
             field_dict["related"] = related
         if message_ref is not UNSET:
             field_dict["message_ref"] = message_ref
+        if fingerprint is not UNSET:
+            field_dict["fingerprint"] = fingerprint
 
         return field_dict
 
@@ -155,6 +164,8 @@ class IntegrationExceptionReport:
         else:
             message_ref = IntegrationMessageRef.from_dict(_message_ref)
 
+        fingerprint = d.pop("fingerprint", UNSET)
+
         integration_exception_report = cls(
             connection_id=connection_id,
             direction=direction,
@@ -168,6 +179,7 @@ class IntegrationExceptionReport:
             source_code=source_code,
             related=related,
             message_ref=message_ref,
+            fingerprint=fingerprint,
         )
 
         return integration_exception_report

@@ -19049,6 +19049,29 @@ paths:
             schema:
               $ref: '#/components/schemas/IntegrationExceptionReport'
       responses:
+        '200':
+          description: Added to the open exception with the same fingerprint on this connection (occurrences counted, related IDs appended); no new exception and no new event.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationException'
         '201':
           description: Recorded.
           headers:
@@ -44249,6 +44272,8 @@ components:
         - source_code
         - related
         - message_ref
+        - fingerprint
+        - occurrences
         - status
         - resolution
         - resolved_at
@@ -44334,7 +44359,8 @@ components:
             - period_closed
             - other
             - stock_sync_stale
-          description: 'Clients must tolerate new values. stock_sync_stale is raised by Tubebe (source tubebe), never reported: an outlet whose stock of record is this connection''s system had no successful sync within its staleness threshold (related names the location); its balances read stale.'
+            - unmapped_product
+          description: 'Clients must tolerate new values. unmapped_product: a Tubebe product has no counterpart in the external system (create it there, or link the existing record to the Tubebe product named in related). stock_sync_stale is raised by Tubebe (source tubebe), never reported: an outlet whose stock of record is this connection''s system had no successful sync within its staleness threshold (related names the location); its balances read stale.'
         detail:
           x-tubebe-class: C2
           type: string
@@ -44358,15 +44384,28 @@ components:
         related:
           x-tubebe-class: C2
           type: array
-          maxItems: 20
+          maxItems: 100
           items:
             type: string
-          description: IDs of the Tubebe trade objects involved (orders, products, offers, locations, shipments, deliveries, invoices, stock items and movements, reservations, transfers, trades).
+          description: IDs of the Tubebe trade objects involved (orders, products, offers, locations, shipments, deliveries, invoices, stock items and movements, reservations, transfers, trades). An exception that stands for several reports (occurrences above 1) collects the IDs of each, first come first, at most 100.
         message_ref:
           x-tubebe-class: C2
           oneOf:
             - $ref: '#/components/schemas/IntegrationMessageRef'
             - type: 'null'
+          description: The message of the first report.
+        fingerprint:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^[0-9a-f]{64}$
+          description: The root cause as the connector reported it. At most one open or retrying exception per connection and fingerprint.
+        occurrences:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          description: 'How many reports this exception stands for: while it is open, a report with the same fingerprint (the same cause on another order) adds its related IDs here and counts, instead of raising a new exception.'
         status:
           x-tubebe-class: C2
           type: string
@@ -44489,6 +44528,7 @@ components:
             - connector_auth_expired
             - period_closed
             - other
+            - unmapped_product
         detail:
           x-tubebe-class: C2
           type: string
@@ -44515,6 +44555,11 @@ components:
         message_ref:
           x-tubebe-class: C2
           $ref: '#/components/schemas/IntegrationMessageRef'
+        fingerprint:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: The root cause, derived by the connector from the problem itself (never the document), so the same unmapped product or customer gives the same value on every order. While an exception with this fingerprint is open or retrying on the connection, the report is added to it (200, occurrences counted, related IDs appended) instead of raising a new one (201).
     IntegrationExceptionResolve:
       type: object
       required:

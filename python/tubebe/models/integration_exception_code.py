@@ -13,6 +13,7 @@ IntegrationExceptionCode = Literal[
     "state_conflict",
     "stock_sync_stale",
     "unknown_gtin",
+    "unmapped_product",
     "unmapped_unit",
     "unsupported_field",
 ]
@@ -28,6 +29,7 @@ INTEGRATION_EXCEPTION_CODE_VALUES: set[IntegrationExceptionCode] = {
     "state_conflict",
     "stock_sync_stale",
     "unknown_gtin",
+    "unmapped_product",
     "unmapped_unit",
     "unsupported_field",
 }

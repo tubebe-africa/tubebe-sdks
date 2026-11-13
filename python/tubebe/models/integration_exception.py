@@ -82,9 +82,10 @@ class IntegrationException:
     """ The trading partner's name, as the document names it. """
     stage: IntegrationExceptionStage
     code: IntegrationExceptionCode
-    """ Clients must tolerate new values. stock_sync_stale is raised by Tubebe (source tubebe), never reported: an
-    outlet whose stock of record is this connection's system had no successful sync within its staleness threshold
-    (related names the location); its balances read stale. """
+    """ Clients must tolerate new values. unmapped_product: a Tubebe product has no counterpart in the external
+    system (create it there, or link the existing record to the Tubebe product named in related). stock_sync_stale
+    is raised by Tubebe (source tubebe), never reported: an outlet whose stock of record is this connection's system
+    had no successful sync within its staleness threshold (related names the location); its balances read stale. """
     detail: str
     """ What went wrong, for a person. """
     source: IntegrationExceptionSource
@@ -93,8 +94,16 @@ class IntegrationException:
     """ The external system's own error code, verbatim. """
     related: list[str]
     """ IDs of the Tubebe trade objects involved (orders, products, offers, locations, shipments, deliveries,
-    invoices, stock items and movements, reservations, transfers, trades). """
+    invoices, stock items and movements, reservations, transfers, trades). An exception that stands for several
+    reports (occurrences above 1) collects the IDs of each, first come first, at most 100. """
     message_ref: IntegrationMessageRef | None
+    """ The message of the first report. """
+    fingerprint: None | str
+    """ The root cause as the connector reported it. At most one open or retrying exception per connection and
+    fingerprint. """
+    occurrences: int
+    """ How many reports this exception stands for: while it is open, a report with the same fingerprint (the same
+    cause on another order) adds its related IDs here and counts, instead of raising a new exception. """
     status: IntegrationExceptionStatus
     resolution: None | str
     """ What was found and done; set when resolved or ignored. """
@@ -151,6 +160,11 @@ class IntegrationException:
         else:
             message_ref = self.message_ref
 
+        fingerprint: None | str
+        fingerprint = self.fingerprint
+
+        occurrences = self.occurrences
+
         status: str = self.status
 
         resolution: None | str
@@ -184,6 +198,8 @@ class IntegrationException:
                 "source_code": source_code,
                 "related": related,
                 "message_ref": message_ref,
+                "fingerprint": fingerprint,
+                "occurrences": occurrences,
                 "status": status,
                 "resolution": resolution,
                 "resolved_at": resolved_at,
@@ -309,6 +325,15 @@ class IntegrationException:
 
         message_ref = _parse_message_ref(d.pop("message_ref"))
 
+        def _parse_fingerprint(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        fingerprint = _parse_fingerprint(d.pop("fingerprint"))
+
+        occurrences = d.pop("occurrences")
+
         status = check_integration_exception_status(d.pop("status"))
 
         def _parse_resolution(data: object) -> None | str:
@@ -352,6 +377,8 @@ class IntegrationException:
             source_code=source_code,
             related=related,
             message_ref=message_ref,
+            fingerprint=fingerprint,
+            occurrences=occurrences,
             status=status,
             resolution=resolution,
             resolved_at=resolved_at,
