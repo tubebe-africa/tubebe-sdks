@@ -65,6 +65,9 @@ def sync_detailed(
 ) -> Response[Event]:
     """One event
 
+     One event, under the same rule as the list: an event whose object your credential cannot read
+    answers 404, as an unknown ID does.
+
     Args:
         event_id (str):
         tubebe_version (str | Unset):
@@ -97,6 +100,9 @@ def sync(
 ) -> Event | None:
     """One event
 
+     One event, under the same rule as the list: an event whose object your credential cannot read
+    answers 404, as an unknown ID does.
+
     Args:
         event_id (str):
         tubebe_version (str | Unset):
@@ -123,6 +129,9 @@ async def asyncio_detailed(
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Event]:
     """One event
+
+     One event, under the same rule as the list: an event whose object your credential cannot read
+    answers 404, as an unknown ID does.
 
     Args:
         event_id (str):
@@ -153,6 +162,9 @@ async def asyncio(
     tubebe_version: str | Unset = UNSET,
 ) -> Event | None:
     """One event
+
+     One event, under the same rule as the list: an event whose object your credential cannot read
+    answers 404, as an unknown ID does.
 
     Args:
         event_id (str):

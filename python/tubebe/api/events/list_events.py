@@ -107,7 +107,11 @@ def sync_detailed(
     second for them, then ends before them. `next_cursor` is the position after the last event returned
     (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
     whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
-    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event". Only the
+    events of objects your credential can read are listed: an `order.*` event needs `orders:read`, an
+    `invoice.*` event `invoices:read`, and so on (the read scope of the event's object, the part of
+    `type` before the first dot). Pages and cursors are over those events only, with no gaps; withheld
+    events leave no trace in the page or the cursor.
 
     Args:
         type_ (str | Unset):
@@ -166,7 +170,11 @@ def sync(
     second for them, then ends before them. `next_cursor` is the position after the last event returned
     (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
     whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
-    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event". Only the
+    events of objects your credential can read are listed: an `order.*` event needs `orders:read`, an
+    `invoice.*` event `invoices:read`, and so on (the read scope of the event's object, the part of
+    `type` before the first dot). Pages and cursors are over those events only, with no gaps; withheld
+    events leave no trace in the page or the cursor.
 
     Args:
         type_ (str | Unset):
@@ -220,7 +228,11 @@ async def asyncio_detailed(
     second for them, then ends before them. `next_cursor` is the position after the last event returned
     (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
     whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
-    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event". Only the
+    events of objects your credential can read are listed: an `order.*` event needs `orders:read`, an
+    `invoice.*` event `invoices:read`, and so on (the read scope of the event's object, the part of
+    `type` before the first dot). Pages and cursors are over those events only, with no gaps; withheld
+    events leave no trace in the page or the cursor.
 
     Args:
         type_ (str | Unset):
@@ -277,7 +289,11 @@ async def asyncio(
     second for them, then ends before them. `next_cursor` is the position after the last event returned
     (or the cursor you sent, when none was), so keep it and ask again to tail the log; `has_more` says
     whether more events are ready now. The cursor is opaque. A cursor made from an event ID (base64url
-    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event".
+    of `evt_…`, the format before 2026-10-25) is still accepted and means "after that event". Only the
+    events of objects your credential can read are listed: an `order.*` event needs `orders:read`, an
+    `invoice.*` event `invoices:read`, and so on (the read scope of the event's object, the part of
+    `type` before the first dot). Pages and cursors are over those events only, with no gaps; withheld
+    events leave no trace in the page or the cursor.
 
     Args:
         type_ (str | Unset):
