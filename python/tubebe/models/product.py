@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from ..models.health_product import HealthProduct
     from ..models.metadata import Metadata
     from ..models.object_origin import ObjectOrigin
+    from ..models.product_gs1 import ProductGS1
     from ..models.quantity import Quantity
     from ..models.source_values import SourceValues
 
@@ -63,6 +64,16 @@ class Product:
     """ UN/ECE Recommendation 21 package code (eTIMS pkgUnitCd), e.g. CT carton, BG bag. """
     etims_item_code: str | Unset = UNSET
     """ Item code assigned when the product is registered with eTIMS (itemCd). """
+    gs1: ProductGS1 | Unset = UNSET
+    """ The GTIN's GS1 status for the product's organisation (read-only; absent without a GTIN). verified: the GTIN
+    is
+    under a GS1 company prefix that Tubebe checked against the GS1 member organisation's evidence (GS1 Kenya's
+    membership certificate or licence letter) for this organisation. outside_verified_prefix: the organisation has
+    verified prefixes but this GTIN is under none of them (a typing error, or another company's GTIN). unverified:
+    nothing verified yet; the GTIN is self-declared and only its check digit is proven. A GTIN-8 is never verified
+    here (GS1-8 prefixes are licensed per item). To have a prefix verified, send the certificate to
+    support@tubebe.africa.
+     """
     health_product: HealthProduct | Unset = UNSET
     """ PPB product master data of a health product and technology (HPT; PPB CEO/EIU/STD/001 Annex I). A product
     with it is an HPT: its stock movements (except counts) and despatch lines carry a batch (GS1 AI 10: 1 to 20
@@ -127,6 +138,10 @@ class Product:
 
         etims_item_code = self.etims_item_code
 
+        gs1: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.gs1, Unset):
+            gs1 = self.gs1.to_dict()
+
         health_product: dict[str, Any] | Unset = UNSET
         if not isinstance(self.health_product, Unset):
             health_product = self.health_product.to_dict()
@@ -187,6 +202,8 @@ class Product:
             field_dict["package_unit"] = package_unit
         if etims_item_code is not UNSET:
             field_dict["etims_item_code"] = etims_item_code
+        if gs1 is not UNSET:
+            field_dict["gs1"] = gs1
         if health_product is not UNSET:
             field_dict["health_product"] = health_product
         if custom_fields is not UNSET:
@@ -209,6 +226,7 @@ class Product:
         from ..models.health_product import HealthProduct
         from ..models.metadata import Metadata
         from ..models.object_origin import ObjectOrigin
+        from ..models.product_gs1 import ProductGS1
         from ..models.quantity import Quantity
         from ..models.source_values import SourceValues
 
@@ -265,6 +283,13 @@ class Product:
         package_unit = d.pop("package_unit", UNSET)
 
         etims_item_code = d.pop("etims_item_code", UNSET)
+
+        _gs1 = d.pop("gs1", UNSET)
+        gs1: ProductGS1 | Unset
+        if isinstance(_gs1, Unset):
+            gs1 = UNSET
+        else:
+            gs1 = ProductGS1.from_dict(_gs1)
 
         _health_product = d.pop("health_product", UNSET)
         health_product: HealthProduct | Unset
@@ -327,6 +352,7 @@ class Product:
             origin_country=origin_country,
             package_unit=package_unit,
             etims_item_code=etims_item_code,
+            gs1=gs1,
             health_product=health_product,
             custom_fields=custom_fields,
             metadata=metadata,

@@ -5730,6 +5730,25 @@ export interface components {
             /** @example 5020230100 */
             code: string;
         };
+        /**
+         * @description The GTIN's GS1 status for the product's organisation (read-only; absent without a GTIN). verified: the GTIN is
+         *     under a GS1 company prefix that Tubebe checked against the GS1 member organisation's evidence (GS1 Kenya's
+         *     membership certificate or licence letter) for this organisation. outside_verified_prefix: the organisation has
+         *     verified prefixes but this GTIN is under none of them (a typing error, or another company's GTIN). unverified:
+         *     nothing verified yet; the GTIN is self-declared and only its check digit is proven. A GTIN-8 is never verified
+         *     here (GS1-8 prefixes are licensed per item). To have a prefix verified, send the certificate to support@tubebe.africa.
+         */
+        ProductGS1: {
+            /** @enum {string} */
+            status: "verified" | "outside_verified_prefix" | "unverified";
+            /** @description The verified GS1 company prefix the GTIN is under (verified only). */
+            company_prefix?: string;
+            /**
+             * Format: date-time
+             * @description When Tubebe verified that prefix (verified only).
+             */
+            verified_at?: string;
+        };
         /** @description PPB product master data of a health product and technology (HPT; PPB CEO/EIU/STD/001 Annex I). A product with it is an HPT: its stock movements (except counts) and despatch lines carry a batch (GS1 AI 10: 1 to 20 characters of set 82) and an expiry date, a shipment carrying an open HPT order line declares its lines, and it always has a GTIN. */
         HealthProduct: {
             /**
@@ -5821,6 +5840,7 @@ export interface components {
             package_unit?: string;
             /** @description Item code assigned when the product is registered with eTIMS (itemCd). */
             readonly etims_item_code?: string;
+            gs1?: components["schemas"]["ProductGS1"];
             health_product?: components["schemas"]["HealthProduct"];
             /** @enum {string} */
             status: "active" | "discontinued";

@@ -1056,6 +1056,8 @@ from .product_batch_result_results_item_status import (
 )
 from .product_create import ProductCreate
 from .product_create_item_type import ProductCreateItemType
+from .product_gs1 import ProductGS1
+from .product_gs1_status import ProductGS1Status
 from .product_item_type import ProductItemType
 from .product_list import ProductList
 from .product_status import ProductStatus
@@ -2289,6 +2291,8 @@ __all__ = (
     "ProductBatchResultResultsItemStatus",
     "ProductCreate",
     "ProductCreateItemType",
+    "ProductGS1",
+    "ProductGS1Status",
     "ProductItemType",
     "ProductList",
     "ProductStatus",
