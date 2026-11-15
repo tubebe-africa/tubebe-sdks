@@ -9,6 +9,10 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from typing_extensions import Self
 
+from ..models.stock_import_create_reason import (
+    StockImportCreateReason,
+    check_stock_import_create_reason,
+)
 from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="StockImportCreate")
@@ -27,6 +31,9 @@ class StockImportCreate:
     """ The outlet of every row without a location_id of its own. """
     occurred_at: datetime.datetime | Unset = UNSET
     """ When the rows without an occurred_at happened (for a stocktake, when it was counted). Defaults to now. """
+    reason: StockImportCreateReason | Unset = UNSET
+    """ What the file is: the reason of every count row without a reason of its own (opening for opening balances,
+    stocktake for a count). Rows with their own reason, and rows of another type, keep theirs. """
 
     def to_dict(self) -> dict[str, Any]:
         csv = self.csv
@@ -38,6 +45,10 @@ class StockImportCreate:
         occurred_at: str | Unset = UNSET
         if not isinstance(self.occurred_at, Unset):
             occurred_at = self.occurred_at.isoformat()
+
+        reason: str | Unset = UNSET
+        if not isinstance(self.reason, Unset):
+            reason = self.reason
 
         field_dict: dict[str, Any] = {}
 
@@ -52,6 +63,8 @@ class StockImportCreate:
             field_dict["location_id"] = location_id
         if occurred_at is not UNSET:
             field_dict["occurred_at"] = occurred_at
+        if reason is not UNSET:
+            field_dict["reason"] = reason
 
         return field_dict
 
@@ -71,11 +84,19 @@ class StockImportCreate:
         else:
             occurred_at = datetime.datetime.fromisoformat(_occurred_at)
 
+        _reason = d.pop("reason", UNSET)
+        reason: StockImportCreateReason | Unset
+        if isinstance(_reason, Unset):
+            reason = UNSET
+        else:
+            reason = check_stock_import_create_reason(_reason)
+
         stock_import_create = cls(
             csv=csv,
             import_id=import_id,
             location_id=location_id,
             occurred_at=occurred_at,
+            reason=reason,
         )
 
         return stock_import_create

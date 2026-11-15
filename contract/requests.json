@@ -353,6 +353,55 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listImportMappings",
+   "method": "GET",
+   "path": "/import-mappings",
+   "tag": "Commerce",
+   "params": {
+    "path": {},
+    "query": {
+     "kind": "products",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createImportMapping",
+   "method": "POST",
+   "path": "/import-mappings",
+   "tag": "Commerce",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "kind": "products",
+    "name": "sample",
+    "columns": [
+     {
+      "source": "sample",
+      "target": "sku"
+     }
+    ]
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "createProductBatch",
    "method": "POST",
    "path": "/products/batches",
@@ -415,6 +464,25 @@
       }
      }
     ]
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getProductBatch",
+   "method": "GET",
+   "path": "/products/batches/{batch_id}",
+   "tag": "Commerce",
+   "params": {
+    "path": {
+     "batch_id": "stocktake-2026-10"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
    },
    "success": [
     200
@@ -596,6 +664,25 @@
       }
      }
     ]
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getOfferBatch",
+   "method": "GET",
+   "path": "/offers/batches/{batch_id}",
+   "tag": "Commerce",
+   "params": {
+    "path": {
+     "batch_id": "stocktake-2026-10"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
    },
    "success": [
     200
@@ -2499,6 +2586,7 @@
     "path": {},
     "query": {},
     "header": {
+     "Tubebe-Connection": "con_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
      "Tubebe-Version": "2026-10-01"
     }
    },
@@ -2507,7 +2595,27 @@
     "csv": "sku,quantity\nRICE-1KG,40\nSUGAR-2KG,12\n",
     "import_id": "stocktake-2026-10",
     "location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
-    "occurred_at": "2026-10-01T08:30:00Z"
+    "occurred_at": "2026-10-01T08:30:00Z",
+    "reason": "opening"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getStockImport",
+   "method": "GET",
+   "path": "/inventory/stock-imports/{import_id}",
+   "tag": "Inventory",
+   "params": {
+    "path": {
+     "import_id": "stocktake-2026-10"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
    },
    "success": [
     200

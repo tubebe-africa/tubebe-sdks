@@ -177,6 +177,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/import-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your saved import mappings (the newest version of each name), optionally for one kind of file
+         * @description How your own spreadsheet columns map to the fields of a Tubebe import template. Each saved mapping is a name with versions; this lists the newest version of each name, newest first. `kind` narrows the list to one kind of file. Nobody outside your organisation sees them.
+         */
+        get: operations["listImportMappings"];
+        put?: never;
+        /**
+         * Save an import mapping (a new version of the name)
+         * @description Saves how the columns of your file map to the template's fields, under a name. Saving a name again makes the next version; earlier versions stay, so what a file was read with can always be told. A column mapped to `null` is ignored when the mapping is used. The Workspace saves a mapping only after a person has confirmed it on the screen; a mapping never sends anything by itself.
+         */
+        post: operations["createImportMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/products/batches": {
         parameters: {
             query?: never;
@@ -191,6 +215,28 @@ export interface paths {
          * @description For a catalogue spreadsheet: one ProductCreate per row, validated exactly as POST /products validates it (GTIN check digit, health product rules, custom fields). Each item runs in its own savepoint. In `create` mode every item creates a product, and an SKU you already use is rejected with `duplicate_sku`. In `upsert` mode every item needs an `sku`: when one of your own products has it, the fields the item gives replace that product's editable fields (those of PATCH /products/{product_id}; `gtin` and `base_unit` cannot change, and a field the item omits is left as it is), or the item is `unchanged` when it would change nothing; otherwise the product is created. Another organisation's product is never matched. Created and updated products emit product.created and product.updated as the single operations do; unchanged and rejected items emit nothing. Repeating a call: the Idempotency-Key replays the stored answer, and a `batch_id` already used for the same batch answers that run's results without applying anything again (the same batch_id with different content is refused with `batch_id_reused`). The request is at most 1 MiB.
          */
         post: operations["createProductBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The stored answer of a product batch you sent, by its batch_id
+         * @description What POST /products/batches answered for this batch_id (item by item), with `created_at`, when that run happened. Reads only; nothing is applied. 404 when your organisation never sent a batch with this batch_id; 409 request_in_progress while its first run has not committed.
+         */
+        get: operations["getProductBatch"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -249,6 +295,28 @@ export interface paths {
          * @description For a price list spreadsheet: one offer per row, naming its product by `product_id` or by `sku` (exactly one; an SKU is looked up among your own products, `unknown_sku` otherwise), validated exactly as POST /offers validates it. Each item runs in its own savepoint and emits offer.published as POST /offers does. Repeating a call: the Idempotency-Key replays the stored answer, and a `batch_id` already used for the same batch answers that run's results without publishing anything again (the same batch_id with different content is refused with `batch_id_reused`). The request is at most 1 MiB.
          */
         post: operations["createOfferBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offers/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The stored answer of an offer batch you sent, by its batch_id
+         * @description What POST /offers/batches answered for this batch_id (item by item), with `created_at`, when that run happened. Reads only; nothing is applied. 404 when your organisation never sent a batch with this batch_id; 409 request_in_progress while its first run has not committed.
+         */
+        get: operations["getOfferBatch"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1305,9 +1373,31 @@ export interface paths {
         put?: never;
         /**
          * Import opening balances, stock counts or other movements from a CSV file (up to 500 rows). Each row is recorded, recognised as a duplicate, or rejected on its own, exactly like a movement batch
-         * @description For a spreadsheet: one row per stock movement, with a header row naming the columns (any order, any case): `quantity` (required), `product_id` or `sku` (one of your own products), `location_id` (or `location_id` for the whole file), `type` (default `count`, which sets the balance as of `occurred_at`: opening balances and stocktakes), `unit` (default the product's base unit), `direction` and `reason` (adjustments; `opening` and `stocktake` are reasons too), `batch` and `expiry_date`, `occurred_at`, `reference`, `note`, `order_id` (receipts) and `operation_id`. Every row is validated and applied as POST /inventory/movements with source `import`, in its own savepoint: a health product's rows need a GS1 batch and an expiry date except for a count, a resend is recognised, a reused operation_id is refused, and oversells, late counts and recalled batches raise exceptions. Without an operation_id column, each row's operation_id is `<import_id>-<row>`, so sending the same file again with the same import_id records nothing twice. A problem with the file itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with 422 on `csv`.
+         * @description For a spreadsheet: one row per stock movement, with a header row naming the columns (any order, any case): `quantity` (required), `product_id` or `sku` (one of your own products), `location_id` (or `location_id` for the whole file), `type` (default `count`, which sets the balance as of `occurred_at`: opening balances and stocktakes), `unit` (default the product's base unit), `direction` and `reason` (adjustments; `opening` and `stocktake` are reasons too), `batch` and `expiry_date`, `occurred_at`, `reference`, `note`, `order_id` (receipts) and `operation_id`. Every row is validated and applied as POST /inventory/movements with source `import`, in its own savepoint: a health product's rows need a GS1 batch and an expiry date except for a count, a resend is recognised, a reused operation_id is refused, and oversells, late counts and recalled batches raise exceptions. Without an operation_id column, each row's operation_id is `<import_id>-<row>`, so sending the same file again with the same import_id records nothing twice. A problem with the file itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with 422 on `csv`. `reason` names what the file is (`opening` balances, a `stocktake`) for every count row without a reason of its own. With `Tubebe-Connection`, every movement records the connection it came through, as a movement batch does.
          */
         post: operations["importStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/stock-imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The stored answer of a stock import you sent, by its import_id
+         * @description What POST /inventory/stock-imports answered the last time a file was sent under this import_id (row by row), with `created_at`, when that run happened. Reads only; nothing is applied. 404 when your organisation never sent an import with this import_id.
+         */
+        get: operations["getStockImport"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5910,6 +6000,42 @@ export interface components {
             metadata?: components["schemas"]["Metadata"];
             source_values?: components["schemas"]["SourceValuesInput"];
         };
+        /** @description One column of your file and the template field it fills; target null ignores the column. */
+        ImportMappingColumn: {
+            /** @description The heading as it is in your file. */
+            source: string;
+            /** @description The template field it maps to (its API field name), or null to ignore the column. */
+            target: string | null;
+        };
+        ImportMapping: {
+            readonly id: string;
+            /** @constant */
+            object: "import_mapping";
+            /** @enum {string} */
+            kind: "products" | "offers" | "stock" | "orders";
+            name: string;
+            /** @description 1 for the first save of a name, then one more each save. */
+            version: number;
+            columns: components["schemas"]["ImportMappingColumn"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ImportMappingList: {
+            data: components["schemas"]["ImportMapping"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        ImportMappingCreate: {
+            /**
+             * @description The kind of file the mapping is for (prices are offers).
+             * @enum {string}
+             */
+            kind: "products" | "offers" | "stock" | "orders";
+            /** @description Your name for it, for example the system the file comes from. Saving the same name again makes the next version. */
+            name: string;
+            /** @description Every column of the file, each source once. */
+            columns: components["schemas"]["ImportMappingColumn"][];
+        };
         /** @description A catalogue import (POST /products/batches). Each item is applied on its own, in order. */
         ProductBatch: {
             /**
@@ -5922,6 +6048,11 @@ export interface components {
             items: components["schemas"]["ProductCreate"][];
         };
         ProductBatchResult: {
+            /**
+             * Format: date-time
+             * @description When this batch ran. Only on GET /products/batches/{batch_id}.
+             */
+            readonly created_at?: string;
             /** @constant */
             object: "product_batch";
             /** @description Items in the batch. */
@@ -6041,6 +6172,11 @@ export interface components {
             items: components["schemas"]["OfferBatchItem"][];
         };
         OfferBatchResult: {
+            /**
+             * Format: date-time
+             * @description When this batch ran. Only on GET /offers/batches/{batch_id}.
+             */
+            readonly created_at?: string;
             /** @constant */
             object: "offer_batch";
             /** @description Items in the batch. */
@@ -8071,8 +8207,18 @@ export interface components {
              * @description When the rows without an occurred_at happened (for a stocktake, when it was counted). Defaults to now.
              */
             occurred_at?: string;
+            /**
+             * @description What the file is: the reason of every count row without a reason of its own (opening for opening balances, stocktake for a count). Rows with their own reason, and rows of another type, keep theirs.
+             * @enum {string}
+             */
+            reason?: "opening" | "stocktake" | "damage" | "loss" | "theft" | "expiry" | "found" | "correction" | "other";
         };
         StockImportResult: {
+            /**
+             * Format: date-time
+             * @description When this import ran. Only on GET /inventory/stock-imports/{import_id}.
+             */
+            readonly created_at?: string;
             /** @constant */
             object: "stock_import";
             /** @description Data rows in the file. */
@@ -14617,6 +14763,78 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    listImportMappings: {
+        parameters: {
+            query?: {
+                kind?: "products" | "offers" | "stock" | "orders";
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The newest version of each saved mapping. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportMappingList"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    createImportMapping: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportMappingCreate"];
+            };
+        };
+        responses: {
+            /** @description The saved mapping, with its version. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportMapping"];
+                };
+            };
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
     createProductBatch: {
         parameters: {
             query?: never;
@@ -14659,6 +14877,39 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getProductBatch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The batch's stored answer. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductBatchResult"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getProduct: {
@@ -14868,6 +15119,39 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOfferBatch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The batch's stored answer. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferBatchResult"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getOffer: {
@@ -17849,6 +18133,8 @@ export interface operations {
             header?: {
                 /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The connection (`con_…`, GET /connections) this write is made through, so the object it creates records it as its `origin`. One of your connections that is not disabled: otherwise 422 with the field Tubebe-Connection (unknown_connection, connection_disabled or must_be_a_con_id). Accepted by createOrder, createProduct, createProductBatch, createStockReservation, recordStockMovement and recordStockMovementBatch; also by updateProduct and recordStockAuthorityOpeningBalances, which record no origin: there it names the connection that relays the source system's values (`source_values`) or an external stock of record's opening balances. While connector_kit_enabled is off for your organisation (sandbox on, production off) a well-formed header is refused as unknown_connection and nothing is written: the header is never silently ignored. A contained connection is refused (403 connection_contained), and writes through a connection on probation (its first 30 days) run at a lower limit (429 probation_rate_limited). */
+                "Tubebe-Connection"?: components["parameters"]["TubebeConnection"];
                 /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
                 "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
             };
@@ -17882,6 +18168,38 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getStockImport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The import's stored answer. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockImportResult"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     listStockReservations: {

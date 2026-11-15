@@ -16,11 +16,15 @@ def _get_kwargs(
     *,
     body: StockImportCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
     if not isinstance(idempotency_key, Unset):
         headers["Idempotency-Key"] = idempotency_key
+
+    if not isinstance(tubebe_connection, Unset):
+        headers["Tubebe-Connection"] = tubebe_connection
 
     if not isinstance(tubebe_version, Unset):
         headers["Tubebe-Version"] = tubebe_version
@@ -68,6 +72,7 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: StockImportCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[StockImportResult]:
     """Import opening balances, stock counts or other movements from a CSV file (up to 500 rows). Each row
@@ -85,10 +90,13 @@ def sync_detailed(
     raise exceptions. Without an operation_id column, each row's operation_id is `<import_id>-<row>`, so
     sending the same file again with the same import_id records nothing twice. A problem with the file
     itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with
-    422 on `csv`.
+    422 on `csv`. `reason` names what the file is (`opening` balances, a `stocktake`) for every count
+    row without a reason of its own. With `Tubebe-Connection`, every movement records the connection it
+    came through, as a movement batch does.
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockImportCreate): A CSV file of stock movements (the text, UTF-8; a leading byte-
             order mark is ignored) and its defaults.
@@ -104,6 +112,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         body=body,
         idempotency_key=idempotency_key,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     )
 
@@ -119,6 +128,7 @@ def sync(
     client: AuthenticatedClient,
     body: StockImportCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> StockImportResult | None:
     """Import opening balances, stock counts or other movements from a CSV file (up to 500 rows). Each row
@@ -136,10 +146,13 @@ def sync(
     raise exceptions. Without an operation_id column, each row's operation_id is `<import_id>-<row>`, so
     sending the same file again with the same import_id records nothing twice. A problem with the file
     itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with
-    422 on `csv`.
+    422 on `csv`. `reason` names what the file is (`opening` balances, a `stocktake`) for every count
+    row without a reason of its own. With `Tubebe-Connection`, every movement records the connection it
+    came through, as a movement batch does.
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockImportCreate): A CSV file of stock movements (the text, UTF-8; a leading byte-
             order mark is ignored) and its defaults.
@@ -156,6 +169,7 @@ def sync(
         client=client,
         body=body,
         idempotency_key=idempotency_key,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     ).parsed
 
@@ -165,6 +179,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: StockImportCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> Response[StockImportResult]:
     """Import opening balances, stock counts or other movements from a CSV file (up to 500 rows). Each row
@@ -182,10 +197,13 @@ async def asyncio_detailed(
     raise exceptions. Without an operation_id column, each row's operation_id is `<import_id>-<row>`, so
     sending the same file again with the same import_id records nothing twice. A problem with the file
     itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with
-    422 on `csv`.
+    422 on `csv`. `reason` names what the file is (`opening` balances, a `stocktake`) for every count
+    row without a reason of its own. With `Tubebe-Connection`, every movement records the connection it
+    came through, as a movement batch does.
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockImportCreate): A CSV file of stock movements (the text, UTF-8; a leading byte-
             order mark is ignored) and its defaults.
@@ -201,6 +219,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         body=body,
         idempotency_key=idempotency_key,
+        tubebe_connection=tubebe_connection,
         tubebe_version=tubebe_version,
     )
 
@@ -214,6 +233,7 @@ async def asyncio(
     client: AuthenticatedClient,
     body: StockImportCreate,
     idempotency_key: str | Unset = UNSET,
+    tubebe_connection: str | Unset = UNSET,
     tubebe_version: str | Unset = UNSET,
 ) -> StockImportResult | None:
     """Import opening balances, stock counts or other movements from a CSV file (up to 500 rows). Each row
@@ -231,10 +251,13 @@ async def asyncio(
     raise exceptions. Without an operation_id column, each row's operation_id is `<import_id>-<row>`, so
     sending the same file again with the same import_id records nothing twice. A problem with the file
     itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with
-    422 on `csv`.
+    422 on `csv`. `reason` names what the file is (`opening` balances, a `stocktake`) for every count
+    row without a reason of its own. With `Tubebe-Connection`, every movement records the connection it
+    came through, as a movement batch does.
 
     Args:
         idempotency_key (str | Unset):
+        tubebe_connection (str | Unset):
         tubebe_version (str | Unset):
         body (StockImportCreate): A CSV file of stock movements (the text, UTF-8; a leading byte-
             order mark is ignored) and its defaults.
@@ -252,6 +275,7 @@ async def asyncio(
             client=client,
             body=body,
             idempotency_key=idempotency_key,
+            tubebe_connection=tubebe_connection,
             tubebe_version=tubebe_version,
         )
     ).parsed

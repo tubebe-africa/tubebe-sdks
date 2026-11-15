@@ -506,6 +506,12 @@ from .health_product import HealthProduct
 from .health_product_category import HealthProductCategory
 from .health_product_input import HealthProductInput
 from .health_product_input_category import HealthProductInputCategory
+from .import_mapping import ImportMapping
+from .import_mapping_column import ImportMappingColumn
+from .import_mapping_create import ImportMappingCreate
+from .import_mapping_create_kind import ImportMappingCreateKind
+from .import_mapping_kind import ImportMappingKind
+from .import_mapping_list import ImportMappingList
 from .incoterm import Incoterm
 from .incoterm_rule import IncotermRule
 from .indicative_exchange_rate import IndicativeExchangeRate
@@ -645,6 +651,7 @@ from .list_connectors_system_type import ListConnectorsSystemType
 from .list_consent_grants_status import ListConsentGrantsStatus
 from .list_consignments_status import ListConsignmentsStatus
 from .list_custom_fields_object import ListCustomFieldsObject
+from .list_import_mappings_kind import ListImportMappingsKind
 from .list_integration_exceptions_status import ListIntegrationExceptionsStatus
 from .list_integration_messages_state import ListIntegrationMessagesState
 from .list_inventory_authorizations_role import ListInventoryAuthorizationsRole
@@ -1269,6 +1276,7 @@ from .stock_authority_switch_list import StockAuthoritySwitchList
 from .stock_authority_switch_status import StockAuthoritySwitchStatus
 from .stock_authority_switch_to import StockAuthoritySwitchTo
 from .stock_import_create import StockImportCreate
+from .stock_import_create_reason import StockImportCreateReason
 from .stock_import_result import StockImportResult
 from .stock_import_result_results_item import StockImportResultResultsItem
 from .stock_import_result_results_item_status import StockImportResultResultsItemStatus
@@ -1847,6 +1855,12 @@ __all__ = (
     "HealthProductCategory",
     "HealthProductInput",
     "HealthProductInputCategory",
+    "ImportMapping",
+    "ImportMappingColumn",
+    "ImportMappingCreate",
+    "ImportMappingCreateKind",
+    "ImportMappingKind",
+    "ImportMappingList",
     "Incoterm",
     "IncotermRule",
     "IndicativeExchangeRate",
@@ -1954,6 +1968,7 @@ __all__ = (
     "ListConsentGrantsStatus",
     "ListConsignmentsStatus",
     "ListCustomFieldsObject",
+    "ListImportMappingsKind",
     "ListIntegrationExceptionsStatus",
     "ListIntegrationMessagesState",
     "ListInventoryAuthorizationsRole",
@@ -2488,6 +2503,7 @@ __all__ = (
     "StockAuthoritySwitchStatus",
     "StockAuthoritySwitchTo",
     "StockImportCreate",
+    "StockImportCreateReason",
     "StockImportResult",
     "StockImportResultResultsItem",
     "StockImportResultResultsItemStatus",

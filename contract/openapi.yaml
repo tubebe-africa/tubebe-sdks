@@ -776,6 +776,96 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /import-mappings:
+    get:
+      operationId: listImportMappings
+      x-tubebe-action-class: a0
+      summary: Your saved import mappings (the newest version of each name), optionally for one kind of file
+      description: How your own spreadsheet columns map to the fields of a Tubebe import template. Each saved mapping is a name with versions; this lists the newest version of each name, newest first. `kind` narrows the list to one kind of file. Nobody outside your organisation sees them.
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - imports:read
+      parameters:
+        - name: kind
+          in: query
+          x-tubebe-class: C1
+          schema:
+            type: string
+            enum:
+              - products
+              - offers
+              - stock
+              - orders
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The newest version of each saved mapping.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportMappingList'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+    post:
+      operationId: createImportMapping
+      x-tubebe-action-class: a2
+      summary: Save an import mapping (a new version of the name)
+      description: Saves how the columns of your file map to the template's fields, under a name. Saving a name again makes the next version; earlier versions stay, so what a file was read with can always be told. A column mapped to `null` is ignored when the mapping is used. The Workspace saves a mapping only after a person has confirmed it on the screen; a mapping never sends anything by itself.
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - imports:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportMappingCreate'
+      responses:
+        '201':
+          description: The saved mapping, with its version.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportMapping'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
   /products/batches:
     post:
       operationId: createProductBatch
@@ -831,6 +921,51 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /products/batches/{batch_id}:
+    parameters:
+      - name: batch_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{8,100}$
+    get:
+      operationId: getProductBatch
+      x-tubebe-action-class: a0
+      summary: The stored answer of a product batch you sent, by its batch_id
+      description: What POST /products/batches answered for this batch_id (item by item), with `created_at`, when that run happened. Reads only; nothing is applied. 404 when your organisation never sent a batch with this batch_id; 409 request_in_progress while its first run has not committed.
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - products:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The batch's stored answer.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductBatchResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /products/{product_id}:
     parameters:
       - name: product_id
@@ -1101,6 +1236,51 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /offers/batches/{batch_id}:
+    parameters:
+      - name: batch_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{8,100}$
+    get:
+      operationId: getOfferBatch
+      x-tubebe-action-class: a0
+      summary: The stored answer of an offer batch you sent, by its batch_id
+      description: What POST /offers/batches answered for this batch_id (item by item), with `created_at`, when that run happened. Reads only; nothing is applied. 404 when your organisation never sent a batch with this batch_id; 409 request_in_progress while its first run has not committed.
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - offers:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The batch's stored answer.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferBatchResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /offers/{offer_id}:
     parameters:
       - name: offer_id
@@ -5368,7 +5548,7 @@ paths:
       operationId: importStock
       x-tubebe-action-class: a2
       summary: Import opening balances, stock counts or other movements from a CSV file (up to 500 rows). Each row is recorded, recognised as a duplicate, or rejected on its own, exactly like a movement batch
-      description: 'For a spreadsheet: one row per stock movement, with a header row naming the columns (any order, any case): `quantity` (required), `product_id` or `sku` (one of your own products), `location_id` (or `location_id` for the whole file), `type` (default `count`, which sets the balance as of `occurred_at`: opening balances and stocktakes), `unit` (default the product''s base unit), `direction` and `reason` (adjustments; `opening` and `stocktake` are reasons too), `batch` and `expiry_date`, `occurred_at`, `reference`, `note`, `order_id` (receipts) and `operation_id`. Every row is validated and applied as POST /inventory/movements with source `import`, in its own savepoint: a health product''s rows need a GS1 batch and an expiry date except for a count, a resend is recognised, a reused operation_id is refused, and oversells, late counts and recalled batches raise exceptions. Without an operation_id column, each row''s operation_id is `<import_id>-<row>`, so sending the same file again with the same import_id records nothing twice. A problem with the file itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with 422 on `csv`.'
+      description: 'For a spreadsheet: one row per stock movement, with a header row naming the columns (any order, any case): `quantity` (required), `product_id` or `sku` (one of your own products), `location_id` (or `location_id` for the whole file), `type` (default `count`, which sets the balance as of `occurred_at`: opening balances and stocktakes), `unit` (default the product''s base unit), `direction` and `reason` (adjustments; `opening` and `stocktake` are reasons too), `batch` and `expiry_date`, `occurred_at`, `reference`, `note`, `order_id` (receipts) and `operation_id`. Every row is validated and applied as POST /inventory/movements with source `import`, in its own savepoint: a health product''s rows need a GS1 batch and an expiry date except for a count, a resend is recognised, a reused operation_id is refused, and oversells, late counts and recalled batches raise exceptions. Without an operation_id column, each row''s operation_id is `<import_id>-<row>`, so sending the same file again with the same import_id records nothing twice. A problem with the file itself (unknown or missing column, malformed CSV, no rows, more than 500 rows) refuses it whole with 422 on `csv`. `reason` names what the file is (`opening` balances, a `stocktake`) for every count row without a reason of its own. With `Tubebe-Connection`, every movement records the connection it came through, as a movement batch does.'
       tags:
         - Inventory
       security:
@@ -5376,6 +5556,7 @@ paths:
             - inventory:write
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeConnection'
         - $ref: '#/components/parameters/TubebeVersion'
       requestBody:
         required: true
@@ -5415,6 +5596,49 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /inventory/stock-imports/{import_id}:
+    parameters:
+      - name: import_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{8,100}$
+    get:
+      operationId: getStockImport
+      x-tubebe-action-class: a0
+      summary: The stored answer of a stock import you sent, by its import_id
+      description: What POST /inventory/stock-imports answered the last time a file was sent under this import_id (row by row), with `created_at`, when that run happened. Reads only; nothing is applied. 404 when your organisation never sent an import with this import_id.
+      tags:
+        - Inventory
+      security:
+        - oauth2:
+            - inventory:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The import's stored answer.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockImportResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /inventory/reservations:
     get:
       operationId: listStockReservations
@@ -19289,6 +19513,8 @@ components:
             events:read: Read and replay events
             integrations:read: Read your connections to external systems and their integration exceptions
             integrations:write: Register, update and disable connections; report and resolve integration exceptions
+            imports:read: Read your organisation's saved import mappings (how your spreadsheet columns map to Tubebe fields)
+            imports:write: Save a new version of an import mapping
             usage:read: Read your usage by meter
             webhooks:manage: Manage webhook endpoints
             serials:read: Read your serial pools, serials and commissionings
@@ -19346,6 +19572,8 @@ components:
             events:read: Read and replay events
             integrations:read: Read your connections to external systems and their integration exceptions
             integrations:write: Register, update and disable connections; report and resolve integration exceptions
+            imports:read: Read your organisation's saved import mappings (how your spreadsheet columns map to Tubebe fields)
+            imports:write: Save a new version of an import mapping
             usage:read: Read your usage by meter
             webhooks:manage: Manage webhook endpoints
             serials:read: Read your serial pools, serials and commissionings
@@ -21087,6 +21315,123 @@ components:
           x-tubebe-class: C2
           x-tubebe-flag: connector_kit_enabled
           $ref: '#/components/schemas/SourceValuesInput'
+    ImportMappingColumn:
+      type: object
+      description: One column of your file and the template field it fills; target null ignores the column.
+      required:
+        - source
+        - target
+      additionalProperties: false
+      properties:
+        source:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: The heading as it is in your file.
+        target:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          description: The template field it maps to (its API field name), or null to ignore the column.
+    ImportMapping:
+      type: object
+      required:
+        - id
+        - object
+        - kind
+        - name
+        - version
+        - columns
+        - created_at
+      properties:
+        id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^imm_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: import_mapping
+        kind:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - products
+            - offers
+            - stock
+            - orders
+        name:
+          x-tubebe-class: C2
+          type: string
+        version:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 1
+          description: 1 for the first save of a name, then one more each save.
+        columns:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportMappingColumn'
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+          readOnly: true
+    ImportMappingList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportMapping'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    ImportMappingCreate:
+      type: object
+      required:
+        - kind
+        - name
+        - columns
+      additionalProperties: false
+      properties:
+        kind:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - products
+            - offers
+            - stock
+            - orders
+          description: The kind of file the mapping is for (prices are offers).
+        name:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Your name for it, for example the system the file comes from. Saving the same name again makes the next version.
+        columns:
+          x-tubebe-class: C2
+          type: array
+          minItems: 1
+          maxItems: 64
+          items:
+            $ref: '#/components/schemas/ImportMappingColumn'
+          description: Every column of the file, each source once.
     ProductBatch:
       type: object
       description: A catalogue import (POST /products/batches). Each item is applied on its own, in order.
@@ -21125,6 +21470,12 @@ components:
         - rejected
         - results
       properties:
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+          readOnly: true
+          description: When this batch ran. Only on GET /products/batches/{batch_id}.
         object:
           x-tubebe-class: C1
           type: string
@@ -21434,6 +21785,12 @@ components:
         - rejected
         - results
       properties:
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+          readOnly: true
+          description: When this batch ran. Only on GET /offers/batches/{batch_id}.
         object:
           x-tubebe-class: C1
           type: string
@@ -26759,6 +27116,20 @@ components:
           type: string
           format: date-time
           description: When the rows without an occurred_at happened (for a stocktake, when it was counted). Defaults to now.
+        reason:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - opening
+            - stocktake
+            - damage
+            - loss
+            - theft
+            - expiry
+            - found
+            - correction
+            - other
+          description: 'What the file is: the reason of every count row without a reason of its own (opening for opening balances, stocktake for a count). Rows with their own reason, and rows of another type, keep theirs.'
     StockImportResult:
       type: object
       required:
@@ -26769,6 +27140,12 @@ components:
         - rejected
         - results
       properties:
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+          readOnly: true
+          description: When this import ran. Only on GET /inventory/stock-imports/{import_id}.
         object:
           x-tubebe-class: C1
           type: string
