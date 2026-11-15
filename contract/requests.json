@@ -4242,6 +4242,66 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listMyChannelLinks",
+   "method": "GET",
+   "path": "/people/me/channel-links",
+   "tag": "People",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01",
+     "X-Tubebe-Organization": "org_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createMyChannelLinkCode",
+   "method": "POST",
+   "path": "/people/me/channel-links",
+   "tag": "People",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01",
+     "X-Tubebe-Organization": "org_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "provider": "whatsapp"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "revokeMyChannelLink",
+   "method": "POST",
+   "path": "/people/me/channel-links/{link_id}/revoke",
+   "tag": "People",
+   "params": {
+    "path": {
+     "link_id": "lnk_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01",
+     "X-Tubebe-Organization": "org_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listMyOrganizations",
    "method": "GET",
    "path": "/people/me/organizations",

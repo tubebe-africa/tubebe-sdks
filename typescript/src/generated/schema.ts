@@ -2544,6 +2544,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/people/me/channel-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your linked messaging accounts (people only)
+         * @description The messaging accounts (WhatsApp) you have linked to your membership of this organisation, newest first, with the state of each and a masked hint of the account (the last three digits of a phone-based account; never the full identifier). whatsapp says whether linking is open for this organisation and the number to send the code to. Machine clients have no membership (403 person_required).
+         */
+        get: operations["listMyChannelLinks"];
+        put?: never;
+        /**
+         * Get a one-time code to link a messaging account (people only; never an AI agent)
+         * @description Returns a six-digit code to send, as a message, from the messaging account you want to link to the number in send_to. The code works once, for valid_for_minutes, and is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation and you get a confirmation in the chat. A number that is already linked (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the channel is not set up.
+         */
+        post: operations["createMyChannelLinkCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/me/channel-links/{link_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlink one of your messaging accounts (people only; never an AI agent)
+         * @description Revokes the link: messages from that account are no longer acted on for you (they get the linking prompt again). Only your own links can be revoked here; an administrator revokes anyone's when a membership ends. An already revoked link is 409 already_revoked; a link that is not yours is 404.
+         */
+        post: operations["revokeMyChannelLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/people/me/organizations": {
         parameters: {
             query?: never;
@@ -9642,6 +9686,57 @@ export interface components {
                 locale: string;
                 text_sha256: string;
             }[];
+        };
+        /** @description One messaging account (WhatsApp) linked to a person's membership of an organisation. */
+        ChannelLink: {
+            id: string;
+            /** @constant */
+            object: "channel_link";
+            /** @enum {string} */
+            provider: "whatsapp";
+            /**
+             * @description suspended: the account was linked to another person since (the newer link wins).
+             * @enum {string}
+             */
+            state: "active" | "suspended" | "revoked";
+            /** @description The last three digits of a phone-based account, masked; null for other account kinds. Never the full identifier. */
+            account_hint: string | null;
+            /** Format: date-time */
+            linked_at: string;
+            /** Format: date-time */
+            last_seen_at: string | null;
+            /** Format: date-time */
+            revoked_at: string | null;
+        };
+        ChannelLinkList: {
+            /** @constant */
+            object: "list";
+            data: components["schemas"]["ChannelLink"][];
+            has_more: boolean;
+            whatsapp: {
+                /** @description Whether a code can be requested for this organisation now. */
+                available: boolean;
+                /** @description The WhatsApp number to send the code to (E.164). */
+                send_to?: string;
+            };
+        };
+        ChannelLinkCodeCreate: {
+            /** @enum {string} */
+            provider: "whatsapp";
+        };
+        ChannelLinkCode: {
+            /** @constant */
+            object: "channel_link_code";
+            id: string;
+            /** @enum {string} */
+            provider: "whatsapp";
+            /** @description Shown once; send it as a message from the account to link. */
+            code: string;
+            /** Format: date-time */
+            expires_at: string;
+            valid_for_minutes: number;
+            /** @description The WhatsApp number to send the code to (E.164). */
+            send_to?: string;
         };
         /** @description One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its own roles: what the person may do in one never carries to another. */
         OrganizationMembership: {
@@ -21168,6 +21263,121 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listMyChannelLinks: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+                /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+                "X-Tubebe-Organization"?: components["parameters"]["TubebeOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your links. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelLinkList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createMyChannelLinkCode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+                /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+                "X-Tubebe-Organization"?: components["parameters"]["TubebeOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelLinkCodeCreate"];
+            };
+        };
+        responses: {
+            /** @description The code. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelLinkCode"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    revokeMyChannelLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+                /** @description People only (company switching): the organisation this call acts for, one of the person's active memberships (GET /people/me/organizations). Accepted on every operation. Absent, or the token's own organisation (tubebe_org), the call acts for the token's organisation. Another organisation is accepted only when the person is an active member of it: otherwise 403 not_a_member_of_organization (a removed membership is refused from the next request on); the call then runs entirely in that organisation, with the person's roles there. A machine client or an AI agent credential acts for its own organisation only (another one: 403 organization_selection_not_permitted). A malformed value: 400 invalid_organization_header. */
+                "X-Tubebe-Organization"?: components["parameters"]["TubebeOrganization"];
+            };
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revoked link. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelLink"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
         };
     };

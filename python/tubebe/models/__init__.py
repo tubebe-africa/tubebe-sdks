@@ -90,6 +90,15 @@ from .certification_run_readiness import CertificationRunReadiness
 from .certification_run_source import CertificationRunSource
 from .certification_run_status import CertificationRunStatus
 from .certification_run_thresholds import CertificationRunThresholds
+from .channel_link import ChannelLink
+from .channel_link_code import ChannelLinkCode
+from .channel_link_code_create import ChannelLinkCodeCreate
+from .channel_link_code_create_provider import ChannelLinkCodeCreateProvider
+from .channel_link_code_provider import ChannelLinkCodeProvider
+from .channel_link_list import ChannelLinkList
+from .channel_link_list_whatsapp import ChannelLinkListWhatsapp
+from .channel_link_provider import ChannelLinkProvider
+from .channel_link_state import ChannelLinkState
 from .classification import Classification
 from .classification_scheme import ClassificationScheme
 from .cold_chain_alert import ColdChainAlert
@@ -1523,6 +1532,15 @@ __all__ = (
     "CertificationRunSource",
     "CertificationRunStatus",
     "CertificationRunThresholds",
+    "ChannelLink",
+    "ChannelLinkCode",
+    "ChannelLinkCodeCreate",
+    "ChannelLinkCodeCreateProvider",
+    "ChannelLinkCodeProvider",
+    "ChannelLinkList",
+    "ChannelLinkListWhatsapp",
+    "ChannelLinkProvider",
+    "ChannelLinkState",
     "Classification",
     "ClassificationScheme",
     "ColdChainAlert",
