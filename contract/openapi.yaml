@@ -31388,6 +31388,7 @@ components:
         - linked_at
         - last_seen_at
         - revoked_at
+        - notifications_enabled
       properties:
         id:
           x-tubebe-class: C0
@@ -31433,6 +31434,10 @@ components:
             - string
             - 'null'
           format: date-time
+        notifications_enabled:
+          x-tubebe-class: C1
+          type: boolean
+          description: 'Whether the person receives proactive order notices (accepted, rejected, delivered) on this account. Changed only in the chat: STOP turns them off, START on.'
     ChannelLinkList:
       type: object
       required:

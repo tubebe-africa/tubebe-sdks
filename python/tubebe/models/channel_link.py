@@ -39,6 +39,9 @@ class ChannelLink:
     linked_at: datetime.datetime
     last_seen_at: datetime.datetime | None
     revoked_at: datetime.datetime | None
+    notifications_enabled: bool
+    """ Whether the person receives proactive order notices (accepted, rejected, delivered) on this account. Changed
+    only in the chat: STOP turns them off, START on. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -67,6 +70,8 @@ class ChannelLink:
         else:
             revoked_at = self.revoked_at
 
+        notifications_enabled = self.notifications_enabled
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -79,6 +84,7 @@ class ChannelLink:
                 "linked_at": linked_at,
                 "last_seen_at": last_seen_at,
                 "revoked_at": revoked_at,
+                "notifications_enabled": notifications_enabled,
             }
         )
 
@@ -136,6 +142,8 @@ class ChannelLink:
 
         revoked_at = _parse_revoked_at(d.pop("revoked_at"))
 
+        notifications_enabled = d.pop("notifications_enabled")
+
         channel_link = cls(
             id=id,
             object_=object_,
@@ -145,6 +153,7 @@ class ChannelLink:
             linked_at=linked_at,
             last_seen_at=last_seen_at,
             revoked_at=revoked_at,
+            notifications_enabled=notifications_enabled,
         )
 
         channel_link.additional_properties = d

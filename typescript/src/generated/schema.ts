@@ -9707,6 +9707,8 @@ export interface components {
             last_seen_at: string | null;
             /** Format: date-time */
             revoked_at: string | null;
+            /** @description Whether the person receives proactive order notices (accepted, rejected, delivered) on this account. Changed only in the chat: STOP turns them off, START on. */
+            notifications_enabled: boolean;
         };
         ChannelLinkList: {
             /** @constant */
