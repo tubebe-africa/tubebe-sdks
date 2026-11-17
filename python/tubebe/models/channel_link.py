@@ -26,7 +26,7 @@ T = TypeVar("T", bound="ChannelLink")
 
 @_attrs_define
 class ChannelLink:
-    """One messaging account (WhatsApp) linked to a person's membership of an organisation."""
+    """One messaging account (WhatsApp or Telegram) linked to a person's membership of an organisation."""
 
     id: str
     object_: Literal["channel_link"]
@@ -34,8 +34,8 @@ class ChannelLink:
     state: ChannelLinkState
     """ suspended: the account was linked to another person since (the newer link wins). """
     account_hint: None | str
-    """ The last three digits of a phone-based account, masked; null for other account kinds. Never the full
-    identifier. """
+    """ The last three digits of a phone-based account (WhatsApp), masked; null for other account kinds (a Telegram
+    account has no hint). Never the full identifier. """
     linked_at: datetime.datetime
     last_seen_at: datetime.datetime | None
     revoked_at: datetime.datetime | None

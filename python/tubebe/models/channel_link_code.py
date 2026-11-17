@@ -34,7 +34,7 @@ class ChannelLinkCode:
     expires_at: datetime.datetime
     valid_for_minutes: int
     send_to: str | Unset = UNSET
-    """ The WhatsApp number to send the code to (E.164). """
+    """ Where to send the code: the WhatsApp number (E.164), or the Telegram bot's t.me link. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

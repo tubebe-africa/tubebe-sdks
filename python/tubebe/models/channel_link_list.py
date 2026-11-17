@@ -17,6 +17,7 @@ from typing_extensions import Self
 
 if TYPE_CHECKING:
     from ..models.channel_link import ChannelLink
+    from ..models.channel_link_list_telegram import ChannelLinkListTelegram
     from ..models.channel_link_list_whatsapp import ChannelLinkListWhatsapp
 
 
@@ -29,6 +30,9 @@ class ChannelLinkList:
     data: list[ChannelLink]
     has_more: bool
     whatsapp: ChannelLinkListWhatsapp
+    telegram: ChannelLinkListTelegram
+    """ Telegram: whether a code can be requested for this organisation now (linking enabled for the organisation
+    and the bot configured), and the bot to send it to. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -43,6 +47,8 @@ class ChannelLinkList:
 
         whatsapp = self.whatsapp.to_dict()
 
+        telegram = self.telegram.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -51,6 +57,7 @@ class ChannelLinkList:
                 "data": data,
                 "has_more": has_more,
                 "whatsapp": whatsapp,
+                "telegram": telegram,
             }
         )
 
@@ -59,6 +66,9 @@ class ChannelLinkList:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.channel_link import ChannelLink
+        from ..models.channel_link_list_telegram import (
+            ChannelLinkListTelegram,
+        )
         from ..models.channel_link_list_whatsapp import (
             ChannelLinkListWhatsapp,
         )
@@ -79,11 +89,14 @@ class ChannelLinkList:
 
         whatsapp = ChannelLinkListWhatsapp.from_dict(d.pop("whatsapp"))
 
+        telegram = ChannelLinkListTelegram.from_dict(d.pop("telegram"))
+
         channel_link_list = cls(
             object_=object_,
             data=data,
             has_more=has_more,
             whatsapp=whatsapp,
+            telegram=telegram,
         )
 
         channel_link_list.additional_properties = d

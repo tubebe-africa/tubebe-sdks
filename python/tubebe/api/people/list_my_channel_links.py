@@ -65,11 +65,11 @@ def sync_detailed(
 ) -> Response[ChannelLinkList]:
     """Your linked messaging accounts (people only)
 
-     The messaging accounts (WhatsApp) you have linked to your membership of this organisation, newest
-    first, with the state of each and a masked hint of the account (the last three digits of a phone-
-    based account; never the full identifier). whatsapp says whether linking is open for this
-    organisation and the number to send the code to. Machine clients have no membership (403
-    person_required).
+     The messaging accounts (WhatsApp, Telegram) you have linked to your membership of this organisation,
+    newest first, with the state of each and a masked hint of the account (the last three digits of a
+    phone-based account; never the full identifier). whatsapp says whether linking is open for this
+    organisation and the number to send the code to; telegram says the same for the bot. Machine clients
+    have no membership (403 person_required).
 
     Args:
         tubebe_version (str | Unset):
@@ -103,11 +103,11 @@ def sync(
 ) -> ChannelLinkList | None:
     """Your linked messaging accounts (people only)
 
-     The messaging accounts (WhatsApp) you have linked to your membership of this organisation, newest
-    first, with the state of each and a masked hint of the account (the last three digits of a phone-
-    based account; never the full identifier). whatsapp says whether linking is open for this
-    organisation and the number to send the code to. Machine clients have no membership (403
-    person_required).
+     The messaging accounts (WhatsApp, Telegram) you have linked to your membership of this organisation,
+    newest first, with the state of each and a masked hint of the account (the last three digits of a
+    phone-based account; never the full identifier). whatsapp says whether linking is open for this
+    organisation and the number to send the code to; telegram says the same for the bot. Machine clients
+    have no membership (403 person_required).
 
     Args:
         tubebe_version (str | Unset):
@@ -136,11 +136,11 @@ async def asyncio_detailed(
 ) -> Response[ChannelLinkList]:
     """Your linked messaging accounts (people only)
 
-     The messaging accounts (WhatsApp) you have linked to your membership of this organisation, newest
-    first, with the state of each and a masked hint of the account (the last three digits of a phone-
-    based account; never the full identifier). whatsapp says whether linking is open for this
-    organisation and the number to send the code to. Machine clients have no membership (403
-    person_required).
+     The messaging accounts (WhatsApp, Telegram) you have linked to your membership of this organisation,
+    newest first, with the state of each and a masked hint of the account (the last three digits of a
+    phone-based account; never the full identifier). whatsapp says whether linking is open for this
+    organisation and the number to send the code to; telegram says the same for the bot. Machine clients
+    have no membership (403 person_required).
 
     Args:
         tubebe_version (str | Unset):
@@ -172,11 +172,11 @@ async def asyncio(
 ) -> ChannelLinkList | None:
     """Your linked messaging accounts (people only)
 
-     The messaging accounts (WhatsApp) you have linked to your membership of this organisation, newest
-    first, with the state of each and a masked hint of the account (the last three digits of a phone-
-    based account; never the full identifier). whatsapp says whether linking is open for this
-    organisation and the number to send the code to. Machine clients have no membership (403
-    person_required).
+     The messaging accounts (WhatsApp, Telegram) you have linked to your membership of this organisation,
+    newest first, with the state of each and a masked hint of the account (the last three digits of a
+    phone-based account; never the full identifier). whatsapp says whether linking is open for this
+    organisation and the number to send the code to; telegram says the same for the bot. Machine clients
+    have no membership (403 person_required).
 
     Args:
         tubebe_version (str | Unset):

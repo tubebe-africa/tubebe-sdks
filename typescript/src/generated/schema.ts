@@ -2553,13 +2553,13 @@ export interface paths {
         };
         /**
          * Your linked messaging accounts (people only)
-         * @description The messaging accounts (WhatsApp) you have linked to your membership of this organisation, newest first, with the state of each and a masked hint of the account (the last three digits of a phone-based account; never the full identifier). whatsapp says whether linking is open for this organisation and the number to send the code to. Machine clients have no membership (403 person_required).
+         * @description The messaging accounts (WhatsApp, Telegram) you have linked to your membership of this organisation, newest first, with the state of each and a masked hint of the account (the last three digits of a phone-based account; never the full identifier). whatsapp says whether linking is open for this organisation and the number to send the code to; telegram says the same for the bot. Machine clients have no membership (403 person_required).
          */
         get: operations["listMyChannelLinks"];
         put?: never;
         /**
          * Get a one-time code to link a messaging account (people only; never an AI agent)
-         * @description Returns a six-digit code to send, as a message, from the messaging account you want to link to the number in send_to. The code works once, for valid_for_minutes, and is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation and you get a confirmation in the chat. A number that is already linked (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the channel is not set up.
+         * @description Returns a six-digit code to send, as a message, from the messaging account you want to link to the number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation and you get a confirmation in the chat. A number that is already linked (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the channel is not set up.
          */
         post: operations["createMyChannelLinkCode"];
         delete?: never;
@@ -6539,8 +6539,11 @@ export interface components {
             lines: components["schemas"]["OrderLine"][];
             currency: string;
             total?: components["schemas"]["Money"];
-            /** @enum {string} */
-            readonly channel?: "api" | "workspace" | "whatsapp" | "ussd" | "edi";
+            /**
+             * @description Where the order was placed. Derived from the caller, never from the request body: an order placed from a messaging channel (whatsapp, telegram) is placed as the linked person and carries that channel.
+             * @enum {string}
+             */
+            readonly channel?: "api" | "workspace" | "whatsapp" | "telegram" | "ussd" | "edi";
             rejection_reason?: string;
             /** @description The supplier's note to the buyer, given on acceptance (for example what was left out and when it is back in stock). Both parties see it; order.accepted carries it. */
             readonly acceptance_note?: string;
@@ -9687,19 +9690,19 @@ export interface components {
                 text_sha256: string;
             }[];
         };
-        /** @description One messaging account (WhatsApp) linked to a person's membership of an organisation. */
+        /** @description One messaging account (WhatsApp or Telegram) linked to a person's membership of an organisation. */
         ChannelLink: {
             id: string;
             /** @constant */
             object: "channel_link";
             /** @enum {string} */
-            provider: "whatsapp";
+            provider: "whatsapp" | "telegram";
             /**
              * @description suspended: the account was linked to another person since (the newer link wins).
              * @enum {string}
              */
             state: "active" | "suspended" | "revoked";
-            /** @description The last three digits of a phone-based account, masked; null for other account kinds. Never the full identifier. */
+            /** @description The last three digits of a phone-based account (WhatsApp), masked; null for other account kinds (a Telegram account has no hint). Never the full identifier. */
             account_hint: string | null;
             /** Format: date-time */
             linked_at: string;
@@ -9721,23 +9724,32 @@ export interface components {
                 /** @description The WhatsApp number to send the code to (E.164). */
                 send_to?: string;
             };
+            /** @description Telegram: whether a code can be requested for this organisation now (linking enabled for the organisation and the bot configured), and the bot to send it to. */
+            telegram: {
+                /** @description Whether a Telegram code can be requested for this organisation now. */
+                available: boolean;
+                /** @description The bot's username, without the @. */
+                bot_username?: string;
+                /** @description The bot's t.me link: open it and send the code as a message. */
+                send_to?: string;
+            };
         };
         ChannelLinkCodeCreate: {
             /** @enum {string} */
-            provider: "whatsapp";
+            provider: "whatsapp" | "telegram";
         };
         ChannelLinkCode: {
             /** @constant */
             object: "channel_link_code";
             id: string;
             /** @enum {string} */
-            provider: "whatsapp";
+            provider: "whatsapp" | "telegram";
             /** @description Shown once; send it as a message from the account to link. */
             code: string;
             /** Format: date-time */
             expires_at: string;
             valid_for_minutes: number;
-            /** @description The WhatsApp number to send the code to (E.164). */
+            /** @description Where to send the code: the WhatsApp number (E.164), or the Telegram bot's t.me link. */
             send_to?: string;
         };
         /** @description One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its own roles: what the person may do in one never carries to another. */

@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 from typing import Literal, cast
 
-ChannelLinkProvider = Literal["whatsapp"]
+ChannelLinkProvider = Literal["telegram", "whatsapp"]
 
 CHANNEL_LINK_PROVIDER_VALUES: set[ChannelLinkProvider] = {
+    "telegram",
     "whatsapp",
 }
 

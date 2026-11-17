@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 from typing import Literal, cast
 
-OrderChannel = Literal["api", "edi", "ussd", "whatsapp", "workspace"]
+OrderChannel = Literal["api", "edi", "telegram", "ussd", "whatsapp", "workspace"]
 
 ORDER_CHANNEL_VALUES: set[OrderChannel] = {
     "api",
     "edi",
+    "telegram",
     "ussd",
     "whatsapp",
     "workspace",

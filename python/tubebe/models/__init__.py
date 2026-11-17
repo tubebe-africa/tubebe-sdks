@@ -96,6 +96,7 @@ from .channel_link_code_create import ChannelLinkCodeCreate
 from .channel_link_code_create_provider import ChannelLinkCodeCreateProvider
 from .channel_link_code_provider import ChannelLinkCodeProvider
 from .channel_link_list import ChannelLinkList
+from .channel_link_list_telegram import ChannelLinkListTelegram
 from .channel_link_list_whatsapp import ChannelLinkListWhatsapp
 from .channel_link_provider import ChannelLinkProvider
 from .channel_link_state import ChannelLinkState
@@ -1538,6 +1539,7 @@ __all__ = (
     "ChannelLinkCodeCreateProvider",
     "ChannelLinkCodeProvider",
     "ChannelLinkList",
+    "ChannelLinkListTelegram",
     "ChannelLinkListWhatsapp",
     "ChannelLinkProvider",
     "ChannelLinkState",

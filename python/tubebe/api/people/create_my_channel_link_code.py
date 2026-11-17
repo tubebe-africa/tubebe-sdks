@@ -73,12 +73,13 @@ def sync_detailed(
     """Get a one-time code to link a messaging account (people only; never an AI agent)
 
      Returns a six-digit code to send, as a message, from the messaging account you want to link to the
-    number in send_to. The code works once, for valid_for_minutes, and is shown only in this answer
-    (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation
-    and you get a confirmation in the chat. A number that is already linked (to you or to someone else)
-    is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an
-    administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled
-    for the organisation; 503 channel_not_configured where the channel is not set up.
+    number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and
+    is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked
+    to you in this organisation and you get a confirmation in the chat. A number that is already linked
+    (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the
+    person it is linked to or by an administrator. Only the person asks (403 person_required); 403
+    flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the
+    channel is not set up.
 
     Args:
         tubebe_version (str | Unset):
@@ -116,12 +117,13 @@ def sync(
     """Get a one-time code to link a messaging account (people only; never an AI agent)
 
      Returns a six-digit code to send, as a message, from the messaging account you want to link to the
-    number in send_to. The code works once, for valid_for_minutes, and is shown only in this answer
-    (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation
-    and you get a confirmation in the chat. A number that is already linked (to you or to someone else)
-    is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an
-    administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled
-    for the organisation; 503 channel_not_configured where the channel is not set up.
+    number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and
+    is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked
+    to you in this organisation and you get a confirmation in the chat. A number that is already linked
+    (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the
+    person it is linked to or by an administrator. Only the person asks (403 person_required); 403
+    flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the
+    channel is not set up.
 
     Args:
         tubebe_version (str | Unset):
@@ -154,12 +156,13 @@ async def asyncio_detailed(
     """Get a one-time code to link a messaging account (people only; never an AI agent)
 
      Returns a six-digit code to send, as a message, from the messaging account you want to link to the
-    number in send_to. The code works once, for valid_for_minutes, and is shown only in this answer
-    (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation
-    and you get a confirmation in the chat. A number that is already linked (to you or to someone else)
-    is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an
-    administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled
-    for the organisation; 503 channel_not_configured where the channel is not set up.
+    number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and
+    is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked
+    to you in this organisation and you get a confirmation in the chat. A number that is already linked
+    (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the
+    person it is linked to or by an administrator. Only the person asks (403 person_required); 403
+    flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the
+    channel is not set up.
 
     Args:
         tubebe_version (str | Unset):
@@ -195,12 +198,13 @@ async def asyncio(
     """Get a one-time code to link a messaging account (people only; never an AI agent)
 
      Returns a six-digit code to send, as a message, from the messaging account you want to link to the
-    number in send_to. The code works once, for valid_for_minutes, and is shown only in this answer
-    (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation
-    and you get a confirmation in the chat. A number that is already linked (to you or to someone else)
-    is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an
-    administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled
-    for the organisation; 503 channel_not_configured where the channel is not set up.
+    number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and
+    is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked
+    to you in this organisation and you get a confirmation in the chat. A number that is already linked
+    (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the
+    person it is linked to or by an administrator. Only the person asks (403 person_required); 403
+    flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the
+    channel is not set up.
 
     Args:
         tubebe_version (str | Unset):

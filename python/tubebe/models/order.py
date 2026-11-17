@@ -81,6 +81,8 @@ class Order:
     total: Money | Unset = UNSET
     """ A monetary amount. `amount` is a decimal string, never a float. """
     channel: OrderChannel | Unset = UNSET
+    """ Where the order was placed. Derived from the caller, never from the request body: an order placed from a
+    messaging channel (whatsapp, telegram) is placed as the linked person and carries that channel. """
     rejection_reason: str | Unset = UNSET
     acceptance_note: str | Unset = UNSET
     """ The supplier's note to the buyer, given on acceptance (for example what was left out and when it is back in
