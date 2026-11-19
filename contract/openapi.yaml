@@ -35203,6 +35203,7 @@ components:
         - accepted
         - declined
         - terms_version
+        - vat_registered
         - organization
       properties:
         object:
@@ -35321,6 +35322,10 @@ components:
           x-tubebe-class: C0
           type: string
           description: The terms an acceptance names (POST /quote/acceptance).
+        vat_registered:
+          x-tubebe-class: C0
+          type: boolean
+          description: 'Whether Tubebe is registered for VAT now. false: no VAT is charged on these amounts; true: they are before VAT, which the invoice adds.'
         organization:
           x-tubebe-class: C2
           type: object

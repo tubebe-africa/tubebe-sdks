@@ -65,6 +65,9 @@ class QuoteLink:
     """ null until declined. """
     terms_version: str
     """ The terms an acceptance names (POST /quote/acceptance). """
+    vat_registered: bool
+    """ Whether Tubebe is registered for VAT now. false: no VAT is charged on these amounts; true: they are before
+    VAT, which the invoice adds. """
     organization: QuoteLinkOrganization
     prepaid_not_available: bool | Unset = UNSET
     """ You asked to pay in advance (prepaid credits), which is not available yet: this quote is on a monthly
@@ -130,6 +133,8 @@ class QuoteLink:
 
         terms_version = self.terms_version
 
+        vat_registered = self.vat_registered
+
         organization = self.organization.to_dict()
 
         prepaid_not_available = self.prepaid_not_available
@@ -166,6 +171,7 @@ class QuoteLink:
                 "accepted": accepted,
                 "declined": declined,
                 "terms_version": terms_version,
+                "vat_registered": vat_registered,
                 "organization": organization,
             }
         )
@@ -270,6 +276,8 @@ class QuoteLink:
 
         terms_version = d.pop("terms_version")
 
+        vat_registered = d.pop("vat_registered")
+
         organization = QuoteLinkOrganization.from_dict(d.pop("organization"))
 
         prepaid_not_available = d.pop("prepaid_not_available", UNSET)
@@ -309,6 +317,7 @@ class QuoteLink:
             accepted=accepted,
             declined=declined,
             terms_version=terms_version,
+            vat_registered=vat_registered,
             organization=organization,
             prepaid_not_available=prepaid_not_available,
             catalogue=catalogue,

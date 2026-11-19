@@ -11023,6 +11023,8 @@ export interface components {
             } | null;
             /** @description The terms an acceptance names (POST /quote/acceptance). */
             terms_version: string;
+            /** @description Whether Tubebe is registered for VAT now. false: no VAT is charged on these amounts; true: they are before VAT, which the invoice adds. */
+            vat_registered: boolean;
             organization: {
                 /** @description The organisation's legal name as given on the Join request. */
                 legal_name?: string | null;
