@@ -763,6 +763,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shipments/{shipment_id}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The shipment's live tracking as you may see it (every party; position only as the policy allows)
+         * @description Status, milestones, an arrival estimate (labelled an estimate), freshness, precision and, only when the policy allows it, the driver's latest plausible position. The carrier and the shipper see a precise position during an open, shared session; the consignee only in the approach window (an ETA within 30 minutes or within 10 km of its destination; a destination without coordinates is never in it); anyone else sees no position. A suspect sample, or one older than 5 minutes, is never returned (last_update_age_seconds says how old the last one is). Decided on every read and answered with Cache-Control no-store: switching sharing off hides the position at once. A shipment you are not a party to is 404. The position is sensitive personal data: never store, log or forward it. First party only in v1: the position is returned only to Tubebe's own clients (the Workspace, Tubebe Driver and Tubebe's WhatsApp and Telegram channels); a third-party app, API key, connector or AI agent gets the same view (milestones, ETA window, freshness, session summary) with precision none, no position and position_withheld_reason third_party_client. Behind movement_live_tracking (404 as an unknown path while off).
+         */
+        get: operations["getShipmentTracking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipments/{shipment_id}/tracking-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start delivery, the assigned driver's live tracking session (emits shipment.tracking_started)
+         * @description By the shipment's assigned driver signed in to Tubebe Driver (anyone else gets 403 `not_permitted`), while the shipment is dispatched, in transit or in exception (409 `invalid_state`). The carrier must have switched live tracking on and confirmed the driver notice, and not switched this shipment off (409 `tracking_not_shared`). One open session per shipment (409 `tracking_session_open`). The session ends at proof of delivery, Stop, cancellation, the carrier switching sharing off, or 12 hours after it started. Tubebe Driver only in v1: any other client (a third-party app, API key, connector, AI agent, or Tubebe's own chat channels) gets 403 `tracking_first_party_only`; later phases may certify carrier TMS and GPS integrations through Connect. Behind movement_live_tracking (404 as an unknown path while off).
+         */
+        post: operations["startTrackingSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipments/{shipment_id}/tracking-session/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop live tracking, by the carrier's driver in Tubebe Driver (emits shipment.tracking_ended)
+         * @description Ends the open session (end_reason stopped). By a driver of the organisation that drives the shipment, signed in to Tubebe Driver (any other party gets 403 `not_permitted`); 409 `tracking_no_session` when none is open. Tubebe Driver only in v1: any other client (a third-party app, API key, connector, AI agent, or Tubebe's own chat channels) gets 403 `tracking_first_party_only`; later phases may certify carrier TMS and GPS integrations through Connect. The carrier's dispatcher ends a session from the Workspace by switching the shipment off (POST /shipments/{shipment_id}/tracking-sharing). Behind movement_live_tracking (404 as an unknown path while off).
+         */
+        post: operations["stopTrackingSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipments/{shipment_id}/location-samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send up to 50 location samples into the open session (the assigned driver)
+         * @description By the shipment's assigned driver (anyone else gets 403 `not_permitted`), into its open session (409 `tracking_no_session` without one, or after it ended). Each sample is accepted, accepted but marked suspect (an implied speed above 200 km/h from the last plausible sample; never shown), or rejected with a reason: before the session started, more than 2 minutes ahead of Tubebe's clock, accuracy worse than 1,000 m, or less than 10 seconds after the previous accepted sample. Positions are sensitive personal data: sealed at rest, never in an event, a log line or a URL, deleted 24 hours after the session ends. A retry with the same Idempotency-Key replays the answer. Tubebe Driver only in v1: any other client (a third-party app, API key, connector, AI agent, or Tubebe's own chat channels) gets 403 `tracking_first_party_only`; later phases may certify carrier TMS and GPS integrations through Connect. Behind movement_live_tracking (404 as an unknown path while off).
+         */
+        post: operations["postLocationSamples"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipments/{shipment_id}/tracking-sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Switch live tracking off (or back on) for one shipment, as the carrier (emits shipment.tracking_ended when it ends a session)
+         * @description By the organisation that drives the shipment (its carrier, or its shipper when no carrier is named; any other party gets 403 `not_permitted`). off ends the open session (sharing_off) in the same transaction and hides the position from every party at once; on lifts this shipment's switch (your organisation's setting applies). Behind movement_live_tracking (404 as an unknown path while off).
+         */
+        post: operations["setShipmentTrackingSharing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/me/tracking-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your organisation's live tracking switch and driver-notice confirmation (as a carrier)
+         * @description Defaults to off with no notice confirmed. Behind movement_live_tracking (404 as an unknown path while off).
+         */
+        get: operations["getTrackingSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Switch live tracking on or off for your organisation and confirm the driver notice (an Admin)
+         * @description By an Admin signed in to Tubebe ID (an API key or machine client gets 403 `person_required`, another role 403 `role_not_permitted`). Turning live tracking on needs driver_notice_version in the same request (422 `tracking_notice_required`): you confirm your drivers were given that version of the driver notice, and who confirmed and when are recorded. Turning it off ends every open session your organisation carries (sharing_off) in the same transaction and hides their positions at once. Behind movement_live_tracking (404 as an unknown path while off).
+         */
+        patch: operations["updateTrackingSettings"];
+        trace?: never;
+    };
     "/files": {
         parameters: {
             query?: never;
@@ -6946,6 +7080,191 @@ export interface components {
             shipment_id: string;
             code: string;
             usage?: string;
+        };
+        /** @description A live tracking session of a shipment (Start delivery to its end) as every party sees it: its route summary, never a position, and not who drives. Ends at proof of delivery (delivered, failed), Stop (stopped), cancellation (cancelled), the carrier switching sharing off (sharing_off) or 12 hours after it started (expired). */
+        TrackingSession: {
+            readonly id: string;
+            /** @constant */
+            object: "tracking_session";
+            shipment_id: string;
+            /** @description The organisation that drives the shipment (its carrier, or its shipper when no carrier is named). */
+            carrier_id: string;
+            /** @enum {string} */
+            status: "open" | "ended";
+            /** Format: date-time */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description started_at + 12 hours: an open session ends then (expired).
+             */
+            expires_at: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /** @enum {string} */
+            end_reason?: "delivered" | "failed" | "stopped" | "cancelled" | "expired" | "sharing_off";
+            /** @description Samples accepted (suspect ones included). */
+            sample_count: number;
+            /** @description Samples kept but marked suspect (an implied speed above 200 km/h); never shown. */
+            suspect_count: number;
+            /** @description Straight-line distance between plausible samples, in metres. */
+            distance_m: number;
+            /** @description The longest time between two accepted samples, in seconds. */
+            longest_gap_s: number;
+            /** Format: date-time */
+            last_sample_at?: string;
+            /**
+             * Format: date-time
+             * @description When the samples were deleted (24 hours after the end); the summary stays.
+             */
+            samples_deleted_at?: string;
+        };
+        TrackingMilestone: {
+            /** @enum {string} */
+            type: "booked" | "dispatched" | "in_transit" | "delayed" | "exception" | "delivered" | "cancelled";
+            /** Format: date-time */
+            occurred_at: string;
+            /** @description A tracking report's place name; never coordinates. */
+            place?: string;
+            reason?: string;
+            /** Format: date-time */
+            estimated_arrival_at?: string;
+        };
+        /** @description An arrival estimate, labelled as one. live is recomputed on every read from the position (straight-line distance × 1.3 at the recent speed clamped to 15-60 km/h, 25 km/h without one; ±25 %, at least ±10 minutes); carrier is the shipment's own estimate. No traffic or machine-learning claim. */
+        TrackingETA: {
+            /** Format: date-time */
+            earliest: string;
+            /** Format: date-time */
+            latest: string;
+            /** @enum {string} */
+            basis: "live" | "carrier";
+            /** @constant */
+            estimate: true;
+        };
+        /** @description The driver's latest plausible position, shown only as the visibility policy allows. A driver's position is sensitive personal data. */
+        TrackingPosition: {
+            /** @description Sensitive personal data: never store, log or forward it. */
+            lat: number;
+            /** @description Sensitive personal data: never store, log or forward it. */
+            lng: number;
+            accuracy_m: number;
+            /** Format: date-time */
+            sampled_at: string;
+        };
+        /** @description A shipment's tracking as the caller may see it, decided on every read (never cached). Position policy: the carrier and the shipper see a precise position during an open, shared session; the consignee only in the approach window (an ETA within 30 minutes or within 10 km of the destination; a destination without coordinates is never in it); anyone else never. A suspect sample, or one older than 5 minutes, is never returned: its age is. Positions are first party only in v1: a position is returned only to Tubebe's own clients (the Workspace, Tubebe Driver and Tubebe's WhatsApp and Telegram channels). A third-party app, API key, connector or AI agent gets the same view with precision none, no position and position_withheld_reason third_party_client. */
+        ShipmentTracking: {
+            /** @constant */
+            object: "shipment_tracking";
+            shipment_id: string;
+            /** @enum {string} */
+            status: "booked" | "dispatched" | "in_transit" | "delivered" | "exception" | "cancelled";
+            /**
+             * @description Whether the carrier shares live positions for this shipment (its setting and the shipment's switch).
+             * @enum {string}
+             */
+            sharing: "on" | "off";
+            /** @description The latest session, open or ended. */
+            session?: components["schemas"]["TrackingSession"];
+            /** @description Booked, dispatched, every tracking report, then delivered or cancelled, oldest first. */
+            milestones: components["schemas"]["TrackingMilestone"][];
+            eta?: components["schemas"]["TrackingETA"];
+            /**
+             * Format: date-time
+             * @description The latest plausible sample's time.
+             */
+            last_updated_at?: string;
+            last_update_age_seconds?: number;
+            /**
+             * @description live up to 60 s, recent up to 5 minutes, stale up to 30 minutes, then offline; not_shared while the carrier does not share; completed once the session or the shipment ended.
+             * @enum {string}
+             */
+            freshness: "live" | "recent" | "stale" | "offline" | "not_shared" | "completed";
+            /** @enum {string} */
+            precision: "precise" | "none";
+            position?: components["schemas"]["TrackingPosition"];
+            /**
+             * @description Why this caller never sees a position, whatever the policy: third_party_client, the credential is not one of Tubebe's own clients (live position is first party only in v1). Absent for Tubebe's own clients.
+             * @enum {string}
+             */
+            position_withheld_reason?: "third_party_client";
+        };
+        /** @description No fields; the session belongs to the shipment and its assigned driver. */
+        TrackingSessionStart: Record<string, never>;
+        /** @description One GPS fix. A driver's position is handled as sensitive personal data. */
+        LocationSampleInput: {
+            /** @description Latitude (WGS 84). Sensitive personal data: sealed at rest, never logged. */
+            lat: number;
+            /** @description Longitude (WGS 84). Sensitive personal data: sealed at rest, never logged. */
+            lng: number;
+            /** @description The fix's accuracy radius in metres; above 1,000 the sample is rejected (accuracy_too_low). */
+            accuracy_m: number;
+            /**
+             * Format: date-time
+             * @description When the device took the fix.
+             */
+            sampled_at: string;
+        };
+        LocationSampleBatchCreate: {
+            /** @description Up to 50 fixes, in any order (taken in time order). */
+            samples: components["schemas"]["LocationSampleInput"][];
+        };
+        /** @description What happened to each sample of the batch. No position is returned. */
+        LocationSampleBatch: {
+            /** @constant */
+            object: "location_sample_batch";
+            session_id: string;
+            /** @description Stored, suspect ones included. */
+            accepted: number;
+            /** @description Stored but marked suspect (an implied speed above 200 km/h): never shown in a view. */
+            suspect: number;
+            rejected: {
+                /** @description The sample's position in samples. */
+                index: number;
+                /**
+                 * @description before_session: before the session started; in_the_future: more than 2 minutes ahead of Tubebe's clock; accuracy_too_low: worse than 1,000 m; too_frequent: less than 10 seconds after the previous accepted sample.
+                 * @enum {string}
+                 */
+                reason: "before_session" | "in_the_future" | "accuracy_too_low" | "too_frequent";
+            }[];
+        };
+        TrackingSharingUpdate: {
+            /**
+             * @description off ends the open session (sharing_off) and hides positions at once; on lifts the shipment's switch (the organisation's setting applies).
+             * @enum {string}
+             */
+            sharing: "on" | "off";
+        };
+        TrackingSharing: {
+            /** @constant */
+            object: "tracking_sharing";
+            shipment_id: string;
+            /** @enum {string} */
+            sharing: "on" | "off";
+            /** @enum {string} */
+            organization_sharing: "on" | "off";
+            /** @description The session switching off ended. */
+            ended_session_id?: string;
+        };
+        /** @description The carrier's live tracking switch and its confirmation that its drivers were given the driver notice. */
+        TrackingSettings: {
+            /** @constant */
+            object: "tracking_settings";
+            organization_id: string;
+            live_tracking: boolean;
+            driver_notice_version?: string;
+            /** Format: date-time */
+            driver_notice_confirmed_at?: string;
+            /** @description The administrator's membership. */
+            driver_notice_confirmed_by?: string;
+            /** Format: date-time */
+            updated_at?: string;
+            /** @description Switching off: the open sessions it ended (sharing_off). */
+            ended_sessions?: number;
+        };
+        TrackingSettingsUpdate: {
+            /** @description true needs driver_notice_version in the same request (422 tracking_notice_required). */
+            live_tracking?: boolean;
+            /** @description The version of the Tubebe driver notice you confirm you gave your drivers; recorded with who confirmed and when. */
+            driver_notice_version?: string;
         };
         File: {
             readonly id: string;
@@ -16506,6 +16825,295 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getShipmentTracking: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tracking view. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentTracking"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    startTrackingSession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TrackingSessionStart"];
+            };
+        };
+        responses: {
+            /** @description The session, open. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    stopTrackingSession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TrackingSessionStart"];
+            };
+        };
+        responses: {
+            /** @description The session, ended. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    postLocationSamples: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationSampleBatchCreate"];
+            };
+        };
+        responses: {
+            /** @description What happened to each sample. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationSampleBatch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    setShipmentTrackingSharing: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackingSharingUpdate"];
+            };
+        };
+        responses: {
+            /** @description The shipment's switch as it now stands. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingSharing"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTrackingSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateTrackingSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackingSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The settings as they now stand. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };

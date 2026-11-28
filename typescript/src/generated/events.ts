@@ -69,6 +69,8 @@ export const EVENT_TYPES = [
   "shipment.cancelled",
   "shipment.driver_assigned",
   "shipment.driver_unassigned",
+  "shipment.tracking_started",
+  "shipment.tracking_ended",
   "delivery.completed",
   "delivery.failed",
   "invoice.created",
@@ -228,6 +230,8 @@ export const EVENT_SCHEMA_VERSIONS: Readonly<Record<EventType, number>> = {
   "shipment.cancelled": 1,
   "shipment.driver_assigned": 1,
   "shipment.driver_unassigned": 1,
+  "shipment.tracking_started": 1,
+  "shipment.tracking_ended": 1,
   "delivery.completed": 1,
   "delivery.failed": 1,
   "invoice.created": 1,
@@ -439,6 +443,10 @@ export interface EventObjects {
   "shipment.driver_assigned": Schemas["Shipment"];
   /** POST /shipments/{id}/assign-driver with member_id null */
   "shipment.driver_unassigned": Schemas["Shipment"];
+  /** POST /shipments/{id}/tracking-session (the assigned driver's Start delivery) */
+  "shipment.tracking_started": Schemas["TrackingSession"];
+  /** a live tracking session ends: proof of delivery (delivered, failed), Stop (stopped), cancellation (cancelled), the carrier switching sharing off (sharing_off) or 12 hours after it started (expired); data.object.end_reason says which */
+  "shipment.tracking_ended": Schemas["TrackingSession"];
   /** POST /deliveries (status completed or partially_completed) */
   "delivery.completed": Schemas["Delivery"];
   /** POST /deliveries (status failed) */

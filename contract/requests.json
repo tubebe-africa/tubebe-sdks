@@ -1504,6 +1504,159 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "getShipmentTracking",
+   "method": "GET",
+   "path": "/shipments/{shipment_id}/tracking",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "shipment_id": "shp_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "startTrackingSession",
+   "method": "POST",
+   "path": "/shipments/{shipment_id}/tracking-session",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "shipment_id": "shp_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {},
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "stopTrackingSession",
+   "method": "POST",
+   "path": "/shipments/{shipment_id}/tracking-session/stop",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "shipment_id": "shp_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {},
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "postLocationSamples",
+   "method": "POST",
+   "path": "/shipments/{shipment_id}/location-samples",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "shipment_id": "shp_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "samples": [
+     {
+      "lat": 1,
+      "lng": 1,
+      "accuracy_m": 1,
+      "sampled_at": "2026-10-01T08:30:00Z"
+     }
+    ]
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "setShipmentTrackingSharing",
+   "method": "POST",
+   "path": "/shipments/{shipment_id}/tracking-sharing",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "shipment_id": "shp_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "sharing": "on"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getTrackingSettings",
+   "method": "GET",
+   "path": "/organizations/me/tracking-settings",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "updateTrackingSettings",
+   "method": "PATCH",
+   "path": "/organizations/me/tracking-settings",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "live_tracking": true,
+    "driver_notice_version": "DN-1.0"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "uploadFile",
    "method": "POST",
    "path": "/files",

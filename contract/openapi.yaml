@@ -3061,6 +3061,408 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /shipments/{shipment_id}/tracking:
+    parameters:
+      - name: shipment_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getShipmentTracking
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: The shipment's live tracking as you may see it (every party; position only as the policy allows)
+      description: 'Status, milestones, an arrival estimate (labelled an estimate), freshness, precision and, only when the policy allows it, the driver''s latest plausible position. The carrier and the shipper see a precise position during an open, shared session; the consignee only in the approach window (an ETA within 30 minutes or within 10 km of its destination; a destination without coordinates is never in it); anyone else sees no position. A suspect sample, or one older than 5 minutes, is never returned (last_update_age_seconds says how old the last one is). Decided on every read and answered with Cache-Control no-store: switching sharing off hides the position at once. A shipment you are not a party to is 404. The position is sensitive personal data: never store, log or forward it. First party only in v1: the position is returned only to Tubebe''s own clients (the Workspace, Tubebe Driver and Tubebe''s WhatsApp and Telegram channels); a third-party app, API key, connector or AI agent gets the same view (milestones, ETA window, freshness, session summary) with precision none, no position and position_withheld_reason third_party_client. Behind movement_live_tracking (404 as an unknown path while off).'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The tracking view.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentTracking'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /shipments/{shipment_id}/tracking-session:
+    parameters:
+      - name: shipment_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: startTrackingSession
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Start delivery, the assigned driver's live tracking session (emits shipment.tracking_started)
+      description: 'By the shipment''s assigned driver signed in to Tubebe Driver (anyone else gets 403 `not_permitted`), while the shipment is dispatched, in transit or in exception (409 `invalid_state`). The carrier must have switched live tracking on and confirmed the driver notice, and not switched this shipment off (409 `tracking_not_shared`). One open session per shipment (409 `tracking_session_open`). The session ends at proof of delivery, Stop, cancellation, the carrier switching sharing off, or 12 hours after it started. Tubebe Driver only in v1: any other client (a third-party app, API key, connector, AI agent, or Tubebe''s own chat channels) gets 403 `tracking_first_party_only`; later phases may certify carrier TMS and GPS integrations through Connect. Behind movement_live_tracking (404 as an unknown path while off).'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - deliveries:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackingSessionStart'
+      responses:
+        '201':
+          description: The session, open.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /shipments/{shipment_id}/tracking-session/stop:
+    parameters:
+      - name: shipment_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: stopTrackingSession
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Stop live tracking, by the carrier's driver in Tubebe Driver (emits shipment.tracking_ended)
+      description: 'Ends the open session (end_reason stopped). By a driver of the organisation that drives the shipment, signed in to Tubebe Driver (any other party gets 403 `not_permitted`); 409 `tracking_no_session` when none is open. Tubebe Driver only in v1: any other client (a third-party app, API key, connector, AI agent, or Tubebe''s own chat channels) gets 403 `tracking_first_party_only`; later phases may certify carrier TMS and GPS integrations through Connect. The carrier''s dispatcher ends a session from the Workspace by switching the shipment off (POST /shipments/{shipment_id}/tracking-sharing). Behind movement_live_tracking (404 as an unknown path while off).'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - deliveries:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackingSessionStart'
+      responses:
+        '200':
+          description: The session, ended.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /shipments/{shipment_id}/location-samples:
+    parameters:
+      - name: shipment_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: postLocationSamples
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Send up to 50 location samples into the open session (the assigned driver)
+      description: 'By the shipment''s assigned driver (anyone else gets 403 `not_permitted`), into its open session (409 `tracking_no_session` without one, or after it ended). Each sample is accepted, accepted but marked suspect (an implied speed above 200 km/h from the last plausible sample; never shown), or rejected with a reason: before the session started, more than 2 minutes ahead of Tubebe''s clock, accuracy worse than 1,000 m, or less than 10 seconds after the previous accepted sample. Positions are sensitive personal data: sealed at rest, never in an event, a log line or a URL, deleted 24 hours after the session ends. A retry with the same Idempotency-Key replays the answer. Tubebe Driver only in v1: any other client (a third-party app, API key, connector, AI agent, or Tubebe''s own chat channels) gets 403 `tracking_first_party_only`; later phases may certify carrier TMS and GPS integrations through Connect. Behind movement_live_tracking (404 as an unknown path while off).'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - deliveries:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationSampleBatchCreate'
+      responses:
+        '200':
+          description: What happened to each sample.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationSampleBatch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /shipments/{shipment_id}/tracking-sharing:
+    parameters:
+      - name: shipment_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: setShipmentTrackingSharing
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Switch live tracking off (or back on) for one shipment, as the carrier (emits shipment.tracking_ended when it ends a session)
+      description: By the organisation that drives the shipment (its carrier, or its shipper when no carrier is named; any other party gets 403 `not_permitted`). off ends the open session (sharing_off) in the same transaction and hides the position from every party at once; on lifts this shipment's switch (your organisation's setting applies). Behind movement_live_tracking (404 as an unknown path while off).
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackingSharingUpdate'
+      responses:
+        '200':
+          description: The shipment's switch as it now stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingSharing'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /organizations/me/tracking-settings:
+    get:
+      operationId: getTrackingSettings
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: Your organisation's live tracking switch and driver-notice confirmation (as a carrier)
+      description: Defaults to off with no notice confirmed. Behind movement_live_tracking (404 as an unknown path while off).
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The settings.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      operationId: updateTrackingSettings
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Switch live tracking on or off for your organisation and confirm the driver notice (an Admin)
+      description: 'By an Admin signed in to Tubebe ID (an API key or machine client gets 403 `person_required`, another role 403 `role_not_permitted`). Turning live tracking on needs driver_notice_version in the same request (422 `tracking_notice_required`): you confirm your drivers were given that version of the driver notice, and who confirmed and when are recorded. Turning it off ends every open session your organisation carries (sharing_off) in the same transaction and hides their positions at once. Behind movement_live_tracking (404 as an unknown path while off).'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackingSettingsUpdate'
+      responses:
+        '200':
+          description: The settings as they now stand.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /files:
     post:
       operationId: uploadFile
@@ -23815,6 +24217,464 @@ components:
         usage:
           x-tubebe-class: C1
           type: string
+    TrackingSession:
+      type: object
+      description: 'A live tracking session of a shipment (Start delivery to its end) as every party sees it: its route summary, never a position, and not who drives. Ends at proof of delivery (delivered, failed), Stop (stopped), cancellation (cancelled), the carrier switching sharing off (sharing_off) or 12 hours after it started (expired).'
+      required:
+        - id
+        - object
+        - shipment_id
+        - carrier_id
+        - status
+        - started_at
+        - expires_at
+        - sample_count
+        - suspect_count
+        - distance_m
+        - longest_gap_s
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^tks_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: tracking_session
+        shipment_id:
+          x-tubebe-class: C2
+          type: string
+        carrier_id:
+          x-tubebe-class: C2
+          type: string
+          description: The organisation that drives the shipment (its carrier, or its shipper when no carrier is named).
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - open
+            - ended
+        started_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        expires_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: 'started_at + 12 hours: an open session ends then (expired).'
+        ended_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        end_reason:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - delivered
+            - failed
+            - stopped
+            - cancelled
+            - expired
+            - sharing_off
+        sample_count:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: Samples accepted (suspect ones included).
+        suspect_count:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: Samples kept but marked suspect (an implied speed above 200 km/h); never shown.
+        distance_m:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: Straight-line distance between plausible samples, in metres.
+        longest_gap_s:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: The longest time between two accepted samples, in seconds.
+        last_sample_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        samples_deleted_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: When the samples were deleted (24 hours after the end); the summary stays.
+    TrackingMilestone:
+      type: object
+      required:
+        - type
+        - occurred_at
+      properties:
+        type:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - booked
+            - dispatched
+            - in_transit
+            - delayed
+            - exception
+            - delivered
+            - cancelled
+        occurred_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        place:
+          x-tubebe-class: C2
+          type: string
+          description: A tracking report's place name; never coordinates.
+        reason:
+          x-tubebe-class: C2
+          type: string
+        estimated_arrival_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    TrackingETA:
+      type: object
+      description: An arrival estimate, labelled as one. live is recomputed on every read from the position (straight-line distance × 1.3 at the recent speed clamped to 15-60 km/h, 25 km/h without one; ±25 %, at least ±10 minutes); carrier is the shipment's own estimate. No traffic or machine-learning claim.
+      required:
+        - earliest
+        - latest
+        - basis
+        - estimate
+      properties:
+        earliest:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        latest:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        basis:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - live
+            - carrier
+        estimate:
+          x-tubebe-class: C1
+          type: boolean
+          const: true
+    TrackingPosition:
+      type: object
+      description: The driver's latest plausible position, shown only as the visibility policy allows. A driver's position is sensitive personal data.
+      required:
+        - lat
+        - lng
+        - accuracy_m
+        - sampled_at
+      properties:
+        lat:
+          x-tubebe-class: C3
+          type: number
+          minimum: -90
+          maximum: 90
+          description: 'Sensitive personal data: never store, log or forward it.'
+        lng:
+          x-tubebe-class: C3
+          type: number
+          minimum: -180
+          maximum: 180
+          description: 'Sensitive personal data: never store, log or forward it.'
+        accuracy_m:
+          x-tubebe-class: C3
+          type: integer
+          minimum: 0
+        sampled_at:
+          x-tubebe-class: C3
+          type: string
+          format: date-time
+    ShipmentTracking:
+      type: object
+      description: 'A shipment''s tracking as the caller may see it, decided on every read (never cached). Position policy: the carrier and the shipper see a precise position during an open, shared session; the consignee only in the approach window (an ETA within 30 minutes or within 10 km of the destination; a destination without coordinates is never in it); anyone else never. A suspect sample, or one older than 5 minutes, is never returned: its age is. Positions are first party only in v1: a position is returned only to Tubebe''s own clients (the Workspace, Tubebe Driver and Tubebe''s WhatsApp and Telegram channels). A third-party app, API key, connector or AI agent gets the same view with precision none, no position and position_withheld_reason third_party_client.'
+      required:
+        - object
+        - shipment_id
+        - status
+        - sharing
+        - milestones
+        - freshness
+        - precision
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: shipment_tracking
+        shipment_id:
+          x-tubebe-class: C2
+          type: string
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - booked
+            - dispatched
+            - in_transit
+            - delivered
+            - exception
+            - cancelled
+        sharing:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - 'on'
+            - 'off'
+          description: Whether the carrier shares live positions for this shipment (its setting and the shipment's switch).
+        session:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/TrackingSession'
+          description: The latest session, open or ended.
+        milestones:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackingMilestone'
+          description: Booked, dispatched, every tracking report, then delivered or cancelled, oldest first.
+        eta:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/TrackingETA'
+        last_updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: The latest plausible sample's time.
+        last_update_age_seconds:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+        freshness:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - live
+            - recent
+            - stale
+            - offline
+            - not_shared
+            - completed
+          description: live up to 60 s, recent up to 5 minutes, stale up to 30 minutes, then offline; not_shared while the carrier does not share; completed once the session or the shipment ended.
+        precision:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - precise
+            - none
+        position:
+          x-tubebe-class: C3
+          $ref: '#/components/schemas/TrackingPosition'
+        position_withheld_reason:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - third_party_client
+          description: 'Why this caller never sees a position, whatever the policy: third_party_client, the credential is not one of Tubebe''s own clients (live position is first party only in v1). Absent for Tubebe''s own clients.'
+    TrackingSessionStart:
+      type: object
+      additionalProperties: false
+      description: No fields; the session belongs to the shipment and its assigned driver.
+      properties: {}
+    LocationSampleInput:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - accuracy_m
+        - sampled_at
+      description: One GPS fix. A driver's position is handled as sensitive personal data.
+      properties:
+        lat:
+          x-tubebe-class: C3
+          type: number
+          minimum: -90
+          maximum: 90
+          description: 'Latitude (WGS 84). Sensitive personal data: sealed at rest, never logged.'
+        lng:
+          x-tubebe-class: C3
+          type: number
+          minimum: -180
+          maximum: 180
+          description: 'Longitude (WGS 84). Sensitive personal data: sealed at rest, never logged.'
+        accuracy_m:
+          x-tubebe-class: C3
+          type: integer
+          minimum: 0
+          description: The fix's accuracy radius in metres; above 1,000 the sample is rejected (accuracy_too_low).
+        sampled_at:
+          x-tubebe-class: C3
+          type: string
+          format: date-time
+          description: When the device took the fix.
+    LocationSampleBatchCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - samples
+      properties:
+        samples:
+          x-tubebe-class: C3
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/LocationSampleInput'
+          description: Up to 50 fixes, in any order (taken in time order).
+    LocationSampleBatch:
+      type: object
+      description: What happened to each sample of the batch. No position is returned.
+      required:
+        - object
+        - session_id
+        - accepted
+        - suspect
+        - rejected
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: location_sample_batch
+        session_id:
+          x-tubebe-class: C2
+          type: string
+        accepted:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: Stored, suspect ones included.
+        suspect:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: 'Stored but marked suspect (an implied speed above 200 km/h): never shown in a view.'
+        rejected:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: object
+            required:
+              - index
+              - reason
+            properties:
+              index:
+                x-tubebe-class: C2
+                type: integer
+                minimum: 0
+                description: The sample's position in samples.
+              reason:
+                x-tubebe-class: C2
+                type: string
+                enum:
+                  - before_session
+                  - in_the_future
+                  - accuracy_too_low
+                  - too_frequent
+                description: 'before_session: before the session started; in_the_future: more than 2 minutes ahead of Tubebe''s clock; accuracy_too_low: worse than 1,000 m; too_frequent: less than 10 seconds after the previous accepted sample.'
+    TrackingSharingUpdate:
+      type: object
+      additionalProperties: false
+      required:
+        - sharing
+      properties:
+        sharing:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - 'on'
+            - 'off'
+          description: off ends the open session (sharing_off) and hides positions at once; on lifts the shipment's switch (the organisation's setting applies).
+    TrackingSharing:
+      type: object
+      required:
+        - object
+        - shipment_id
+        - sharing
+        - organization_sharing
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: tracking_sharing
+        shipment_id:
+          x-tubebe-class: C2
+          type: string
+        sharing:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - 'on'
+            - 'off'
+        organization_sharing:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - 'on'
+            - 'off'
+        ended_session_id:
+          x-tubebe-class: C2
+          type: string
+          description: The session switching off ended.
+    TrackingSettings:
+      type: object
+      description: The carrier's live tracking switch and its confirmation that its drivers were given the driver notice.
+      required:
+        - object
+        - organization_id
+        - live_tracking
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: tracking_settings
+        organization_id:
+          x-tubebe-class: C2
+          type: string
+        live_tracking:
+          x-tubebe-class: C2
+          type: boolean
+        driver_notice_version:
+          x-tubebe-class: C2
+          type: string
+        driver_notice_confirmed_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        driver_notice_confirmed_by:
+          x-tubebe-class: C2
+          type: string
+          description: The administrator's membership.
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        ended_sessions:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: 'Switching off: the open sessions it ended (sharing_off).'
+    TrackingSettingsUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        live_tracking:
+          x-tubebe-class: C2
+          type: boolean
+          description: true needs driver_notice_version in the same request (422 tracking_notice_required).
+        driver_notice_version:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,40}$
+          description: The version of the Tubebe driver notice you confirm you gave your drivers; recorded with who confirmed and when.
     File:
       type: object
       required:

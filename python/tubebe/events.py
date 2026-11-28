@@ -61,6 +61,7 @@ from .models import (
     StockReservation,
     TraceEvent,
     TraceabilityProfile,
+    TrackingSession,
     TradingTerms,
     Verification,
 )
@@ -452,6 +453,20 @@ class ShipmentDriverUnassignedEvent(TubebeEvent[Shipment]):
     """shipment.driver_unassigned: POST /shipments/{id}/assign-driver with member_id null"""
 
     type: Literal["shipment.driver_unassigned"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class ShipmentTrackingStartedEvent(TubebeEvent[TrackingSession]):
+    """shipment.tracking_started: POST /shipments/{id}/tracking-session (the assigned driver's Start delivery)"""
+
+    type: Literal["shipment.tracking_started"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class ShipmentTrackingEndedEvent(TubebeEvent[TrackingSession]):
+    """shipment.tracking_ended: a live tracking session ends: proof of delivery (delivered, failed), Stop (stopped), cancellation (cancelled), the carrier switching sharing off (sharing_off) or 12 hours after it started (expired); data.object.end_reason says which"""
+
+    type: Literal["shipment.tracking_ended"]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1189,6 +1204,8 @@ WebhookEvent = Union[
     ShipmentCancelledEvent,
     ShipmentDriverAssignedEvent,
     ShipmentDriverUnassignedEvent,
+    ShipmentTrackingStartedEvent,
+    ShipmentTrackingEndedEvent,
     DeliveryCompletedEvent,
     DeliveryFailedEvent,
     InvoiceCreatedEvent,
@@ -1346,6 +1363,8 @@ EVENT_TYPES: tuple[str, ...] = (
     "shipment.cancelled",
     "shipment.driver_assigned",
     "shipment.driver_unassigned",
+    "shipment.tracking_started",
+    "shipment.tracking_ended",
     "delivery.completed",
     "delivery.failed",
     "invoice.created",
@@ -1502,6 +1521,8 @@ EVENTS: dict[str, EventSpec] = {
     "shipment.cancelled": EventSpec(ShipmentCancelledEvent, Shipment.from_dict, 1),
     "shipment.driver_assigned": EventSpec(ShipmentDriverAssignedEvent, Shipment.from_dict, 1),
     "shipment.driver_unassigned": EventSpec(ShipmentDriverUnassignedEvent, Shipment.from_dict, 1),
+    "shipment.tracking_started": EventSpec(ShipmentTrackingStartedEvent, TrackingSession.from_dict, 1),
+    "shipment.tracking_ended": EventSpec(ShipmentTrackingEndedEvent, TrackingSession.from_dict, 1),
     "delivery.completed": EventSpec(DeliveryCompletedEvent, Delivery.from_dict, 1),
     "delivery.failed": EventSpec(DeliveryFailedEvent, Delivery.from_dict, 1),
     "invoice.created": EventSpec(InvoiceCreatedEvent, Invoice.from_dict, 1),
@@ -1665,6 +1686,8 @@ __all__ = [
     "ShipmentCancelledEvent",
     "ShipmentDriverAssignedEvent",
     "ShipmentDriverUnassignedEvent",
+    "ShipmentTrackingStartedEvent",
+    "ShipmentTrackingEndedEvent",
     "DeliveryCompletedEvent",
     "DeliveryFailedEvent",
     "InvoiceCreatedEvent",
