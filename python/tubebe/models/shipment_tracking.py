@@ -16,6 +16,10 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from typing_extensions import Self
 
+from ..models.shipment_tracking_eta_basis import (
+    ShipmentTrackingEtaBasis,
+    check_shipment_tracking_eta_basis,
+)
 from ..models.shipment_tracking_freshness import (
     ShipmentTrackingFreshness,
     check_shipment_tracking_freshness,
@@ -77,15 +81,28 @@ class ShipmentTracking:
     cancellation (cancelled), the carrier switching sharing off (sharing_off) or 12 hours after it started
     (expired). """
     eta: TrackingETA | Unset = UNSET
-    """ An arrival estimate, labelled as one. live is recomputed on every read from the position (straight-line
-    distance × 1.3 at the recent speed clamped to 15-60 km/h, 25 km/h without one; ±25 %, at least ±10 minutes);
-    carrier is the shipment's own estimate. No traffic or machine-learning claim. """
+    """ An arrival estimate, labelled as one. live is recomputed on every read from the position, the tracking
+    view's eta_basis says how (road_route, the road route's duration from Tubebe's own routing service scaled by the
+    driver's observed progress, ±15 % and at least ±7 minutes; straight_line, the straight-line distance × 1.3 at
+    the recent speed clamped to 15-60 km/h, 25 km/h without one, ±25 % and at least ±10 minutes, used whenever the
+    road route is unavailable); carrier is the shipment's own estimate. No traffic or machine-learning claim. """
+    eta_basis: ShipmentTrackingEtaBasis | Unset = UNSET
+    """ How eta was worked out, present with eta: road_route (from the position along the road route of Tubebe's own
+    routing service, scaled by the driver's observed progress; window ±15 %, at least ±7 minutes), straight_line
+    (from the position by the straight-line rule, whenever the road route is unavailable; window ±25 %, at least ±10
+    minutes) or carrier (the shipment's own estimate, eta.basis carrier). The consignee's approach window uses the
+    road distance and estimate with road_route. """
     last_updated_at: datetime.datetime | Unset = UNSET
     """ The latest plausible sample's time. """
     last_update_age_seconds: int | Unset = UNSET
     position: TrackingPosition | Unset = UNSET
     """ The driver's latest plausible position, shown only as the visibility policy allows. A driver's position is
     sensitive personal data. """
+    remaining_distance_m: int | Unset = UNSET
+    """ The road distance in metres from position to the destination (eta_basis road_route). Position-derived, so
+    first party only like position: present only beside a position (Tubebe's own clients, as the visibility policy
+    allows), never to a third-party app, API key, connector or AI agent. Sensitive personal data: never store, log
+    or forward it. """
     position_withheld_reason: ShipmentTrackingPositionWithheldReason | Unset = UNSET
     """ Why this caller never sees a position, whatever the policy: third_party_client, the credential is not one of
     Tubebe's own clients (live position is first party only in v1). Absent for Tubebe's own clients. """
@@ -117,6 +134,10 @@ class ShipmentTracking:
         if not isinstance(self.eta, Unset):
             eta = self.eta.to_dict()
 
+        eta_basis: str | Unset = UNSET
+        if not isinstance(self.eta_basis, Unset):
+            eta_basis = self.eta_basis
+
         last_updated_at: str | Unset = UNSET
         if not isinstance(self.last_updated_at, Unset):
             last_updated_at = self.last_updated_at.isoformat()
@@ -126,6 +147,8 @@ class ShipmentTracking:
         position: dict[str, Any] | Unset = UNSET
         if not isinstance(self.position, Unset):
             position = self.position.to_dict()
+
+        remaining_distance_m = self.remaining_distance_m
 
         position_withheld_reason: str | Unset = UNSET
         if not isinstance(self.position_withheld_reason, Unset):
@@ -148,12 +171,16 @@ class ShipmentTracking:
             field_dict["session"] = session
         if eta is not UNSET:
             field_dict["eta"] = eta
+        if eta_basis is not UNSET:
+            field_dict["eta_basis"] = eta_basis
         if last_updated_at is not UNSET:
             field_dict["last_updated_at"] = last_updated_at
         if last_update_age_seconds is not UNSET:
             field_dict["last_update_age_seconds"] = last_update_age_seconds
         if position is not UNSET:
             field_dict["position"] = position
+        if remaining_distance_m is not UNSET:
+            field_dict["remaining_distance_m"] = remaining_distance_m
         if position_withheld_reason is not UNSET:
             field_dict["position_withheld_reason"] = position_withheld_reason
 
@@ -204,6 +231,13 @@ class ShipmentTracking:
         else:
             eta = TrackingETA.from_dict(_eta)
 
+        _eta_basis = d.pop("eta_basis", UNSET)
+        eta_basis: ShipmentTrackingEtaBasis | Unset
+        if isinstance(_eta_basis, Unset):
+            eta_basis = UNSET
+        else:
+            eta_basis = check_shipment_tracking_eta_basis(_eta_basis)
+
         _last_updated_at = d.pop("last_updated_at", UNSET)
         last_updated_at: datetime.datetime | Unset
         if isinstance(_last_updated_at, Unset):
@@ -219,6 +253,8 @@ class ShipmentTracking:
             position = UNSET
         else:
             position = TrackingPosition.from_dict(_position)
+
+        remaining_distance_m = d.pop("remaining_distance_m", UNSET)
 
         _position_withheld_reason = d.pop("position_withheld_reason", UNSET)
         position_withheld_reason: ShipmentTrackingPositionWithheldReason | Unset
@@ -239,9 +275,11 @@ class ShipmentTracking:
             precision=precision,
             session=session,
             eta=eta,
+            eta_basis=eta_basis,
             last_updated_at=last_updated_at,
             last_update_age_seconds=last_update_age_seconds,
             position=position,
+            remaining_distance_m=remaining_distance_m,
             position_withheld_reason=position_withheld_reason,
         )
 

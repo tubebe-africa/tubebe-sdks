@@ -7129,7 +7129,7 @@ export interface components {
             /** Format: date-time */
             estimated_arrival_at?: string;
         };
-        /** @description An arrival estimate, labelled as one. live is recomputed on every read from the position (straight-line distance × 1.3 at the recent speed clamped to 15-60 km/h, 25 km/h without one; ±25 %, at least ±10 minutes); carrier is the shipment's own estimate. No traffic or machine-learning claim. */
+        /** @description An arrival estimate, labelled as one. live is recomputed on every read from the position, the tracking view's eta_basis says how (road_route, the road route's duration from Tubebe's own routing service scaled by the driver's observed progress, ±15 % and at least ±7 minutes; straight_line, the straight-line distance × 1.3 at the recent speed clamped to 15-60 km/h, 25 km/h without one, ±25 % and at least ±10 minutes, used whenever the road route is unavailable); carrier is the shipment's own estimate. No traffic or machine-learning claim. */
         TrackingETA: {
             /** Format: date-time */
             earliest: string;
@@ -7168,6 +7168,11 @@ export interface components {
             milestones: components["schemas"]["TrackingMilestone"][];
             eta?: components["schemas"]["TrackingETA"];
             /**
+             * @description How eta was worked out, present with eta: road_route (from the position along the road route of Tubebe's own routing service, scaled by the driver's observed progress; window ±15 %, at least ±7 minutes), straight_line (from the position by the straight-line rule, whenever the road route is unavailable; window ±25 %, at least ±10 minutes) or carrier (the shipment's own estimate, eta.basis carrier). The consignee's approach window uses the road distance and estimate with road_route.
+             * @enum {string}
+             */
+            eta_basis?: "road_route" | "straight_line" | "carrier";
+            /**
              * Format: date-time
              * @description The latest plausible sample's time.
              */
@@ -7181,6 +7186,8 @@ export interface components {
             /** @enum {string} */
             precision: "precise" | "none";
             position?: components["schemas"]["TrackingPosition"];
+            /** @description The road distance in metres from position to the destination (eta_basis road_route). Position-derived, so first party only like position: present only beside a position (Tubebe's own clients, as the visibility policy allows), never to a third-party app, API key, connector or AI agent. Sensitive personal data: never store, log or forward it. */
+            remaining_distance_m?: number;
             /**
              * @description Why this caller never sees a position, whatever the policy: third_party_client, the credential is not one of Tubebe's own clients (live position is first party only in v1). Absent for Tubebe's own clients.
              * @enum {string}

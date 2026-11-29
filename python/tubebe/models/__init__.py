@@ -1273,6 +1273,7 @@ from .shipment_line import ShipmentLine
 from .shipment_list import ShipmentList
 from .shipment_status import ShipmentStatus
 from .shipment_tracking import ShipmentTracking
+from .shipment_tracking_eta_basis import ShipmentTrackingEtaBasis
 from .shipment_tracking_freshness import ShipmentTrackingFreshness
 from .shipment_tracking_position_withheld_reason import (
     ShipmentTrackingPositionWithheldReason,
@@ -2541,6 +2542,7 @@ __all__ = (
     "ShipmentList",
     "ShipmentStatus",
     "ShipmentTracking",
+    "ShipmentTrackingEtaBasis",
     "ShipmentTrackingFreshness",
     "ShipmentTrackingPositionWithheldReason",
     "ShipmentTrackingPrecision",

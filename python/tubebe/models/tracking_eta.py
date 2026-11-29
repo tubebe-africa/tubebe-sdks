@@ -17,9 +17,11 @@ T = TypeVar("T", bound="TrackingETA")
 
 @_attrs_define
 class TrackingETA:
-    """An arrival estimate, labelled as one. live is recomputed on every read from the position (straight-line distance ×
-    1.3 at the recent speed clamped to 15-60 km/h, 25 km/h without one; ±25 %, at least ±10 minutes); carrier is the
-    shipment's own estimate. No traffic or machine-learning claim.
+    """An arrival estimate, labelled as one. live is recomputed on every read from the position, the tracking view's
+    eta_basis says how (road_route, the road route's duration from Tubebe's own routing service scaled by the driver's
+    observed progress, ±15 % and at least ±7 minutes; straight_line, the straight-line distance × 1.3 at the recent
+    speed clamped to 15-60 km/h, 25 km/h without one, ±25 % and at least ±10 minutes, used whenever the road route is
+    unavailable); carrier is the shipment's own estimate. No traffic or machine-learning claim.
 
     """
 
