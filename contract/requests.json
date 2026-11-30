@@ -1811,6 +1811,410 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "getRateCardTemplate",
+   "method": "GET",
+   "path": "/rate-card-template",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listRateCards",
+   "method": "GET",
+   "path": "/rate-cards",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {
+     "status": "active",
+     "vehicle_type": "motorbike",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createRateCard",
+   "method": "POST",
+   "path": "/rate-cards",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "name": "sample",
+    "vehicle_type": "motorbike",
+    "rules": {
+     "currency": "KES",
+     "base_fee": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "per_km": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "per_minute": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "minimum_charge": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "weight_bands": [
+      {
+       "up_to_kg": "50",
+       "fee": {
+        "amount": "1250.00",
+        "currency": "KES"
+       }
+      }
+     ],
+     "weight_above": {
+      "threshold_kg": "50",
+      "per_kg": {
+       "amount": "1250.00",
+       "currency": "KES"
+      }
+     },
+     "volume_bands": [
+      {
+       "up_to_m3": "50",
+       "fee": {
+        "amount": "1250.00",
+        "currency": "KES"
+       }
+      }
+     ],
+     "volume_above": {
+      "threshold_m3": "50",
+      "per_m3": {
+       "amount": "1250.00",
+       "currency": "KES"
+      }
+     },
+     "extra_drop_fee": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "waiting": {
+      "free_minutes": 1,
+      "block_minutes": 1,
+      "block_fee": {
+       "amount": "1250.00",
+       "currency": "KES"
+      }
+     },
+     "night_surcharge": {
+      "percent": "10",
+      "start": "22:00",
+      "end": "06:00"
+     },
+     "weekend_surcharge_percent": "10",
+     "fuel_adjustment": {
+      "percent": "5.5",
+      "effective_from": "2026-10-01"
+     },
+     "rounding": {
+      "increment": "0.01",
+      "mode": "half_away_from_zero"
+     },
+     "time_zone": "Africa/Nairobi"
+    },
+    "notes": "sample"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getRateCard",
+   "method": "GET",
+   "path": "/rate-cards/{rate_card_id}",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "rate_card_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "updateRateCard",
+   "method": "PATCH",
+   "path": "/rate-cards/{rate_card_id}",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "rate_card_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "name": "sample",
+    "status": "active"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listRateCardVersions",
+   "method": "GET",
+   "path": "/rate-cards/{rate_card_id}/versions",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "rate_card_id": "sample"
+    },
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createRateCardVersion",
+   "method": "POST",
+   "path": "/rate-cards/{rate_card_id}/versions",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "rate_card_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "based_on_version": 1,
+    "rules": {
+     "currency": "KES",
+     "base_fee": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "per_km": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "per_minute": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "minimum_charge": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "weight_bands": [
+      {
+       "up_to_kg": "50",
+       "fee": {
+        "amount": "1250.00",
+        "currency": "KES"
+       }
+      }
+     ],
+     "weight_above": {
+      "threshold_kg": "50",
+      "per_kg": {
+       "amount": "1250.00",
+       "currency": "KES"
+      }
+     },
+     "volume_bands": [
+      {
+       "up_to_m3": "50",
+       "fee": {
+        "amount": "1250.00",
+        "currency": "KES"
+       }
+      }
+     ],
+     "volume_above": {
+      "threshold_m3": "50",
+      "per_m3": {
+       "amount": "1250.00",
+       "currency": "KES"
+      }
+     },
+     "extra_drop_fee": {
+      "amount": "1250.00",
+      "currency": "KES"
+     },
+     "waiting": {
+      "free_minutes": 1,
+      "block_minutes": 1,
+      "block_fee": {
+       "amount": "1250.00",
+       "currency": "KES"
+      }
+     },
+     "night_surcharge": {
+      "percent": "10",
+      "start": "22:00",
+      "end": "06:00"
+     },
+     "weekend_surcharge_percent": "10",
+     "fuel_adjustment": {
+      "percent": "5.5",
+      "effective_from": "2026-10-01"
+     },
+     "rounding": {
+      "increment": "0.01",
+      "mode": "half_away_from_zero"
+     },
+     "time_zone": "Africa/Nairobi"
+    },
+    "notes": "sample"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getRateCardVersion",
+   "method": "GET",
+   "path": "/rate-cards/{rate_card_id}/versions/{version}",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "rate_card_id": "sample",
+     "version": 1
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listDeliveryPriceCalculations",
+   "method": "GET",
+   "path": "/delivery-price-calculations",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {
+     "rate_card_id": "sample",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createDeliveryPriceCalculation",
+   "method": "POST",
+   "path": "/delivery-price-calculations",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "rate_card_id": "rtc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "vehicle_type": "motorbike",
+    "origin": {
+     "location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "lat": 1,
+     "lng": 1
+    },
+    "destination": {
+     "location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "lat": 1,
+     "lng": 1
+    },
+    "weight_kg": "120.5",
+    "volume_m3": "2.5",
+    "drops": 1,
+    "waiting_minutes": 1,
+    "pickup_at": "2026-10-01T08:30:00Z"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getDeliveryPriceCalculation",
+   "method": "GET",
+   "path": "/delivery-price-calculations/{calculation_id}",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "calculation_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listInvoices",
    "method": "GET",
    "path": "/invoices",

@@ -993,6 +993,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/rate-card-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An empty rate card to start from (every rate empty)
+         * @description Tubebe never suggests a rate: the template has the structure only (vehicle types, components, rounding options) and no value. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        get: operations["getRateCardTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rate-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your rate cards (your organisation's only)
+         * @description In ID order, oldest first. Only your organisation's cards: no other organisation's rates are ever listed or compared. Behind flow_carrier_rate_cards (404 as an unknown path while off).
+         */
+        get: operations["listRateCards"];
+        put?: never;
+        /**
+         * Create a rate card for a vehicle type (version 1)
+         * @description One active card per vehicle type (409 `vehicle_type_taken`): change an existing card by adding a version, or archive it first. Every rate is yours; a component you leave null (or an empty band list) is not charged. Admin and Dispatch roles. Behind flow_carrier_rate_cards (404 as an unknown path while off).
+         */
+        post: operations["createRateCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rate-cards/{rate_card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One of your rate cards, at its current version
+         * @description Another organisation's card is not found (404). Behind flow_carrier_rate_cards.
+         */
+        get: operations["getRateCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Rename, archive or reactivate a rate card
+         * @description The rules change only by a new version (POST /rate-cards/{rate_card_id}/versions). Reactivating a card while another card for its vehicle type is active answers 409 `vehicle_type_taken`. Behind flow_carrier_rate_cards.
+         */
+        patch: operations["updateRateCard"];
+        trace?: never;
+    };
+    "/rate-cards/{rate_card_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A rate card's versions, newest first
+         * @description Past versions are read-only. Behind flow_carrier_rate_cards.
+         */
+        get: operations["listRateCardVersions"];
+        put?: never;
+        /**
+         * Change a rate card's rules (a new version)
+         * @description The new version becomes current; earlier calculations keep the version they used. based_on_version must be the card's current version (409 `rate_card_changed` otherwise: read the card again). An archived card answers 409 `invalid_state`. Admin and Dispatch roles. Behind flow_carrier_rate_cards.
+         */
+        post: operations["createRateCardVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rate-cards/{rate_card_id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One version of a rate card (read-only)
+         * @description Behind flow_carrier_rate_cards.
+         */
+        get: operations["getRateCardVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/delivery-price-calculations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your delivery price calculations, newest first (your own audit)
+         * @description Only your organisation's calculations. Behind flow_carrier_rate_cards.
+         */
+        get: operations["listDeliveryPriceCalculations"];
+        put?: never;
+        /**
+         * Price a delivery with your own rate card
+         * @description Uses the current version of the card named (rate_card_id) or of your active card for vehicle_type. Origin and destination are each a location you can see that has coordinates, or a coordinate pair of your own. Distance and driving time come from the routing service (distance_basis road) or, without it or when it does not answer in 800 ms, the straight-line estimate (great-circle distance × 1.3 at 25 km/h; distance_basis straight_line, with fallback_reason). Each line of the breakdown states its rule; VAT at 16 % is added only when your organisation is VAT-registered. The calculation is recorded for your own audit (who, when, the inputs, the card version and the result) and is never shown to anyone else. A load the card cannot price (above its highest band with no per-kg or per-m³ rate) answers 422. Behind flow_carrier_rate_cards.
+         */
+        post: operations["createDeliveryPriceCalculation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/delivery-price-calculations/{calculation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One of your delivery price calculations, exactly as calculated
+         * @description Behind flow_carrier_rate_cards.
+         */
+        get: operations["getDeliveryPriceCalculation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invoices": {
         parameters: {
             query?: never;
@@ -7402,6 +7558,282 @@ export interface components {
             notes?: string;
             /** @description Where the goods were received, when not at the shipment's destination: one of the consignee's locations. The geofence is checked against it. */
             receiver_location_id?: string;
+        };
+        /**
+         * @description The vehicle a rate card is for. Clients must tolerate new values.
+         * @enum {string}
+         */
+        VehicleType: "motorbike" | "car" | "van" | "pickup" | "truck_3t" | "truck_7t" | "truck_10t_plus" | "reefer";
+        /** @description The template's rules, every rate empty. */
+        RateCardTemplateRules: {
+            /** @constant */
+            currency?: "KES";
+            base_fee?: null;
+            per_km?: null;
+            per_minute?: null;
+            minimum_charge?: null;
+            weight_bands?: unknown[];
+            weight_above?: null;
+            volume_bands?: unknown[];
+            volume_above?: null;
+            extra_drop_fee?: null;
+            waiting?: null;
+            night_surcharge?: null;
+            weekend_surcharge_percent?: null;
+            fuel_adjustment?: null;
+            rounding?: null;
+            time_zone?: string;
+        };
+        /** @description An empty rate card. Tubebe never suggests, seeds or compares a rate; every value is the carrier's own. */
+        RateCardTemplate: {
+            /** @constant */
+            object: "rate_card_template";
+            vehicle_types: components["schemas"]["VehicleType"][];
+            rules: components["schemas"]["RateCardTemplateRules"];
+            rounding_increments?: string[];
+            rounding_modes?: string[];
+            note?: string;
+        };
+        WeightBand: {
+            /** @description The band covers loads up to and including this weight, in kg. Bands strictly increase. */
+            up_to_kg: string;
+            fee: components["schemas"]["Money"];
+        };
+        /** @description A rate per kg on the part of the load above the threshold (charged on top of the band fee, if any). */
+        WeightAbove: {
+            threshold_kg: string;
+            per_kg: components["schemas"]["Money"];
+        };
+        VolumeBand: {
+            /** @description The band covers loads up to and including this volume, in m³. Bands strictly increase. */
+            up_to_m3: string;
+            fee: components["schemas"]["Money"];
+        };
+        /** @description A rate per m³ on the part of the load above the threshold (charged on top of the band fee, if any). */
+        VolumeAbove: {
+            threshold_m3: string;
+            per_m3: components["schemas"]["Money"];
+        };
+        /** @description Waiting time is charged per started block after the free minutes. */
+        Waiting: {
+            free_minutes: number;
+            block_minutes: number;
+            block_fee: components["schemas"]["Money"];
+        };
+        /** @description A percent of the charge when the pickup's local time is in the window [start, end); the window may cross midnight. */
+        NightSurcharge: {
+            /** @description 0 to 100. */
+            percent: string;
+            /** @example 22:00 */
+            start: string;
+            /** @example 06:00 */
+            end: string;
+        };
+        /** @description A percent of the charge (negative lowers it), from its effective date (the pickup's local date). */
+        FuelAdjustment: {
+            /** @description -50 to 100. */
+            percent: string;
+            /** Format: date */
+            effective_from?: string | null;
+        };
+        /** @description The subtotal (before VAT) is rounded to a multiple of the increment, in KES. */
+        Rounding: {
+            /** @enum {string} */
+            increment: "0.01" | "1" | "5" | "10" | "50" | "100";
+            /** @enum {string} */
+            mode: "half_away_from_zero" | "up";
+        };
+        /** @description The rules of one rate card version, all set by the carrier. Every amount is in KES with at most two decimals and never negative. A component that is null (or an empty band list) is not charged. Prices are VAT exclusive: VAT at the standard rate is added only when the carrier is VAT-registered. */
+        RateCardRules: {
+            /** @constant */
+            currency?: "KES";
+            base_fee: components["schemas"]["Money"];
+            per_km: components["schemas"]["Money"];
+            /** @description Per minute of the estimated driving time. */
+            per_minute?: components["schemas"]["Money"] | null;
+            minimum_charge: components["schemas"]["Money"];
+            weight_bands?: components["schemas"]["WeightBand"][];
+            weight_above?: components["schemas"]["WeightAbove"] | null;
+            volume_bands?: components["schemas"]["VolumeBand"][];
+            volume_above?: components["schemas"]["VolumeAbove"] | null;
+            /** @description Per drop after the first. */
+            extra_drop_fee?: components["schemas"]["Money"] | null;
+            waiting?: components["schemas"]["Waiting"] | null;
+            night_surcharge?: components["schemas"]["NightSurcharge"] | null;
+            /** @description A percent of the charge when the pickup is on a Saturday or Sunday (local time), 0 to 100. */
+            weekend_surcharge_percent?: string | null;
+            fuel_adjustment?: components["schemas"]["FuelAdjustment"] | null;
+            rounding: components["schemas"]["Rounding"];
+            /**
+             * @description IANA time zone of the night and weekend rules. Default Africa/Nairobi.
+             * @example Africa/Nairobi
+             */
+            time_zone?: string;
+        };
+        /** @description One of your rate cards, at its current version. Only your organisation can read it. */
+        RateCard: {
+            id: string;
+            /** @constant */
+            object: "rate_card";
+            organization_id: string;
+            name: string;
+            vehicle_type: components["schemas"]["VehicleType"];
+            /**
+             * @description One active card per vehicle type.
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /** @description The current version; a change of the rules is a new version. */
+            version: number;
+            version_id: string;
+            rules: components["schemas"]["RateCardRules"];
+            /** @description The current version's notes. */
+            notes?: string | null;
+            /** @description Whether your organisation is VAT-registered (its organisation record): the calculator adds VAT only then. */
+            readonly vat_registered: boolean;
+            /** @description The membership of the person who made the current version, or client:<id> for a machine client. */
+            version_created_by?: string;
+            /** Format: date-time */
+            version_created_at?: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        RateCardList: {
+            data: components["schemas"]["RateCard"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        RateCardCreate: {
+            name: string;
+            vehicle_type: components["schemas"]["VehicleType"];
+            rules: components["schemas"]["RateCardRules"];
+            notes?: string;
+        };
+        /** @description The name and the status only; the rules change by a new version. */
+        RateCardUpdate: {
+            name?: string;
+            /** @enum {string} */
+            status?: "active" | "archived";
+        };
+        /** @description A version of a rate card; past versions are read-only. */
+        RateCardVersion: {
+            id: string;
+            /** @constant */
+            object: "rate_card_version";
+            rate_card_id: string;
+            version: number;
+            current: boolean;
+            rules: components["schemas"]["RateCardRules"];
+            notes?: string | null;
+            created_by: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        RateCardVersionList: {
+            data: components["schemas"]["RateCardVersion"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        RateCardVersionCreate: {
+            /** @description The card's current version you based the change on; another one answers 409 rate_card_changed. */
+            based_on_version: number;
+            rules: components["schemas"]["RateCardRules"];
+            notes?: string;
+        };
+        /** @description One of the locations you can see (with coordinates), or a coordinate pair of your own. */
+        Place: {
+            location_id?: string;
+            lat?: number;
+            lng?: number;
+        };
+        DeliveryPriceInputs: {
+            origin: components["schemas"]["Place"];
+            destination: components["schemas"]["Place"];
+            weight_kg?: string | null;
+            volume_m3?: string | null;
+            drops: number;
+            waiting_minutes: number;
+            /** Format: date-time */
+            pickup_at: string;
+        };
+        DeliveryRoute: {
+            distance_m: number;
+            distance_km: string;
+            /** @description Estimated driving time in seconds. */
+            duration_s: number;
+            /**
+             * @description road: the fastest driving route of the routing service. straight_line: the great-circle distance times 1.3, at 25 km/h (the default, and the fallback when the routing service is not available).
+             * @enum {string}
+             */
+            distance_basis: "road" | "straight_line";
+            /** @description Set when road routing failed and the straight-line estimate was used instead. */
+            fallback_reason?: string | null;
+        };
+        DeliveryPriceLine: {
+            /**
+             * @description Clients must tolerate new values.
+             * @enum {string}
+             */
+            component: "base_fee" | "distance" | "time" | "weight" | "weight_above_threshold" | "volume" | "volume_above_threshold" | "extra_drops" | "waiting" | "minimum_charge" | "night_surcharge" | "weekend_surcharge" | "fuel_adjustment" | "rounding";
+            /** @description How the line was worked out, from your card, in words. */
+            rule: string;
+            amount: components["schemas"]["Money"];
+        };
+        DeliveryPriceVAT: {
+            registered: boolean;
+            /** @example 16 */
+            rate_percent: string | null;
+            amount: components["schemas"]["Money"];
+        };
+        /** @description Your price for one delivery from your own rate card, recorded for your own audit (who, when, the inputs, the card version and the result). Only your organisation can read it. */
+        DeliveryPriceCalculation: {
+            id: string;
+            /** @constant */
+            object: "delivery_price_calculation";
+            organization_id: string;
+            rate_card_id: string;
+            rate_card_version: number;
+            rate_card_version_id: string;
+            vehicle_type: components["schemas"]["VehicleType"];
+            inputs: components["schemas"]["DeliveryPriceInputs"];
+            route: components["schemas"]["DeliveryRoute"];
+            /** @description In the pricing order; see the calculator guide. */
+            lines: components["schemas"]["DeliveryPriceLine"][];
+            /** @description Your price before VAT. */
+            subtotal: components["schemas"]["Money"];
+            vat: components["schemas"]["DeliveryPriceVAT"];
+            total: components["schemas"]["Money"];
+            /** @description The membership of the person who calculated, or client:<id> for a machine client. */
+            calculated_by: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        DeliveryPriceCalculationList: {
+            data: components["schemas"]["DeliveryPriceCalculation"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        /** @description Name the card (rate_card_id) or the vehicle type (your active card for it), not both. */
+        DeliveryPriceCalculationCreate: {
+            rate_card_id?: string;
+            vehicle_type?: components["schemas"]["VehicleType"];
+            origin: components["schemas"]["Place"];
+            destination: components["schemas"]["Place"];
+            /** @description Required when the card prices weight. */
+            weight_kg?: string;
+            /** @description Required when the card prices volume. */
+            volume_m3?: string;
+            /** @default 1 */
+            drops?: number;
+            /** @default 0 */
+            waiting_minutes?: number;
+            /**
+             * Format: date-time
+             * @description For the night and weekend rules and the fuel adjustment's date; default now.
+             */
+            pickup_at?: string;
         };
         /** @description The seller's account to pay into (ISO 20022 CdtrAcct). */
         PayeeAccount: {
@@ -17367,6 +17799,447 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Delivery"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRateCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The template. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listRateCards: {
+        parameters: {
+            query?: {
+                status?: "active" | "archived";
+                vehicle_type?: components["schemas"]["VehicleType"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of rate cards. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createRateCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardCreate"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRateCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rate card. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateRateCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardUpdate"];
+            };
+        };
+        responses: {
+            /** @description The rate card as it now stands. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listRateCardVersions: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of versions. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardVersionList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createRateCardVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardVersionCreate"];
+            };
+        };
+        responses: {
+            /** @description The new version. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardVersion"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRateCardVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                rate_card_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The version. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardVersion"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listDeliveryPriceCalculations: {
+        parameters: {
+            query?: {
+                rate_card_id?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of calculations. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryPriceCalculationList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createDeliveryPriceCalculation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryPriceCalculationCreate"];
+            };
+        };
+        responses: {
+            /** @description The price, recorded. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryPriceCalculation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getDeliveryPriceCalculation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                calculation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The calculation. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryPriceCalculation"];
                 };
             };
             400: components["responses"]["BadRequest"];

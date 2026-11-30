@@ -3818,6 +3818,617 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /rate-card-template:
+    get:
+      operationId: getRateCardTemplate
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: An empty rate card to start from (every rate empty)
+      description: 'Tubebe never suggests a rate: the template has the structure only (vehicle types, components, rounding options) and no value. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The template.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /rate-cards:
+    get:
+      operationId: listRateCards
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: Your rate cards (your organisation's only)
+      description: 'In ID order, oldest first. Only your organisation''s cards: no other organisation''s rates are ever listed or compared. Behind flow_carrier_rate_cards (404 as an unknown path while off).'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: status
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+            enum:
+              - active
+              - archived
+        - name: vehicle_type
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            $ref: '#/components/schemas/VehicleType'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of rate cards.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCardList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createRateCard
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Create a rate card for a vehicle type (version 1)
+      description: 'One active card per vehicle type (409 `vehicle_type_taken`): change an existing card by adding a version, or archive it first. Every rate is yours; a component you leave null (or an empty band list) is not charged. Admin and Dispatch roles. Behind flow_carrier_rate_cards (404 as an unknown path while off).'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateCardCreate'
+      responses:
+        '201':
+          description: Created.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /rate-cards/{rate_card_id}:
+    get:
+      operationId: getRateCard
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: One of your rate cards, at its current version
+      description: Another organisation's card is not found (404). Behind flow_carrier_rate_cards.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: rate_card_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The rate card.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      operationId: updateRateCard
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Rename, archive or reactivate a rate card
+      description: The rules change only by a new version (POST /rate-cards/{rate_card_id}/versions). Reactivating a card while another card for its vehicle type is active answers 409 `vehicle_type_taken`. Behind flow_carrier_rate_cards.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - name: rate_card_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateCardUpdate'
+      responses:
+        '200':
+          description: The rate card as it now stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /rate-cards/{rate_card_id}/versions:
+    get:
+      operationId: listRateCardVersions
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: A rate card's versions, newest first
+      description: Past versions are read-only. Behind flow_carrier_rate_cards.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: rate_card_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of versions.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCardVersionList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createRateCardVersion
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Change a rate card's rules (a new version)
+      description: 'The new version becomes current; earlier calculations keep the version they used. based_on_version must be the card''s current version (409 `rate_card_changed` otherwise: read the card again). An archived card answers 409 `invalid_state`. Admin and Dispatch roles. Behind flow_carrier_rate_cards.'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - name: rate_card_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateCardVersionCreate'
+      responses:
+        '201':
+          description: The new version.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCardVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /rate-cards/{rate_card_id}/versions/{version}:
+    get:
+      operationId: getRateCardVersion
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: One version of a rate card (read-only)
+      description: Behind flow_carrier_rate_cards.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: rate_card_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The version.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCardVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /delivery-price-calculations:
+    get:
+      operationId: listDeliveryPriceCalculations
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: Your delivery price calculations, newest first (your own audit)
+      description: Only your organisation's calculations. Behind flow_carrier_rate_cards.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: rate_card_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of calculations.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPriceCalculationList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createDeliveryPriceCalculation
+      x-tubebe-action-class: a1
+      x-tubebe-ai: not_available
+      summary: Price a delivery with your own rate card
+      description: Uses the current version of the card named (rate_card_id) or of your active card for vehicle_type. Origin and destination are each a location you can see that has coordinates, or a coordinate pair of your own. Distance and driving time come from the routing service (distance_basis road) or, without it or when it does not answer in 800 ms, the straight-line estimate (great-circle distance × 1.3 at 25 km/h; distance_basis straight_line, with fallback_reason). Each line of the breakdown states its rule; VAT at 16 % is added only when your organisation is VAT-registered. The calculation is recorded for your own audit (who, when, the inputs, the card version and the result) and is never shown to anyone else. A load the card cannot price (above its highest band with no per-kg or per-m³ rate) answers 422. Behind flow_carrier_rate_cards.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryPriceCalculationCreate'
+      responses:
+        '201':
+          description: The price, recorded.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPriceCalculation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /delivery-price-calculations/{calculation_id}:
+    get:
+      operationId: getDeliveryPriceCalculation
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: One of your delivery price calculations, exactly as calculated
+      description: Behind flow_carrier_rate_cards.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: calculation_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The calculation.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPriceCalculation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /invoices:
     get:
       operationId: listInvoices
@@ -25039,6 +25650,853 @@ components:
           x-tubebe-class: C2
           type: string
           description: 'Where the goods were received, when not at the shipment''s destination: one of the consignee''s locations. The geofence is checked against it.'
+    VehicleType:
+      type: string
+      description: The vehicle a rate card is for. Clients must tolerate new values.
+      enum:
+        - motorbike
+        - car
+        - van
+        - pickup
+        - truck_3t
+        - truck_7t
+        - truck_10t_plus
+        - reefer
+    RateCardTemplateRules:
+      type: object
+      description: The template's rules, every rate empty.
+      properties:
+        currency:
+          x-tubebe-class: C1
+          type: string
+          const: KES
+        base_fee:
+          x-tubebe-class: C1
+          type: 'null'
+        per_km:
+          x-tubebe-class: C1
+          type: 'null'
+        per_minute:
+          x-tubebe-class: C1
+          type: 'null'
+        minimum_charge:
+          x-tubebe-class: C1
+          type: 'null'
+        weight_bands:
+          x-tubebe-class: C1
+          type: array
+          maxItems: 0
+          items: {}
+        weight_above:
+          x-tubebe-class: C1
+          type: 'null'
+        volume_bands:
+          x-tubebe-class: C1
+          type: array
+          maxItems: 0
+          items: {}
+        volume_above:
+          x-tubebe-class: C1
+          type: 'null'
+        extra_drop_fee:
+          x-tubebe-class: C1
+          type: 'null'
+        waiting:
+          x-tubebe-class: C1
+          type: 'null'
+        night_surcharge:
+          x-tubebe-class: C1
+          type: 'null'
+        weekend_surcharge_percent:
+          x-tubebe-class: C1
+          type: 'null'
+        fuel_adjustment:
+          x-tubebe-class: C1
+          type: 'null'
+        rounding:
+          x-tubebe-class: C1
+          type: 'null'
+        time_zone:
+          x-tubebe-class: C1
+          type: string
+    RateCardTemplate:
+      type: object
+      description: An empty rate card. Tubebe never suggests, seeds or compares a rate; every value is the carrier's own.
+      required:
+        - object
+        - vehicle_types
+        - rules
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: rate_card_template
+        vehicle_types:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleType'
+        rules:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/RateCardTemplateRules'
+        rounding_increments:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+        rounding_modes:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+        note:
+          x-tubebe-class: C1
+          type: string
+    WeightBand:
+      type: object
+      additionalProperties: false
+      required:
+        - up_to_kg
+        - fee
+      properties:
+        up_to_kg:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,9}(\.[0-9]{1,3})?$
+          description: The band covers loads up to and including this weight, in kg. Bands strictly increase.
+        fee:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    WeightAbove:
+      type: object
+      additionalProperties: false
+      required:
+        - threshold_kg
+        - per_kg
+      description: A rate per kg on the part of the load above the threshold (charged on top of the band fee, if any).
+      properties:
+        threshold_kg:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,9}(\.[0-9]{1,3})?$
+        per_kg:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    VolumeBand:
+      type: object
+      additionalProperties: false
+      required:
+        - up_to_m3
+        - fee
+      properties:
+        up_to_m3:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,9}(\.[0-9]{1,3})?$
+          description: The band covers loads up to and including this volume, in m³. Bands strictly increase.
+        fee:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    VolumeAbove:
+      type: object
+      additionalProperties: false
+      required:
+        - threshold_m3
+        - per_m3
+      description: A rate per m³ on the part of the load above the threshold (charged on top of the band fee, if any).
+      properties:
+        threshold_m3:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,9}(\.[0-9]{1,3})?$
+        per_m3:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    Waiting:
+      type: object
+      additionalProperties: false
+      required:
+        - free_minutes
+        - block_minutes
+        - block_fee
+      description: Waiting time is charged per started block after the free minutes.
+      properties:
+        free_minutes:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          maximum: 1440
+        block_minutes:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          maximum: 1440
+        block_fee:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    NightSurcharge:
+      type: object
+      additionalProperties: false
+      required:
+        - percent
+        - start
+        - end
+      description: A percent of the charge when the pickup's local time is in the window [start, end); the window may cross midnight.
+      properties:
+        percent:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,3}(\.[0-9]{1,2})?$
+          description: 0 to 100.
+        start:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          examples:
+            - '22:00'
+        end:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          examples:
+            - '06:00'
+    FuelAdjustment:
+      type: object
+      additionalProperties: false
+      required:
+        - percent
+      description: A percent of the charge (negative lowers it), from its effective date (the pickup's local date).
+      properties:
+        percent:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^-?[0-9]{1,3}(\.[0-9]{1,2})?$
+          description: -50 to 100.
+        effective_from:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date
+    Rounding:
+      type: object
+      additionalProperties: false
+      required:
+        - increment
+        - mode
+      description: The subtotal (before VAT) is rounded to a multiple of the increment, in KES.
+      properties:
+        increment:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - '0.01'
+            - '1'
+            - '5'
+            - '10'
+            - '50'
+            - '100'
+        mode:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - half_away_from_zero
+            - up
+    RateCardRules:
+      type: object
+      additionalProperties: false
+      description: 'The rules of one rate card version, all set by the carrier. Every amount is in KES with at most two decimals and never negative. A component that is null (or an empty band list) is not charged. Prices are VAT exclusive: VAT at the standard rate is added only when the carrier is VAT-registered.'
+      required:
+        - base_fee
+        - per_km
+        - minimum_charge
+        - rounding
+      properties:
+        currency:
+          x-tubebe-class: C2
+          type: string
+          const: KES
+        base_fee:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+        per_km:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+        per_minute:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+          description: Per minute of the estimated driving time.
+        minimum_charge:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+        weight_bands:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/WeightBand'
+        weight_above:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/WeightAbove'
+            - type: 'null'
+        volume_bands:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/VolumeBand'
+        volume_above:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/VolumeAbove'
+            - type: 'null'
+        extra_drop_fee:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+          description: Per drop after the first.
+        waiting:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/Waiting'
+            - type: 'null'
+        night_surcharge:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/NightSurcharge'
+            - type: 'null'
+        weekend_surcharge_percent:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^[0-9]{1,3}(\.[0-9]{1,2})?$
+          description: A percent of the charge when the pickup is on a Saturday or Sunday (local time), 0 to 100.
+        fuel_adjustment:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/FuelAdjustment'
+            - type: 'null'
+        rounding:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Rounding'
+        time_zone:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 64
+          description: IANA time zone of the night and weekend rules. Default Africa/Nairobi.
+          examples:
+            - Africa/Nairobi
+    RateCard:
+      type: object
+      description: One of your rate cards, at its current version. Only your organisation can read it.
+      required:
+        - id
+        - object
+        - organization_id
+        - name
+        - vehicle_type
+        - status
+        - version
+        - version_id
+        - rules
+        - vat_registered
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^rtc_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: rate_card
+        organization_id:
+          x-tubebe-class: C2
+          type: string
+        name:
+          x-tubebe-class: C2
+          type: string
+        vehicle_type:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/VehicleType'
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - active
+            - archived
+          description: One active card per vehicle type.
+        version:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          description: The current version; a change of the rules is a new version.
+        version_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^rtv_[0-9A-HJKMNP-TV-Z]{26}$
+        rules:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/RateCardRules'
+        notes:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The current version's notes.
+        vat_registered:
+          x-tubebe-class: C2
+          type: boolean
+          readOnly: true
+          description: 'Whether your organisation is VAT-registered (its organisation record): the calculator adds VAT only then.'
+        version_created_by:
+          x-tubebe-class: C2
+          type: string
+          description: The membership of the person who made the current version, or client:<id> for a machine client.
+        version_created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    RateCardList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/RateCard'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    RateCardCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - vehicle_type
+        - rules
+      properties:
+        name:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 100
+        vehicle_type:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/VehicleType'
+        rules:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/RateCardRules'
+        notes:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 500
+    RateCardUpdate:
+      type: object
+      additionalProperties: false
+      description: The name and the status only; the rules change by a new version.
+      properties:
+        name:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 100
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - active
+            - archived
+    RateCardVersion:
+      type: object
+      description: A version of a rate card; past versions are read-only.
+      required:
+        - id
+        - object
+        - rate_card_id
+        - version
+        - current
+        - rules
+        - created_by
+        - created_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^rtv_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: rate_card_version
+        rate_card_id:
+          x-tubebe-class: C2
+          type: string
+        version:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+        current:
+          x-tubebe-class: C2
+          type: boolean
+        rules:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/RateCardRules'
+        notes:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        created_by:
+          x-tubebe-class: C2
+          type: string
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    RateCardVersionList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/RateCardVersion'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    RateCardVersionCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - based_on_version
+        - rules
+      properties:
+        based_on_version:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          description: The card's current version you based the change on; another one answers 409 rate_card_changed.
+        rules:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/RateCardRules'
+        notes:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 500
+    Place:
+      type: object
+      additionalProperties: false
+      description: One of the locations you can see (with coordinates), or a coordinate pair of your own.
+      properties:
+        location_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^loc_[0-9A-HJKMNP-TV-Z]{26}$
+        lat:
+          x-tubebe-class: C2
+          x-tubebe-class-individual: C3
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          x-tubebe-class: C2
+          x-tubebe-class-individual: C3
+          type: number
+          minimum: -180
+          maximum: 180
+    DeliveryPriceInputs:
+      type: object
+      required:
+        - origin
+        - destination
+        - drops
+        - waiting_minutes
+        - pickup_at
+      properties:
+        origin:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Place'
+        destination:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Place'
+        weight_kg:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        volume_m3:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        drops:
+          x-tubebe-class: C2
+          type: integer
+        waiting_minutes:
+          x-tubebe-class: C2
+          type: integer
+        pickup_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    DeliveryRoute:
+      type: object
+      required:
+        - distance_m
+        - distance_km
+        - duration_s
+        - distance_basis
+      properties:
+        distance_m:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+        distance_km:
+          x-tubebe-class: C2
+          type: string
+        duration_s:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          description: Estimated driving time in seconds.
+        distance_basis:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - road
+            - straight_line
+          description: 'road: the fastest driving route of the routing service. straight_line: the great-circle distance times 1.3, at 25 km/h (the default, and the fallback when the routing service is not available).'
+        fallback_reason:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: Set when road routing failed and the straight-line estimate was used instead.
+    DeliveryPriceLine:
+      type: object
+      required:
+        - component
+        - rule
+        - amount
+      properties:
+        component:
+          x-tubebe-class: C2
+          type: string
+          description: Clients must tolerate new values.
+          enum:
+            - base_fee
+            - distance
+            - time
+            - weight
+            - weight_above_threshold
+            - volume
+            - volume_above_threshold
+            - extra_drops
+            - waiting
+            - minimum_charge
+            - night_surcharge
+            - weekend_surcharge
+            - fuel_adjustment
+            - rounding
+        rule:
+          x-tubebe-class: C2
+          type: string
+          description: How the line was worked out, from your card, in words.
+        amount:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    DeliveryPriceVAT:
+      type: object
+      required:
+        - registered
+        - rate_percent
+        - amount
+      properties:
+        registered:
+          x-tubebe-class: C2
+          type: boolean
+        rate_percent:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          examples:
+            - '16'
+        amount:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    DeliveryPriceCalculation:
+      type: object
+      description: Your price for one delivery from your own rate card, recorded for your own audit (who, when, the inputs, the card version and the result). Only your organisation can read it.
+      required:
+        - id
+        - object
+        - organization_id
+        - rate_card_id
+        - rate_card_version
+        - rate_card_version_id
+        - vehicle_type
+        - inputs
+        - route
+        - lines
+        - subtotal
+        - vat
+        - total
+        - calculated_by
+        - created_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^dpc_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: delivery_price_calculation
+        organization_id:
+          x-tubebe-class: C2
+          type: string
+        rate_card_id:
+          x-tubebe-class: C2
+          type: string
+        rate_card_version:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+        rate_card_version_id:
+          x-tubebe-class: C2
+          type: string
+        vehicle_type:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/VehicleType'
+        inputs:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/DeliveryPriceInputs'
+        route:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/DeliveryRoute'
+        lines:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryPriceLine'
+          description: In the pricing order; see the calculator guide.
+        subtotal:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+          description: Your price before VAT.
+        vat:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/DeliveryPriceVAT'
+        total:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+        calculated_by:
+          x-tubebe-class: C2
+          type: string
+          description: The membership of the person who calculated, or client:<id> for a machine client.
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    DeliveryPriceCalculationList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          x-tubebe-class-individual: C3
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryPriceCalculation'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    DeliveryPriceCalculationCreate:
+      type: object
+      additionalProperties: false
+      description: Name the card (rate_card_id) or the vehicle type (your active card for it), not both.
+      required:
+        - origin
+        - destination
+      properties:
+        rate_card_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^rtc_[0-9A-HJKMNP-TV-Z]{26}$
+        vehicle_type:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/VehicleType'
+        origin:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Place'
+        destination:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Place'
+        weight_kg:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,6}(\.[0-9]{1,3})?$
+          description: Required when the card prices weight.
+        volume_m3:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{1,4}(\.[0-9]{1,3})?$
+          description: Required when the card prices volume.
+        drops:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 1
+        waiting_minutes:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 0
+          maximum: 1440
+          default: 0
+        pickup_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: For the night and weekend rules and the fuel adjustment's date; default now.
     PayeeAccount:
       type: object
       description: The seller's account to pay into (ISO 20022 CdtrAcct).
