@@ -2849,7 +2849,7 @@ export interface paths {
         put?: never;
         /**
          * Get a one-time code to link a messaging account (people only; never an AI agent)
-         * @description Returns a six-digit code to send, as a message, from the messaging account you want to link to the number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation and you get a confirmation in the chat. A number that is already linked (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the channel is not set up.
+         * @description Returns a six-digit code to send, as a message, from the messaging account you want to link to the number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and is shown only in this answer (Tubebe keeps a hash). deep_link opens the chat with the code already in it, for a QR code or a button on the phone. When the message arrives the account is linked to you in this organisation and you get a confirmation in the chat. A number that is already linked (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the channel is not set up.
          */
         post: operations["createMyChannelLinkCode"];
         delete?: never;
@@ -5740,6 +5740,107 @@ export interface paths {
          * @description While connector_kit_enabled is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
          */
         post: operations["resolveIntegrationException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The evidence of your records, or of one record you are a party to
+         * @description Without a filter, the evidence your organisation's records got (oldest first). With record_type and record_id, the evidence of that record when your organisation is one of its parties: a delivery's shipper, carrier or consignee, a verification's verifier or brand, a trace event's recorder or custodian. Evidence exists only for records written while evidence anchoring is on for the writing organisation.
+         */
+        get: operations["listEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evidence/trust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The public keys and policy an independent verifier needs
+         * @description The log's public keys, the witness policy and the time-stamping services' public material, in the forms the offline verifier tubebe-verify reads. Keep a copy and compare it with what Tubebe publishes elsewhere.
+         */
+        get: operations["getEvidenceTrust"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evidence/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tubebe runs the offline verifier over a proof bundle
+         * @description Send a proof bundle in its JSON form (the CBOR form is accepted too, with Content-Type application/cbor). Tubebe runs the same checks as tubebe-verify with its own trust material and answers the state and every step. Nothing is stored and no record is read. A convenience only: an independent check uses tubebe-verify with the material of GET /evidence/trust, and does not rely on this answer.
+         */
+        post: operations["verifyEvidenceBundle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evidence/{evidence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        /** One piece of evidence, whether the record still matches it, and Tubebe's verification */
+        get: operations["getEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evidence/{evidence_id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The proof bundle, for an independent verifier
+         * @description JSON by default; Accept application/cbor gives the CBOR form. The bundle holds the evidence's nonce, so each download is recorded. 409 until the evidence is in a log checkpoint; 410 when it was erased.
+         */
+        get: operations["getEvidenceBundle"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10509,6 +10610,11 @@ export interface components {
             valid_for_minutes: number;
             /** @description Where to send the code: the WhatsApp number (E.164), or the Telegram bot's t.me link. */
             send_to?: string;
+            /**
+             * Format: uri
+             * @description A link that opens the chat with the code already in it: wa.me with the code as the message (WhatsApp), or the bot's t.me link with the code as its start parameter (Telegram). Show it as a QR code to scan with the phone, or as a button on the phone itself. It carries the code, so treat it like the code: shown once, never stored. Absent when send_to is.
+             */
+            deep_link?: string;
         };
         /** @description One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its own roles: what the person may do in one never carries to another. */
         OrganizationMembership: {
@@ -14880,6 +14986,193 @@ export interface components {
              */
             outcome?: "resolved" | "ignored";
         };
+        EvidenceRecord: {
+            /** @enum {string} */
+            type: "delivery" | "verification" | "trace_event";
+            /** @description The record's id: a delivery (dlv_), a verification (vrf_) or a trace event (tev_). */
+            id: string;
+        };
+        EvidenceCosigner: {
+            /** @description The witness named on the checkpoint (not verified in this field; the verification checks it). */
+            witness: string;
+        };
+        /** @description The log checkpoint that includes the record's evidence, with the receipt that proves the inclusion. */
+        EvidenceCheckpoint: {
+            tree_size: number;
+            /** Format: date-time */
+            issued_at: string;
+            cosignatures: components["schemas"]["EvidenceCosigner"][];
+            /** @description The state of the time-stamping batch of the checkpoint (queued, submitted, included, finality_confirmed, retrying, temporarily_unavailable, quarantined). */
+            batch_state: string | null;
+            receipt_key_id: string;
+            /** Format: date-time */
+            receipt_issued_at: string;
+        };
+        EvidenceNotary: {
+            /** @description The time-stamping service, for example rekor (Sigstore) or tsa (an RFC 3161 time-stamp authority). */
+            provider: string;
+            /** @enum {string} */
+            status: "pending" | "confirmed" | "failed";
+            /** @description The service's own reference for the time-stamp (a log index, a token digest). */
+            reference: string | null;
+            /** Format: date-time */
+            at: string | null;
+        };
+        EvidenceCheck: {
+            /** @description canonicalisation, leaf, checkpoint, witnesses, inclusion, receipt, anchor:<provider>, anchors, source or assembly. */
+            name: string;
+            ok: boolean;
+            detail: string;
+        };
+        EvidenceCosignature: {
+            witness: string;
+            /** Format: date-time */
+            time: string;
+        };
+        /** @description The offline verifier's answer, run by Tubebe with its trust material. A convenience: the independent check is tubebe-verify with the material of GET /evidence/trust, and it must not trust this answer. not_anchored: no receipted checkpoint yet. pending: in the log, not yet time-stamped by a service whose receipt verifies here (or fewer witnesses than the policy needs). confirmed: a service's receipt verifies. proof_invalid: a step failed. unknown_key: the checkpoint or receipt is signed by a key the verifier does not trust. revoked_access: the evidence was erased or its access revoked. source_untrusted: the envelope says its source is untrusted. */
+        EvidenceVerification: {
+            /** @enum {string} */
+            object: "evidence_verification";
+            /** @enum {string} */
+            state: "not_anchored" | "pending" | "confirmed" | "proof_invalid" | "unknown_key" | "revoked_access" | "source_untrusted";
+            /** @description The log's origin line, for example tubebe.africa/evidence-log/sandbox. */
+            origin: string | null;
+            key_id: string | null;
+            tree_size: number | null;
+            checks: components["schemas"]["EvidenceCheck"][];
+            /** @description The witness cosignatures that verified against the witness policy. */
+            cosignatures: components["schemas"]["EvidenceCosignature"][];
+            /** @description What a proof says, and what it does not. */
+            proves: string;
+        };
+        /** @description The evidence of one record. anchoring is the state of the log entry (not_anchored, pending, confirmed, and revoked_access after an erasure). record_matches says whether the record, as stored now, still has the fingerprint that was anchored (null when the record is gone or the evidence erased). verification is Tubebe's run of the offline verifier (GET /evidence/{evidence_id} only; null in lists, and when no verification material is configured). */
+        Evidence: {
+            /** @enum {string} */
+            object: "evidence";
+            readonly id: string;
+            record: components["schemas"]["EvidenceRecord"] | null;
+            /** @description delivery.recorded, verification.recorded or trace_event.recorded. */
+            evidence_type: string;
+            /** @description True when your organisation wrote the record; false when you are another party to it. */
+            owner: boolean;
+            /** @enum {string} */
+            anchoring: "not_anchored" | "pending" | "confirmed" | "revoked_access" | "superseded";
+            /** @description The envelope's lifecycle state (committed_offchain, queued, submitted, included, finality_confirmed, independently_verified, retrying, temporarily_unavailable, quarantined, superseded_by_correction, revoked_access). */
+            lifecycle: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            erased_at: string | null;
+            record_matches: boolean | null;
+            checkpoint: components["schemas"]["EvidenceCheckpoint"] | null;
+            notaries: components["schemas"]["EvidenceNotary"][];
+            verification: components["schemas"]["EvidenceVerification"] | null;
+            proves: string;
+        };
+        EvidenceList: {
+            data: components["schemas"]["Evidence"][];
+            has_more: boolean;
+            next_cursor: string | null;
+        };
+        EvidenceJWK: {
+            kty: string;
+            crv: string;
+            x: string;
+            kid: string;
+            use: string;
+            alg: string;
+            not_before?: string;
+            not_after?: string;
+            revoked?: boolean;
+        };
+        /** @description The public material an independent verifier needs: the log's public keys (the -keys file of tubebe-verify), the witness policy (-witnesses) and the time-stamping services' public material (-rekor-key, -tsa-ca). Fetch it once, keep it, and compare it with what Tubebe publishes elsewhere: a verifier that takes the keys from the same answer as the proof checks nothing independently. */
+        EvidenceTrust: {
+            /** @enum {string} */
+            object: "evidence_trust";
+            log_keys: components["schemas"]["EvidenceJWK"][];
+            witness_policy: {
+                k: number;
+                /** @description Witness verifier keys, name+hash+key. */
+                witnesses: string[];
+            };
+            notaries: {
+                rekor_public_key_pem: string | null;
+                tsa_ca_chain_pem: string | null;
+            };
+            verifier: string;
+            proves: string;
+        };
+        /** @description The canonical half of the evidence (references and classes, never values); its CBOR encoding is what the log's leaf commits to. */
+        EvidenceEnvelope: {
+            schema_version: string;
+            evidence_type: string;
+            canonicalisation_alg: string;
+            hash_alg: string;
+            evidence_id: string;
+            source_event_id?: string;
+            /** Format: date-time */
+            event_time: string;
+            /** Format: date-time */
+            received_time: string;
+            /**
+             * Format: byte
+             * @description SHA-256 of the record's fixed fields.
+             */
+            payload_digest: string;
+            actor_ref?: string;
+            org_ref?: string;
+            device_ref?: string;
+            key_id?: string;
+            signature_ref?: string;
+            prior_evidence_ref?: string;
+            evidence_class: string;
+            provenance_confidence_class: string;
+            retention_class: string;
+            consent_purpose: string;
+        };
+        EvidenceAnchor: {
+            provider: string;
+            /** @enum {string} */
+            status: "pending" | "confirmed" | "failed";
+            /**
+             * Format: byte
+             * @description SHA-256 of the checkpoint as the log signed it, without witness cosignature lines: what the service recorded.
+             */
+            checkpoint_hash: string;
+            reference?: string;
+            at?: string;
+            /**
+             * Format: byte
+             * @description The service's own receipt, for the verifier to check against the service's public material.
+             */
+            evidence?: string;
+        };
+        /** @description A proof bundle (version 2), JSON form; GET /evidence/{evidence_id}/bundle with Accept application/cbor gives the CBOR form, which tubebe-verify also reads. It holds the per-evidence nonce: whoever has the bundle can link the record to the log, so share it only with whom you choose to. */
+        EvidenceBundle: {
+            /** @description The bundle format: 2 (1 is still read). */
+            version: number;
+            envelope: components["schemas"]["EvidenceEnvelope"];
+            domain: string;
+            /**
+             * Format: byte
+             * @description The 32-byte secret mixed into the log's leaf.
+             */
+            nonce: string;
+            leaf_index: number;
+            tree_size: number;
+            inclusion_path: string[] | null;
+            /**
+             * Format: byte
+             * @description The checkpoint as a signed note, with any witness cosignature lines.
+             */
+            checkpoint: string | null;
+            /**
+             * Format: byte
+             * @description The inclusion receipt (COSE_Sign1, RFC 9942).
+             */
+            receipt: string | null;
+            anchors?: components["schemas"]["EvidenceAnchor"][];
+        };
     };
     responses: {
         /** @description Malformed request (for example invalid JSON, a missing Idempotency-Key, or an unsupported Tubebe-Version, unsupported_version). */
@@ -15007,7 +15300,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description No longer available. A Trade Address of an organisation that has left the network (code `organization_left_network`; returned for 12 months after exit), or a file erased after its retention period (code `erased`). */
+        /** @description No longer available. A Trade Address of an organisation that has left the network (code `organization_left_network`; returned for 12 months after exit), a file erased after its retention period, or evidence whose secret was destroyed by an erasure (code `erased`). */
         Gone: {
             headers: {
                 "X-Request-Id": components["headers"]["RequestId"];
@@ -29846,6 +30139,181 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listEvidence: {
+        parameters: {
+            query?: {
+                record_type?: "delivery" | "verification" | "trace_event";
+                record_id?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of evidence. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getEvidenceTrust: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The trust material. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceTrust"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    verifyEvidenceBundle: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceBundle"];
+            };
+        };
+        responses: {
+            /** @description The verifier's answer. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceVerification"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getEvidence: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The evidence. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evidence"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getEvidenceBundle: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bundle. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceBundle"];
+                    "application/cbor": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            410: components["responses"]["Gone"];
             429: components["responses"]["TooManyRequests"];
         };
     };

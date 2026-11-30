@@ -497,8 +497,32 @@ from .event_data_object import EventDataObject
 from .event_data_previous_attributes import EventDataPreviousAttributes
 from .event_list import EventList
 from .event_tubebeenv import EventTubebeenv
+from .evidence import Evidence
+from .evidence_anchor import EvidenceAnchor
+from .evidence_anchor_status import EvidenceAnchorStatus
+from .evidence_anchoring import EvidenceAnchoring
+from .evidence_bundle import EvidenceBundle
+from .evidence_check import EvidenceCheck
+from .evidence_checkpoint import EvidenceCheckpoint
+from .evidence_cosignature import EvidenceCosignature
+from .evidence_cosigner import EvidenceCosigner
+from .evidence_envelope import EvidenceEnvelope
+from .evidence_jwk import EvidenceJWK
 from .evidence_kind import EvidenceKind
+from .evidence_list import EvidenceList
+from .evidence_notary import EvidenceNotary
+from .evidence_notary_status import EvidenceNotaryStatus
+from .evidence_object import EvidenceObject
+from .evidence_record import EvidenceRecord
+from .evidence_record_type import EvidenceRecordType
 from .evidence_tier import EvidenceTier
+from .evidence_trust import EvidenceTrust
+from .evidence_trust_notaries import EvidenceTrustNotaries
+from .evidence_trust_object import EvidenceTrustObject
+from .evidence_trust_witness_policy import EvidenceTrustWitnessPolicy
+from .evidence_verification import EvidenceVerification
+from .evidence_verification_object import EvidenceVerificationObject
+from .evidence_verification_state import EvidenceVerificationState
 from .fee_invoice_payment import FeeInvoicePayment
 from .fee_invoice_payment_channel import FeeInvoicePaymentChannel
 from .fee_invoice_payment_create import FeeInvoicePaymentCreate
@@ -671,6 +695,7 @@ from .list_connectors_system_type import ListConnectorsSystemType
 from .list_consent_grants_status import ListConsentGrantsStatus
 from .list_consignments_status import ListConsignmentsStatus
 from .list_custom_fields_object import ListCustomFieldsObject
+from .list_evidence_record_type import ListEvidenceRecordType
 from .list_import_mappings_kind import ListImportMappingsKind
 from .list_integration_exceptions_status import ListIntegrationExceptionsStatus
 from .list_integration_messages_state import ListIntegrationMessagesState
@@ -1922,8 +1947,32 @@ __all__ = (
     "EventDataPreviousAttributes",
     "EventList",
     "EventTubebeenv",
+    "Evidence",
+    "EvidenceAnchor",
+    "EvidenceAnchorStatus",
+    "EvidenceAnchoring",
+    "EvidenceBundle",
+    "EvidenceCheck",
+    "EvidenceCheckpoint",
+    "EvidenceCosignature",
+    "EvidenceCosigner",
+    "EvidenceEnvelope",
+    "EvidenceJWK",
     "EvidenceKind",
+    "EvidenceList",
+    "EvidenceNotary",
+    "EvidenceNotaryStatus",
+    "EvidenceObject",
+    "EvidenceRecord",
+    "EvidenceRecordType",
     "EvidenceTier",
+    "EvidenceTrust",
+    "EvidenceTrustNotaries",
+    "EvidenceTrustObject",
+    "EvidenceTrustWitnessPolicy",
+    "EvidenceVerification",
+    "EvidenceVerificationObject",
+    "EvidenceVerificationState",
     "FeeInvoicePayment",
     "FeeInvoicePaymentChannel",
     "FeeInvoicePaymentCreate",
@@ -2064,6 +2113,7 @@ __all__ = (
     "ListConsentGrantsStatus",
     "ListConsignmentsStatus",
     "ListCustomFieldsObject",
+    "ListEvidenceRecordType",
     "ListImportMappingsKind",
     "ListIntegrationExceptionsStatus",
     "ListIntegrationMessagesState",

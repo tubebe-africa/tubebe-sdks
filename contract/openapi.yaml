@@ -64,6 +64,9 @@ tags:
   - name: Authenticity
     x-tubebe-class: C1
     description: Serial pools, commissioning and verification of serialised products (Authenticity & Provenance, Basic tier; PPB readiness); batch recalls and the batch-level export (PPB batch level).
+  - name: Evidence
+    x-tubebe-class: C1
+    description: 'Independently verifiable evidence of your deliveries, verifications and trace events: when a record existed and that it has not changed since, with the proof bundle an independent verifier checks offline.'
   - name: Usage
     x-tubebe-class: C1
     description: What your organisation has used, by meter (billable milestones and derived meters), as measured.
@@ -10840,7 +10843,7 @@ paths:
     post:
       operationId: createMyChannelLinkCode
       summary: Get a one-time code to link a messaging account (people only; never an AI agent)
-      description: 'Returns a six-digit code to send, as a message, from the messaging account you want to link to the number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and is shown only in this answer (Tubebe keeps a hash). When the message arrives the account is linked to you in this organisation and you get a confirmation in the chat. A number that is already linked (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the channel is not set up.'
+      description: 'Returns a six-digit code to send, as a message, from the messaging account you want to link to the number (WhatsApp) or the bot (Telegram) in send_to. The code works once, for valid_for_minutes, and is shown only in this answer (Tubebe keeps a hash). deep_link opens the chat with the code already in it, for a QR code or a button on the phone. When the message arrives the account is linked to you in this organisation and you get a confirmation in the chat. A number that is already linked (to you or to someone else) is not moved: it is unlinked first, in Settings → Messaging, by the person it is linked to or by an administrator. Only the person asks (403 person_required); 403 flag_off while linking is not enabled for the organisation; 503 channel_not_configured where the channel is not set up.'
       x-tubebe-action-class: a4
       x-tubebe-ai: not_available
       tags:
@@ -20606,6 +20609,240 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /evidence:
+    get:
+      operationId: listEvidence
+      x-tubebe-action-class: a0
+      summary: The evidence of your records, or of one record you are a party to
+      description: 'Without a filter, the evidence your organisation''s records got (oldest first). With record_type and record_id, the evidence of that record when your organisation is one of its parties: a delivery''s shipper, carrier or consignee, a verification''s verifier or brand, a trace event''s recorder or custodian. Evidence exists only for records written while evidence anchoring is on for the writing organisation.'
+      tags:
+        - Evidence
+      security:
+        - oauth2:
+            - evidence:read
+      parameters:
+        - name: record_type
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+            enum:
+              - delivery
+              - verification
+              - trace_event
+        - name: record_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of evidence.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /evidence/trust:
+    get:
+      operationId: getEvidenceTrust
+      x-tubebe-action-class: a0
+      summary: The public keys and policy an independent verifier needs
+      description: The log's public keys, the witness policy and the time-stamping services' public material, in the forms the offline verifier tubebe-verify reads. Keep a copy and compare it with what Tubebe publishes elsewhere.
+      tags:
+        - Evidence
+      security:
+        - oauth2:
+            - evidence:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The trust material.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceTrust'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /evidence/verifications:
+    post:
+      operationId: verifyEvidenceBundle
+      x-tubebe-action-class: a0
+      summary: Tubebe runs the offline verifier over a proof bundle
+      description: 'Send a proof bundle in its JSON form (the CBOR form is accepted too, with Content-Type application/cbor). Tubebe runs the same checks as tubebe-verify with its own trust material and answers the state and every step. Nothing is stored and no record is read. A convenience only: an independent check uses tubebe-verify with the material of GET /evidence/trust, and does not rely on this answer.'
+      tags:
+        - Evidence
+      security:
+        - oauth2:
+            - evidence:read
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceBundle'
+      responses:
+        '200':
+          description: The verifier's answer.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceVerification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /evidence/{evidence_id}:
+    parameters:
+      - name: evidence_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getEvidence
+      x-tubebe-action-class: a0
+      summary: One piece of evidence, whether the record still matches it, and Tubebe's verification
+      tags:
+        - Evidence
+      security:
+        - oauth2:
+            - evidence:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The evidence.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /evidence/{evidence_id}/bundle:
+    parameters:
+      - name: evidence_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getEvidenceBundle
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: The proof bundle, for an independent verifier
+      description: JSON by default; Accept application/cbor gives the CBOR form. The bundle holds the evidence's nonce, so each download is recorded. 409 until the evidence is in a log checkpoint; 410 when it was erased.
+      tags:
+        - Evidence
+      security:
+        - oauth2:
+            - evidence:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The bundle.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceBundle'
+            application/cbor:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 webhooks:
   event:
     post:
@@ -20683,6 +20920,7 @@ components:
             serials:write: Issue serial pools, commission and decommission serials
             verifications:read: Read your verifications and those of your serials
             verifications:write: Verify serialised products
+            evidence:read: Read the evidence of your records and of records you are a party to, download proof bundles and verify them
             recalls:read: Read batch recall notices
             recalls:write: Recall batches of your own products, and withdraw your recalls
             traceability:read: Export your batch-level records; read your lots, consignments, traces, devices, readings and cold-chain analytics
@@ -20742,6 +20980,7 @@ components:
             serials:write: Issue serial pools, commission and decommission serials
             verifications:read: Read your verifications and those of your serials
             verifications:write: Verify serialised products
+            evidence:read: Read the evidence of your records and of records you are a party to, download proof bundles and verify them
             recalls:read: Read batch recall notices
             recalls:write: Recall batches of your own products, and withdraw your recalls
             traceability:read: Export your batch-level records; read your lots, consignments, traces, devices, readings and cold-chain analytics
@@ -33878,6 +34117,11 @@ components:
           x-tubebe-class: C0
           type: string
           description: 'Where to send the code: the WhatsApp number (E.164), or the Telegram bot''s t.me link.'
+        deep_link:
+          x-tubebe-class: C2
+          type: string
+          format: uri
+          description: 'A link that opens the chat with the code already in it: wa.me with the code as the message (WhatsApp), or the bot''s t.me link with the code as its start parameter (Telegram). Show it as a QR code to scan with the phone, or as a button on the phone itself. It carries the code, so treat it like the code: shown once, never stored. Absent when send_to is.'
     OrganizationMembership:
       type: object
       description: 'One organisation the signed-in person is an active member of, with their roles there. Each organisation gives its own roles: what the person may do in one never carries to another.'
@@ -47645,6 +47889,573 @@ components:
             - resolved
             - ignored
           description: resolved (the default) or ignored (nothing to do; say why in resolution).
+    EvidenceRecord:
+      type: object
+      required:
+        - type
+        - id
+      properties:
+        type:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - delivery
+            - verification
+            - trace_event
+        id:
+          x-tubebe-class: C2
+          type: string
+          description: 'The record''s id: a delivery (dlv_), a verification (vrf_) or a trace event (tev_).'
+    EvidenceCosigner:
+      type: object
+      required:
+        - witness
+      properties:
+        witness:
+          x-tubebe-class: C0
+          type: string
+          description: The witness named on the checkpoint (not verified in this field; the verification checks it).
+    EvidenceCheckpoint:
+      type: object
+      description: The log checkpoint that includes the record's evidence, with the receipt that proves the inclusion.
+      required:
+        - tree_size
+        - issued_at
+        - cosignatures
+        - batch_state
+        - receipt_key_id
+        - receipt_issued_at
+      properties:
+        tree_size:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 1
+        issued_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        cosignatures:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceCosigner'
+        batch_state:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The state of the time-stamping batch of the checkpoint (queued, submitted, included, finality_confirmed, retrying, temporarily_unavailable, quarantined).
+        receipt_key_id:
+          x-tubebe-class: C1
+          type: string
+        receipt_issued_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    EvidenceNotary:
+      type: object
+      required:
+        - provider
+        - status
+        - reference
+        - at
+      properties:
+        provider:
+          x-tubebe-class: C1
+          type: string
+          description: The time-stamping service, for example rekor (Sigstore) or tsa (an RFC 3161 time-stamp authority).
+        status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - failed
+        reference:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The service's own reference for the time-stamp (a log index, a token digest).
+        at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date-time
+    EvidenceCheck:
+      type: object
+      required:
+        - name
+        - ok
+        - detail
+      properties:
+        name:
+          x-tubebe-class: C1
+          type: string
+          description: canonicalisation, leaf, checkpoint, witnesses, inclusion, receipt, anchor:<provider>, anchors, source or assembly.
+        ok:
+          x-tubebe-class: C1
+          type: boolean
+        detail:
+          x-tubebe-class: C1
+          type: string
+    EvidenceCosignature:
+      type: object
+      required:
+        - witness
+        - time
+      properties:
+        witness:
+          x-tubebe-class: C0
+          type: string
+        time:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    EvidenceVerification:
+      type: object
+      description: 'The offline verifier''s answer, run by Tubebe with its trust material. A convenience: the independent check is tubebe-verify with the material of GET /evidence/trust, and it must not trust this answer. not_anchored: no receipted checkpoint yet. pending: in the log, not yet time-stamped by a service whose receipt verifies here (or fewer witnesses than the policy needs). confirmed: a service''s receipt verifies. proof_invalid: a step failed. unknown_key: the checkpoint or receipt is signed by a key the verifier does not trust. revoked_access: the evidence was erased or its access revoked. source_untrusted: the envelope says its source is untrusted.'
+      required:
+        - object
+        - state
+        - origin
+        - key_id
+        - tree_size
+        - checks
+        - cosignatures
+        - proves
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          enum:
+            - evidence_verification
+        state:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - not_anchored
+            - pending
+            - confirmed
+            - proof_invalid
+            - unknown_key
+            - revoked_access
+            - source_untrusted
+        origin:
+          x-tubebe-class: C0
+          type:
+            - string
+            - 'null'
+          description: The log's origin line, for example tubebe.africa/evidence-log/sandbox.
+        key_id:
+          x-tubebe-class: C0
+          type:
+            - string
+            - 'null'
+        tree_size:
+          x-tubebe-class: C1
+          type:
+            - integer
+            - 'null'
+        checks:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceCheck'
+        cosignatures:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceCosignature'
+          description: The witness cosignatures that verified against the witness policy.
+        proves:
+          x-tubebe-class: C0
+          type: string
+          description: What a proof says, and what it does not.
+    Evidence:
+      type: object
+      description: The evidence of one record. anchoring is the state of the log entry (not_anchored, pending, confirmed, and revoked_access after an erasure). record_matches says whether the record, as stored now, still has the fingerprint that was anchored (null when the record is gone or the evidence erased). verification is Tubebe's run of the offline verifier (GET /evidence/{evidence_id} only; null in lists, and when no verification material is configured).
+      required:
+        - object
+        - id
+        - record
+        - evidence_type
+        - owner
+        - anchoring
+        - lifecycle
+        - created_at
+        - erased_at
+        - record_matches
+        - checkpoint
+        - notaries
+        - verification
+        - proves
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          enum:
+            - evidence
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^evd_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        record:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/EvidenceRecord'
+            - type: 'null'
+        evidence_type:
+          x-tubebe-class: C1
+          type: string
+          description: delivery.recorded, verification.recorded or trace_event.recorded.
+        owner:
+          x-tubebe-class: C1
+          type: boolean
+          description: True when your organisation wrote the record; false when you are another party to it.
+        anchoring:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - not_anchored
+            - pending
+            - confirmed
+            - revoked_access
+            - superseded
+        lifecycle:
+          x-tubebe-class: C1
+          type: string
+          description: The envelope's lifecycle state (committed_offchain, queued, submitted, included, finality_confirmed, independently_verified, retrying, temporarily_unavailable, quarantined, superseded_by_correction, revoked_access).
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        erased_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date-time
+        record_matches:
+          x-tubebe-class: C1
+          type:
+            - boolean
+            - 'null'
+        checkpoint:
+          x-tubebe-class: C1
+          oneOf:
+            - $ref: '#/components/schemas/EvidenceCheckpoint'
+            - type: 'null'
+        notaries:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceNotary'
+        verification:
+          x-tubebe-class: C1
+          oneOf:
+            - $ref: '#/components/schemas/EvidenceVerification'
+            - type: 'null'
+        proves:
+          x-tubebe-class: C0
+          type: string
+    EvidenceList:
+      type: object
+      required:
+        - data
+        - has_more
+        - next_cursor
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        has_more:
+          x-tubebe-class: C0
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C0
+          type:
+            - string
+            - 'null'
+    EvidenceJWK:
+      type: object
+      required:
+        - kty
+        - crv
+        - x
+        - kid
+        - use
+        - alg
+      properties:
+        kty:
+          x-tubebe-class: C0
+          type: string
+        crv:
+          x-tubebe-class: C0
+          type: string
+        x:
+          x-tubebe-class: C0
+          type: string
+        kid:
+          x-tubebe-class: C0
+          type: string
+        use:
+          x-tubebe-class: C0
+          type: string
+        alg:
+          x-tubebe-class: C0
+          type: string
+        not_before:
+          x-tubebe-class: C0
+          type: string
+        not_after:
+          x-tubebe-class: C0
+          type: string
+        revoked:
+          x-tubebe-class: C0
+          type: boolean
+    EvidenceTrust:
+      type: object
+      description: 'The public material an independent verifier needs: the log''s public keys (the -keys file of tubebe-verify), the witness policy (-witnesses) and the time-stamping services'' public material (-rekor-key, -tsa-ca). Fetch it once, keep it, and compare it with what Tubebe publishes elsewhere: a verifier that takes the keys from the same answer as the proof checks nothing independently.'
+      required:
+        - object
+        - log_keys
+        - witness_policy
+        - notaries
+        - verifier
+        - proves
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          enum:
+            - evidence_trust
+        log_keys:
+          x-tubebe-class: C0
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceJWK'
+        witness_policy:
+          x-tubebe-class: C0
+          type: object
+          required:
+            - k
+            - witnesses
+          properties:
+            k:
+              x-tubebe-class: C0
+              type: integer
+              minimum: 0
+            witnesses:
+              x-tubebe-class: C0
+              type: array
+              items:
+                type: string
+              description: Witness verifier keys, name+hash+key.
+        notaries:
+          x-tubebe-class: C0
+          type: object
+          required:
+            - rekor_public_key_pem
+            - tsa_ca_chain_pem
+          properties:
+            rekor_public_key_pem:
+              x-tubebe-class: C0
+              type:
+                - string
+                - 'null'
+            tsa_ca_chain_pem:
+              x-tubebe-class: C0
+              type:
+                - string
+                - 'null'
+        verifier:
+          x-tubebe-class: C0
+          type: string
+        proves:
+          x-tubebe-class: C0
+          type: string
+    EvidenceEnvelope:
+      type: object
+      description: The canonical half of the evidence (references and classes, never values); its CBOR encoding is what the log's leaf commits to.
+      required:
+        - schema_version
+        - evidence_type
+        - canonicalisation_alg
+        - hash_alg
+        - evidence_id
+        - event_time
+        - received_time
+        - payload_digest
+        - evidence_class
+        - provenance_confidence_class
+        - retention_class
+        - consent_purpose
+      properties:
+        schema_version:
+          x-tubebe-class: C0
+          type: string
+        evidence_type:
+          x-tubebe-class: C1
+          type: string
+        canonicalisation_alg:
+          x-tubebe-class: C0
+          type: string
+        hash_alg:
+          x-tubebe-class: C0
+          type: string
+        evidence_id:
+          x-tubebe-class: C2
+          type: string
+        source_event_id:
+          x-tubebe-class: C2
+          type: string
+        event_time:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        received_time:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        payload_digest:
+          x-tubebe-class: C2
+          type: string
+          format: byte
+          description: SHA-256 of the record's fixed fields.
+        actor_ref:
+          x-tubebe-class: C2
+          type: string
+        org_ref:
+          x-tubebe-class: C2
+          type: string
+        device_ref:
+          x-tubebe-class: C2
+          type: string
+        key_id:
+          x-tubebe-class: C1
+          type: string
+        signature_ref:
+          x-tubebe-class: C3
+          type: string
+        prior_evidence_ref:
+          x-tubebe-class: C2
+          type: string
+        evidence_class:
+          x-tubebe-class: C1
+          type: string
+        provenance_confidence_class:
+          x-tubebe-class: C1
+          type: string
+        retention_class:
+          x-tubebe-class: C1
+          type: string
+        consent_purpose:
+          x-tubebe-class: C1
+          type: string
+    EvidenceAnchor:
+      type: object
+      required:
+        - provider
+        - status
+        - checkpoint_hash
+      properties:
+        provider:
+          x-tubebe-class: C1
+          type: string
+        status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - failed
+        checkpoint_hash:
+          x-tubebe-class: C1
+          type: string
+          format: byte
+          description: 'SHA-256 of the checkpoint as the log signed it, without witness cosignature lines: what the service recorded.'
+        reference:
+          x-tubebe-class: C1
+          type: string
+        at:
+          x-tubebe-class: C1
+          type: string
+        evidence:
+          x-tubebe-class: C2
+          type: string
+          format: byte
+          description: The service's own receipt, for the verifier to check against the service's public material.
+    EvidenceBundle:
+      type: object
+      description: 'A proof bundle (version 2), JSON form; GET /evidence/{evidence_id}/bundle with Accept application/cbor gives the CBOR form, which tubebe-verify also reads. It holds the per-evidence nonce: whoever has the bundle can link the record to the log, so share it only with whom you choose to.'
+      required:
+        - version
+        - envelope
+        - domain
+        - nonce
+        - leaf_index
+        - tree_size
+        - inclusion_path
+        - checkpoint
+        - receipt
+      properties:
+        version:
+          x-tubebe-class: C0
+          type: integer
+          minimum: 1
+          maximum: 2
+          description: 'The bundle format: 2 (1 is still read).'
+        envelope:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/EvidenceEnvelope'
+        domain:
+          x-tubebe-class: C1
+          type: string
+        nonce:
+          x-tubebe-class: C3
+          type: string
+          format: byte
+          description: The 32-byte secret mixed into the log's leaf.
+        leaf_index:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 0
+        tree_size:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 0
+        inclusion_path:
+          x-tubebe-class: C1
+          type:
+            - array
+            - 'null'
+          items:
+            type: string
+            format: byte
+        checkpoint:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: byte
+          description: The checkpoint as a signed note, with any witness cosignature lines.
+        receipt:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: byte
+          description: The inclusion receipt (COSE_Sign1, RFC 9942).
+        anchors:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceAnchor'
   responses:
     BadRequest:
       description: Malformed request (for example invalid JSON, a missing Idempotency-Key, or an unsupported Tubebe-Version, unsupported_version).
@@ -47809,7 +48620,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Gone:
-      description: No longer available. A Trade Address of an organisation that has left the network (code `organization_left_network`; returned for 12 months after exit), or a file erased after its retention period (code `erased`).
+      description: No longer available. A Trade Address of an organisation that has left the network (code `organization_left_network`; returned for 12 months after exit), a file erased after its retention period, or evidence whose secret was destroyed by an erasure (code `erased`).
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'

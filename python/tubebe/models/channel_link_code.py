@@ -35,6 +35,11 @@ class ChannelLinkCode:
     valid_for_minutes: int
     send_to: str | Unset = UNSET
     """ Where to send the code: the WhatsApp number (E.164), or the Telegram bot's t.me link. """
+    deep_link: str | Unset = UNSET
+    """ A link that opens the chat with the code already in it: wa.me with the code as the message (WhatsApp), or
+    the bot's t.me link with the code as its start parameter (Telegram). Show it as a QR code to scan with the
+    phone, or as a button on the phone itself. It carries the code, so treat it like the code: shown once, never
+    stored. Absent when send_to is. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +57,8 @@ class ChannelLinkCode:
 
         send_to = self.send_to
 
+        deep_link = self.deep_link
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -66,6 +73,8 @@ class ChannelLinkCode:
         )
         if send_to is not UNSET:
             field_dict["send_to"] = send_to
+        if deep_link is not UNSET:
+            field_dict["deep_link"] = deep_link
 
         return field_dict
 
@@ -90,6 +99,8 @@ class ChannelLinkCode:
 
         send_to = d.pop("send_to", UNSET)
 
+        deep_link = d.pop("deep_link", UNSET)
+
         channel_link_code = cls(
             object_=object_,
             id=id,
@@ -98,6 +109,7 @@ class ChannelLinkCode:
             expires_at=expires_at,
             valid_for_minutes=valid_for_minutes,
             send_to=send_to,
+            deep_link=deep_link,
         )
 
         channel_link_code.additional_properties = d

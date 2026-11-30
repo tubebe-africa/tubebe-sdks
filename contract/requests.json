@@ -9451,6 +9451,144 @@
     200
    ],
    "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listEvidence",
+   "method": "GET",
+   "path": "/evidence",
+   "tag": "Evidence",
+   "params": {
+    "path": {},
+    "query": {
+     "record_type": "delivery",
+     "record_id": "sample",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getEvidenceTrust",
+   "method": "GET",
+   "path": "/evidence/trust",
+   "tag": "Evidence",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "verifyEvidenceBundle",
+   "method": "POST",
+   "path": "/evidence/verifications",
+   "tag": "Evidence",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "version": 1,
+    "envelope": {
+     "schema_version": "sample",
+     "evidence_type": "sample",
+     "canonicalisation_alg": "sample",
+     "hash_alg": "sample",
+     "evidence_id": "sample",
+     "source_event_id": "evt_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "event_time": "2026-10-01T08:30:00Z",
+     "received_time": "2026-10-01T08:30:00Z",
+     "payload_digest": "c2FtcGxl",
+     "actor_ref": "sample",
+     "org_ref": "sample",
+     "device_ref": "sample",
+     "key_id": "sample",
+     "signature_ref": "sample",
+     "prior_evidence_ref": "sample",
+     "evidence_class": "sample",
+     "provenance_confidence_class": "sample",
+     "retention_class": "sample",
+     "consent_purpose": "sample"
+    },
+    "domain": "sample",
+    "nonce": "c2FtcGxl",
+    "leaf_index": 1,
+    "tree_size": 1,
+    "inclusion_path": [
+     "c2FtcGxl"
+    ],
+    "checkpoint": "c2FtcGxl",
+    "receipt": "c2FtcGxl",
+    "anchors": [
+     {
+      "provider": "sample",
+      "status": "pending",
+      "checkpoint_hash": "c2FtcGxl",
+      "reference": "sample",
+      "at": "sample",
+      "evidence": "c2FtcGxl"
+     }
+    ]
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getEvidence",
+   "method": "GET",
+   "path": "/evidence/{evidence_id}",
+   "tag": "Evidence",
+   "params": {
+    "path": {
+     "evidence_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getEvidenceBundle",
+   "method": "GET",
+   "path": "/evidence/{evidence_id}/bundle",
+   "tag": "Evidence",
+   "params": {
+    "path": {
+     "evidence_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
   }
  ]
 }
