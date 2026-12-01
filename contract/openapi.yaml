@@ -29254,6 +29254,7 @@ components:
             - string
             - 'null'
     SignedDecimal:
+      x-tubebe-class: C2
       type: string
       pattern: ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
       examples:
