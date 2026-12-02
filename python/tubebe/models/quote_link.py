@@ -26,6 +26,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.quote_link_accepted_type_0 import QuoteLinkAcceptedType0
+    from ..models.quote_link_api_access import QuoteLinkAPIAccess
     from ..models.quote_link_declined_type_0 import QuoteLinkDeclinedType0
     from ..models.quote_link_line import QuoteLinkLine
     from ..models.quote_link_month import QuoteLinkMonth
@@ -68,6 +69,9 @@ class QuoteLink:
     vat_registered: bool
     """ Whether Tubebe is registered for VAT now. false: no VAT is charged on these amounts; true: they are before
     VAT, which the invoice adds. """
+    api_access_requested: bool
+    """ The request for information asked to connect your own software (API): yes or maybe. Then api_access says
+    what it includes. """
     organization: QuoteLinkOrganization
     prepaid_not_available: bool | Unset = UNSET
     """ You asked to pay in advance (prepaid credits), which is not available yet: this quote is on a monthly
@@ -75,6 +79,7 @@ class QuoteLink:
     catalogue: str | Unset = UNSET
     """ The catalogue the plan's contents come from. """
     priced_at: datetime.datetime | Unset = UNSET
+    api_access: QuoteLinkAPIAccess | Unset = UNSET
     contact_name: None | str | Unset = UNSET
     """ The contact the quote was sent to; shown to them and recorded with the acceptance. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -135,6 +140,8 @@ class QuoteLink:
 
         vat_registered = self.vat_registered
 
+        api_access_requested = self.api_access_requested
+
         organization = self.organization.to_dict()
 
         prepaid_not_available = self.prepaid_not_available
@@ -144,6 +151,10 @@ class QuoteLink:
         priced_at: str | Unset = UNSET
         if not isinstance(self.priced_at, Unset):
             priced_at = self.priced_at.isoformat()
+
+        api_access: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.api_access, Unset):
+            api_access = self.api_access.to_dict()
 
         contact_name: None | str | Unset
         if isinstance(self.contact_name, Unset):
@@ -172,6 +183,7 @@ class QuoteLink:
                 "declined": declined,
                 "terms_version": terms_version,
                 "vat_registered": vat_registered,
+                "api_access_requested": api_access_requested,
                 "organization": organization,
             }
         )
@@ -181,6 +193,8 @@ class QuoteLink:
             field_dict["catalogue"] = catalogue
         if priced_at is not UNSET:
             field_dict["priced_at"] = priced_at
+        if api_access is not UNSET:
+            field_dict["api_access"] = api_access
         if contact_name is not UNSET:
             field_dict["contact_name"] = contact_name
 
@@ -191,6 +205,7 @@ class QuoteLink:
         from ..models.quote_link_accepted_type_0 import (
             QuoteLinkAcceptedType0,
         )
+        from ..models.quote_link_api_access import QuoteLinkAPIAccess
         from ..models.quote_link_declined_type_0 import (
             QuoteLinkDeclinedType0,
         )
@@ -278,6 +293,8 @@ class QuoteLink:
 
         vat_registered = d.pop("vat_registered")
 
+        api_access_requested = d.pop("api_access_requested")
+
         organization = QuoteLinkOrganization.from_dict(d.pop("organization"))
 
         prepaid_not_available = d.pop("prepaid_not_available", UNSET)
@@ -290,6 +307,13 @@ class QuoteLink:
             priced_at = UNSET
         else:
             priced_at = datetime.datetime.fromisoformat(_priced_at)
+
+        _api_access = d.pop("api_access", UNSET)
+        api_access: QuoteLinkAPIAccess | Unset
+        if isinstance(_api_access, Unset):
+            api_access = UNSET
+        else:
+            api_access = QuoteLinkAPIAccess.from_dict(_api_access)
 
         def _parse_contact_name(data: object) -> None | str | Unset:
             if data is None:
@@ -318,10 +342,12 @@ class QuoteLink:
             declined=declined,
             terms_version=terms_version,
             vat_registered=vat_registered,
+            api_access_requested=api_access_requested,
             organization=organization,
             prepaid_not_available=prepaid_not_available,
             catalogue=catalogue,
             priced_at=priced_at,
+            api_access=api_access,
             contact_name=contact_name,
         )
 

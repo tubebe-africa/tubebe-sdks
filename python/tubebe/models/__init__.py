@@ -1146,6 +1146,10 @@ from .quote_acceptance_create import QuoteAcceptanceCreate
 from .quote_decline_create import QuoteDeclineCreate
 from .quote_link import QuoteLink
 from .quote_link_accepted_type_0 import QuoteLinkAcceptedType0
+from .quote_link_api_access import QuoteLinkAPIAccess
+from .quote_link_api_access_items_item import QuoteLinkAPIAccessItemsItem
+from .quote_link_api_access_items_item_key import QuoteLinkAPIAccessItemsItemKey
+from .quote_link_api_access_rate_limit_type_0 import QuoteLinkAPIAccessRateLimitType0
 from .quote_link_declined_type_0 import QuoteLinkDeclinedType0
 from .quote_link_funding_method import QuoteLinkFundingMethod
 from .quote_link_line import QuoteLinkLine
@@ -2487,6 +2491,10 @@ __all__ = (
     "QuoteAcceptanceCreate",
     "QuoteDeclineCreate",
     "QuoteLink",
+    "QuoteLinkAPIAccess",
+    "QuoteLinkAPIAccessItemsItem",
+    "QuoteLinkAPIAccessItemsItemKey",
+    "QuoteLinkAPIAccessRateLimitType0",
     "QuoteLinkAcceptedType0",
     "QuoteLinkDeclinedType0",
     "QuoteLinkFundingMethod",

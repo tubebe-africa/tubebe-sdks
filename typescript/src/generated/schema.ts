@@ -11835,6 +11835,27 @@ export interface components {
             minimum_applies: boolean;
             lines: components["schemas"]["QuoteLinkLine"][];
         };
+        QuoteLinkAPIAccess: {
+            /** @description The wording's version, for example api-access-2026-11-30. */
+            version: string;
+            /**
+             * Format: date
+             * @description The day this wording took effect.
+             */
+            effective_from: string;
+            /** @description The statements, in order: included, sandbox, production_keys, rate_limit (when the server states one), sdks, not_available. */
+            items: {
+                /** @enum {string} */
+                key: "included" | "sandbox" | "production_keys" | "rate_limit" | "sdks" | "not_available";
+                title: string;
+                text: string;
+            }[];
+            /** @description The per-key rate limit the API applies by default; null when the server states none. */
+            rate_limit: {
+                requests_per_second: number;
+                burst: number;
+            } | null;
+        };
         QuoteLink: {
             /** @constant */
             object: "quote_link";
@@ -11889,6 +11910,10 @@ export interface components {
             terms_version: string;
             /** @description Whether Tubebe is registered for VAT now. false: no VAT is charged on these amounts; true: they are before VAT, which the invoice adds. */
             vat_registered: boolean;
+            /** @description The request for information asked to connect your own software (API): yes or maybe. Then api_access says what it includes. */
+            api_access_requested: boolean;
+            /** @description What API access includes (present when api_access_requested): part of every plan, never priced on the quote. Worded as in force when the quote was sent (version); a later change of wording never changes a sent quote. */
+            api_access?: components["schemas"]["QuoteLinkAPIAccess"];
             organization: {
                 /** @description The organisation's legal name as given on the Join request. */
                 legal_name?: string | null;
