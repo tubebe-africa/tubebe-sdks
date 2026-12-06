@@ -12384,6 +12384,10 @@ export interface components {
             published_revision_id: string | null;
             /** @description The draft, submitted or screening revision, if any. */
             open_revision_id: string | null;
+            /** @description The name in the latest revision (the one being edited, if any), so a list of listings can show it; null while that revision has no name yet. */
+            name?: string | null;
+            /** @description The address (slug) in the latest revision; null while that revision has none yet. */
+            slug?: string | null;
             /** @enum {string} */
             suspension_reason_code?: "security" | "legal" | "misleading" | "policy" | "partner_request";
             /** Format: date-time */

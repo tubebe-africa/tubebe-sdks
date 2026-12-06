@@ -38,6 +38,11 @@ class Listing:
     version: int
     created_at: datetime.datetime
     updated_at: datetime.datetime
+    name: None | str | Unset = UNSET
+    """ The name in the latest revision (the one being edited, if any), so a list of listings can show it; null
+    while that revision has no name yet. """
+    slug: None | str | Unset = UNSET
+    """ The address (slug) in the latest revision; null while that revision has none yet. """
     suspension_reason_code: ListingSuspensionReasonCode | Unset = UNSET
     published_at: datetime.datetime | Unset = UNSET
 
@@ -62,6 +67,18 @@ class Listing:
 
         updated_at = self.updated_at.isoformat()
 
+        name: None | str | Unset
+        if isinstance(self.name, Unset):
+            name = UNSET
+        else:
+            name = self.name
+
+        slug: None | str | Unset
+        if isinstance(self.slug, Unset):
+            slug = UNSET
+        else:
+            slug = self.slug
+
         suspension_reason_code: str | Unset = UNSET
         if not isinstance(self.suspension_reason_code, Unset):
             suspension_reason_code = self.suspension_reason_code
@@ -85,6 +102,10 @@ class Listing:
                 "updated_at": updated_at,
             }
         )
+        if name is not UNSET:
+            field_dict["name"] = name
+        if slug is not UNSET:
+            field_dict["slug"] = slug
         if suspension_reason_code is not UNSET:
             field_dict["suspension_reason_code"] = suspension_reason_code
         if published_at is not UNSET:
@@ -129,6 +150,24 @@ class Listing:
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
+        def _parse_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        name = _parse_name(d.pop("name", UNSET))
+
+        def _parse_slug(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        slug = _parse_slug(d.pop("slug", UNSET))
+
         _suspension_reason_code = d.pop("suspension_reason_code", UNSET)
         suspension_reason_code: ListingSuspensionReasonCode | Unset
         if isinstance(_suspension_reason_code, Unset):
@@ -155,6 +194,8 @@ class Listing:
             version=version,
             created_at=created_at,
             updated_at=updated_at,
+            name=name,
+            slug=slug,
             suspension_reason_code=suspension_reason_code,
             published_at=published_at,
         )

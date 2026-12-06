@@ -39515,6 +39515,18 @@ components:
             - string
             - 'null'
           description: The draft, submitted or screening revision, if any.
+        name:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The name in the latest revision (the one being edited, if any), so a list of listings can show it; null while that revision has no name yet.
+        slug:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The address (slug) in the latest revision; null while that revision has none yet.
         suspension_reason_code:
           x-tubebe-class: C2
           type: string
