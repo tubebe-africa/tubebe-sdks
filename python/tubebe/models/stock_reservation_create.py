@@ -28,6 +28,9 @@ class StockReservationCreate:
     product_id: str
     quantity: Quantity
     channel: StockReservationCreateChannel
+    """ Where the order was taken. storefront is an online sale to consumers: a medicine, alcohol or tobacco product
+    is refused there (422 category_not_permitted on product_id; the central category rules); pos (a licensed
+    counter) and the business channels are not. """
     operation_id: str
     reference: str | Unset = UNSET
     order_id: str | Unset = UNSET

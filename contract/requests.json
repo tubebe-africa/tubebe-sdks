@@ -332,6 +332,7 @@
      "local_technical_representative": "sample",
      "keml": true
     },
+    "regulated_category": "alcohol",
     "custom_fields": {
      "acme.route_code": "x"
     },
@@ -448,6 +449,7 @@
        "local_technical_representative": "sample",
        "keml": true
       },
+      "regulated_category": "alcohol",
       "custom_fields": {
        "acme.route_code": "x"
       },
@@ -552,6 +554,7 @@
      "local_technical_representative": "sample",
      "keml": true
     },
+    "regulated_category": "alcohol",
     "custom_fields": {
      "acme.route_code": "x"
     },

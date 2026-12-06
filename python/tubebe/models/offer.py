@@ -41,7 +41,8 @@ class Offer:
     status: OfferStatus
     created_at: datetime.datetime
     buyer_id: str | Unset = UNSET
-    """ Omit for a price list available to all authorised buyers. """
+    """ The one buyer this price is for. Omit it for a price list, which every signed-in member organisation can
+    read, competitors included; set it for a negotiated or contract price. """
     min_quantity: Quantity | Unset = UNSET
     valid_from: datetime.date | Unset = UNSET
     valid_to: datetime.date | Unset = UNSET

@@ -72,6 +72,10 @@ def sync_detailed(
 ) -> Response[Offer]:
     """Publish an offer (price list line, volume or contract price)
 
+     An offer without `buyer_id` is a price list line: every signed-in member organisation can read it,
+    your competitors included. For a negotiated, volume or contract price meant for one buyer, set
+    `buyer_id`; only you and that buyer can read it.
+
     Args:
         idempotency_key (str | Unset):
         tubebe_version (str | Unset):
@@ -107,6 +111,10 @@ def sync(
 ) -> Offer | None:
     """Publish an offer (price list line, volume or contract price)
 
+     An offer without `buyer_id` is a price list line: every signed-in member organisation can read it,
+    your competitors included. For a negotiated, volume or contract price meant for one buyer, set
+    `buyer_id`; only you and that buyer can read it.
+
     Args:
         idempotency_key (str | Unset):
         tubebe_version (str | Unset):
@@ -136,6 +144,10 @@ async def asyncio_detailed(
     tubebe_version: str | Unset = UNSET,
 ) -> Response[Offer]:
     """Publish an offer (price list line, volume or contract price)
+
+     An offer without `buyer_id` is a price list line: every signed-in member organisation can read it,
+    your competitors included. For a negotiated, volume or contract price meant for one buyer, set
+    `buyer_id`; only you and that buyer can read it.
 
     Args:
         idempotency_key (str | Unset):
@@ -169,6 +181,10 @@ async def asyncio(
     tubebe_version: str | Unset = UNSET,
 ) -> Offer | None:
     """Publish an offer (price list line, volume or contract price)
+
+     An offer without `buyer_id` is a price list line: every signed-in member organisation can read it,
+    your competitors included. For a negotiated, volume or contract price meant for one buyer, set
+    `buyer_id`; only you and that buyer can read it.
 
     Args:
         idempotency_key (str | Unset):

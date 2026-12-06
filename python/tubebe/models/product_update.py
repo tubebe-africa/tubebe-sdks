@@ -13,6 +13,10 @@ from ..models.product_update_item_type import (
     ProductUpdateItemType,
     check_product_update_item_type,
 )
+from ..models.product_update_regulated_category import (
+    ProductUpdateRegulatedCategory,
+    check_product_update_regulated_category,
+)
 from ..models.product_update_status import (
     ProductUpdateStatus,
     check_product_update_status,
@@ -48,6 +52,8 @@ class ProductUpdate:
     """ UN/ECE Recommendation 21 package code (eTIMS pkgUnitCd), e.g. CT carton, BG bag. """
     status: ProductUpdateStatus | Unset = UNSET
     health_product: HealthProductInput | Unset = UNSET
+    regulated_category: ProductUpdateRegulatedCategory | Unset = UNSET
+    """ Sets the regulated category (alcohol or tobacco). Not with health_product. """
     custom_fields: CustomFields | Unset = UNSET
     """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's
     definitions. """
@@ -92,6 +98,10 @@ class ProductUpdate:
         if not isinstance(self.health_product, Unset):
             health_product = self.health_product.to_dict()
 
+        regulated_category: str | Unset = UNSET
+        if not isinstance(self.regulated_category, Unset):
+            regulated_category = self.regulated_category
+
         custom_fields: dict[str, Any] | Unset = UNSET
         if not isinstance(self.custom_fields, Unset):
             custom_fields = self.custom_fields.to_dict()
@@ -129,6 +139,8 @@ class ProductUpdate:
             field_dict["status"] = status
         if health_product is not UNSET:
             field_dict["health_product"] = health_product
+        if regulated_category is not UNSET:
+            field_dict["regulated_category"] = regulated_category
         if custom_fields is not UNSET:
             field_dict["custom_fields"] = custom_fields
         if metadata is not UNSET:
@@ -195,6 +207,15 @@ class ProductUpdate:
         else:
             health_product = HealthProductInput.from_dict(_health_product)
 
+        _regulated_category = d.pop("regulated_category", UNSET)
+        regulated_category: ProductUpdateRegulatedCategory | Unset
+        if isinstance(_regulated_category, Unset):
+            regulated_category = UNSET
+        else:
+            regulated_category = check_product_update_regulated_category(
+                _regulated_category
+            )
+
         _custom_fields = d.pop("custom_fields", UNSET)
         custom_fields: CustomFields | Unset
         if isinstance(_custom_fields, Unset):
@@ -228,6 +249,7 @@ class ProductUpdate:
             package_unit=package_unit,
             status=status,
             health_product=health_product,
+            regulated_category=regulated_category,
             custom_fields=custom_fields,
             metadata=metadata,
             source_values=source_values,

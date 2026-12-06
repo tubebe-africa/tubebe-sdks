@@ -17,6 +17,10 @@ from attrs import field as _attrs_field
 from typing_extensions import Self
 
 from ..models.product_item_type import ProductItemType, check_product_item_type
+from ..models.product_regulated_category import (
+    ProductRegulatedCategory,
+    check_product_regulated_category,
+)
 from ..models.product_status import ProductStatus, check_product_status
 from ..types import UNSET, Unset
 
@@ -79,6 +83,11 @@ class Product:
     with it is an HPT: its stock movements (except counts) and despatch lines carry a batch (GS1 AI 10: 1 to 20
     characters of set 82) and an expiry date, a shipment carrying an open HPT order line declares its lines, and it
     always has a GTIN. """
+    regulated_category: ProductRegulatedCategory | Unset = UNSET
+    """ Alcohol or tobacco: the supplier's statement of a regulated category. Medicines are health_product. Online
+    consumer sale of a regulated product is refused (POST /inventory/reservations, channel storefront: 422
+    category_not_permitted on product_id); trade between businesses and the pos channel continue. Not with
+    health_product. """
     custom_fields: CustomFields | Unset = UNSET
     """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's
     definitions. """
@@ -146,6 +155,10 @@ class Product:
         if not isinstance(self.health_product, Unset):
             health_product = self.health_product.to_dict()
 
+        regulated_category: str | Unset = UNSET
+        if not isinstance(self.regulated_category, Unset):
+            regulated_category = self.regulated_category
+
         custom_fields: dict[str, Any] | Unset = UNSET
         if not isinstance(self.custom_fields, Unset):
             custom_fields = self.custom_fields.to_dict()
@@ -206,6 +219,8 @@ class Product:
             field_dict["gs1"] = gs1
         if health_product is not UNSET:
             field_dict["health_product"] = health_product
+        if regulated_category is not UNSET:
+            field_dict["regulated_category"] = regulated_category
         if custom_fields is not UNSET:
             field_dict["custom_fields"] = custom_fields
         if metadata is not UNSET:
@@ -298,6 +313,13 @@ class Product:
         else:
             health_product = HealthProduct.from_dict(_health_product)
 
+        _regulated_category = d.pop("regulated_category", UNSET)
+        regulated_category: ProductRegulatedCategory | Unset
+        if isinstance(_regulated_category, Unset):
+            regulated_category = UNSET
+        else:
+            regulated_category = check_product_regulated_category(_regulated_category)
+
         _custom_fields = d.pop("custom_fields", UNSET)
         custom_fields: CustomFields | Unset
         if isinstance(_custom_fields, Unset):
@@ -354,6 +376,7 @@ class Product:
             etims_item_code=etims_item_code,
             gs1=gs1,
             health_product=health_product,
+            regulated_category=regulated_category,
             custom_fields=custom_fields,
             metadata=metadata,
             origin=origin,

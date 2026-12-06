@@ -273,7 +273,10 @@ export interface paths {
         /** Offers you publish (supplier) or may use (buyer) */
         get: operations["listOffers"];
         put?: never;
-        /** Publish an offer (price list line, volume or contract price) */
+        /**
+         * Publish an offer (price list line, volume or contract price)
+         * @description An offer without `buyer_id` is a price list line: every signed-in member organisation can read it, your competitors included. For a negotiated, volume or contract price meant for one buyer, set `buyer_id`; only you and that buyer can read it.
+         */
         post: operations["createOffer"];
         delete?: never;
         options?: never;
@@ -6367,6 +6370,11 @@ export interface components {
             readonly etims_item_code?: string;
             gs1?: components["schemas"]["ProductGS1"];
             health_product?: components["schemas"]["HealthProduct"];
+            /**
+             * @description Alcohol or tobacco: the supplier's statement of a regulated category. Medicines are health_product. Online consumer sale of a regulated product is refused (POST /inventory/reservations, channel storefront: 422 category_not_permitted on product_id); trade between businesses and the pos channel continue. Not with health_product.
+             * @enum {string}
+             */
+            regulated_category?: "alcohol" | "tobacco";
             /** @enum {string} */
             status: "active" | "discontinued";
             custom_fields?: components["schemas"]["CustomFields"];
@@ -6431,6 +6439,11 @@ export interface components {
             package_unit?: string;
             /** @description Makes the product a health product (HPT); it then needs a GTIN and a category. */
             health_product?: components["schemas"]["HealthProductInput"];
+            /**
+             * @description Alcohol or tobacco: the supplier's statement of a regulated category. Medicines are health_product. Online consumer sale of a regulated product is refused (POST /inventory/reservations, channel storefront: 422 category_not_permitted on product_id); trade between businesses and the pos channel continue. Not with health_product.
+             * @enum {string}
+             */
+            regulated_category?: "alcohol" | "tobacco";
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
             source_values?: components["schemas"]["SourceValuesInput"];
@@ -6534,6 +6547,11 @@ export interface components {
             status?: "active" | "discontinued";
             /** @description The fields given replace the current ones; a product that becomes a health product needs a GTIN and a category. A health product stays one. */
             health_product?: components["schemas"]["HealthProductInput"];
+            /**
+             * @description Sets the regulated category (alcohol or tobacco). Not with health_product.
+             * @enum {string}
+             */
+            regulated_category?: "alcohol" | "tobacco";
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
             /** @description Replaces what the source system said before. */
@@ -6556,7 +6574,7 @@ export interface components {
             object: "offer";
             readonly supplier_id: string;
             product_id: string;
-            /** @description Omit for a price list available to all authorised buyers. */
+            /** @description The one buyer this price is for. Omit it for a price list, which every signed-in member organisation can read, competitors included; set it for a negotiated or contract price. */
             buyer_id?: string;
             unit_price: components["schemas"]["Money"];
             min_quantity?: components["schemas"]["Quantity"];
@@ -9192,7 +9210,10 @@ export interface components {
             location_id: string;
             product_id: string;
             quantity: components["schemas"]["Quantity"];
-            /** @enum {string} */
+            /**
+             * @description Where the order was taken. storefront is an online sale to consumers: a medicine, alcohol or tobacco product is refused there (422 category_not_permitted on product_id; the central category rules); pos (a licensed counter) and the business channels are not.
+             * @enum {string}
+             */
             channel: "storefront" | "whatsapp" | "order" | "pos" | "other";
             reference?: string;
             order_id?: string;

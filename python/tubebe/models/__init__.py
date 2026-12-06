@@ -1118,13 +1118,16 @@ from .product_batch_result_results_item_status import (
 )
 from .product_create import ProductCreate
 from .product_create_item_type import ProductCreateItemType
+from .product_create_regulated_category import ProductCreateRegulatedCategory
 from .product_gs1 import ProductGS1
 from .product_gs1_status import ProductGS1Status
 from .product_item_type import ProductItemType
 from .product_list import ProductList
+from .product_regulated_category import ProductRegulatedCategory
 from .product_status import ProductStatus
 from .product_update import ProductUpdate
 from .product_update_item_type import ProductUpdateItemType
+from .product_update_regulated_category import ProductUpdateRegulatedCategory
 from .product_update_status import ProductUpdateStatus
 from .project_brief import ProjectBrief
 from .project_brief_consent import ProjectBriefConsent
@@ -2464,13 +2467,16 @@ __all__ = (
     "ProductBatchResultResultsItemStatus",
     "ProductCreate",
     "ProductCreateItemType",
+    "ProductCreateRegulatedCategory",
     "ProductGS1",
     "ProductGS1Status",
     "ProductItemType",
     "ProductList",
+    "ProductRegulatedCategory",
     "ProductStatus",
     "ProductUpdate",
     "ProductUpdateItemType",
+    "ProductUpdateRegulatedCategory",
     "ProductUpdateStatus",
     "ProjectBrief",
     "ProjectBriefConsent",
