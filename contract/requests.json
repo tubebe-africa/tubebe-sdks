@@ -5490,6 +5490,26 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listConsentStaffAccessEvents",
+   "method": "GET",
+   "path": "/consent/staff-access-events",
+   "tag": "Sharing",
+   "params": {
+    "path": {},
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "getTradeSharing",
    "method": "GET",
    "path": "/trades/{trade_id}/shared-with",

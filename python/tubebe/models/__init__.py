@@ -1365,6 +1365,11 @@ from .source_values import SourceValues
 from .source_values_codes import SourceValuesCodes
 from .source_values_input import SourceValuesInput
 from .source_values_input_codes import SourceValuesInputCodes
+from .staff_access_event import StaffAccessEvent
+from .staff_access_event_data_class import StaffAccessEventDataClass
+from .staff_access_event_list import StaffAccessEventList
+from .staff_access_event_staff_roles_item import StaffAccessEventStaffRolesItem
+from .staff_access_event_subject import StaffAccessEventSubject
 from .stock_authority_opening_balances import StockAuthorityOpeningBalances
 from .stock_authority_opening_balances_balances_item import (
     StockAuthorityOpeningBalancesBalancesItem,
@@ -2715,6 +2720,11 @@ __all__ = (
     "SourceValuesCodes",
     "SourceValuesInput",
     "SourceValuesInputCodes",
+    "StaffAccessEvent",
+    "StaffAccessEventDataClass",
+    "StaffAccessEventList",
+    "StaffAccessEventStaffRolesItem",
+    "StaffAccessEventSubject",
     "StockAuthorityOpeningBalances",
     "StockAuthorityOpeningBalancesBalancesItem",
     "StockAuthoritySwitch",

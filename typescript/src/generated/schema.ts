@@ -3378,6 +3378,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/consent/staff-access-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * When Tubebe staff revealed your organisation's personal data, newest first (journey gap F63)
+         * @description Each time a Tubebe operator revealed C3 data about your organisation in Tubebe's operations console (your request to join the network, its request for information, your partner application or a claim of it), by the operator's role only (never their name), with what was revealed (field names, never values) and the reason and ticket the operator gave. Reveals made before your request or application was linked to your organisation show once it is linked. People only. Behind staff_reveal_records_enabled: off for your organisation, 404.
+         */
+        get: operations["listConsentStaffAccessEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trades/{trade_id}/shared-with": {
         parameters: {
             query?: never;
@@ -11317,6 +11337,37 @@ export interface components {
         };
         AccessEventList: {
             data: components["schemas"]["AccessEvent"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        /** @description One reveal of your organisation's data by Tubebe staff in Tubebe's operations console (journey gap F63): the operator's role (never who), the record it concerned, the data class and the names of the fields revealed (never their values), and the reason and ticket the operator gave, when given. */
+        StaffAccessEvent: {
+            /** @example sar_01JD7T6Q9R3XK2M4N5P6V7W8Y9 */
+            id: string;
+            /** @constant */
+            object: "staff_access_event";
+            /** Format: date-time */
+            at: string;
+            /**
+             * @description Your request to join the network, its request for information, your partner application, or a claim of it.
+             * @enum {string}
+             */
+            subject: "network_request" | "network_rfi" | "partner_application" | "partner_claim";
+            staff_roles: ("ops.network" | "ops.partners")[];
+            /** @enum {string} */
+            data_class: "C3" | "C4";
+            /**
+             * @example [
+             *       "contact_name",
+             *       "contact_email"
+             *     ]
+             */
+            revealed_fields: string[];
+            reason: string | null;
+            ticket: string | null;
+        };
+        StaffAccessEventList: {
+            data: components["schemas"]["StaffAccessEvent"][];
             has_more: boolean;
             next_cursor?: string | null;
         };
@@ -24710,6 +24761,45 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listConsentStaffAccessEvents: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of staff access events. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAccessEventList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };

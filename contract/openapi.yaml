@@ -12521,6 +12521,54 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /consent/staff-access-events:
+    get:
+      operationId: listConsentStaffAccessEvents
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: When Tubebe staff revealed your organisation's personal data, newest first (journey gap F63)
+      description: 'Each time a Tubebe operator revealed C3 data about your organisation in Tubebe''s operations console (your request to join the network, its request for information, your partner application or a claim of it), by the operator''s role only (never their name), with what was revealed (field names, never values) and the reason and ticket the operator gave. Reveals made before your request or application was linked to your organisation show once it is linked. People only. Behind staff_reveal_records_enabled: off for your organisation, 404.'
+      tags:
+        - Sharing
+      security:
+        - oauth2:
+            - consents:read
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of staff access events.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAccessEventList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /trades/{trade_id}/shared-with:
     parameters:
       - name: trade_id
@@ -36120,6 +36168,96 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AccessEvent'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    StaffAccessEvent:
+      type: object
+      additionalProperties: false
+      description: 'One reveal of your organisation''s data by Tubebe staff in Tubebe''s operations console (journey gap F63): the operator''s role (never who), the record it concerned, the data class and the names of the fields revealed (never their values), and the reason and ticket the operator gave, when given.'
+      required:
+        - id
+        - object
+        - at
+        - subject
+        - staff_roles
+        - data_class
+        - revealed_fields
+        - reason
+        - ticket
+      properties:
+        id:
+          x-tubebe-class: C1
+          type: string
+          examples:
+            - sar_01JD7T6Q9R3XK2M4N5P6V7W8Y9
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: staff_access_event
+        at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        subject:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - network_request
+            - network_rfi
+            - partner_application
+            - partner_claim
+          description: Your request to join the network, its request for information, your partner application, or a claim of it.
+        staff_roles:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+            enum:
+              - ops.network
+              - ops.partners
+        data_class:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - C3
+            - C4
+        revealed_fields:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+          examples:
+            - - contact_name
+              - contact_email
+        reason:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          maxLength: 500
+        ticket:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+    StaffAccessEventList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffAccessEvent'
         has_more:
           x-tubebe-class: C1
           type: boolean
