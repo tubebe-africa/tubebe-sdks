@@ -205,8 +205,8 @@ func VerifyEntryInclusion(entry *Entry, pub any) (Checkpoint, error) {
 	return cp, nil
 }
 
-// CheckBinding is the answer to "is this entry about this checkpoint, by this log?": the canonicalised body (a
-// protobuf message) must carry the 64-byte digest as a field, and a 64-byte field that verifies as an Ed25519ph
+// CheckBinding is the answer to "is this entry about this checkpoint, by this log?": the canonicalised body (canonical
+// JSON on the live shard, protobuf wire format accepted too: bodyBytesFields) must carry the 64-byte digest as a field, and a 64-byte field that verifies as an Ed25519ph
 // signature over that digest by one of the allowed keys (the submitter's own at Submit; the trusted log keys offline).
 // A key the body itself carries is never enough: anyone can post a digest under a key of their own. The scan is
 // schema-free, so a field renumbering in protobuf-specs cannot make it pass or fail silently: the bytes are there or
@@ -217,7 +217,7 @@ func CheckBinding(entry *Entry, digest [64]byte, allowed []ed25519.PublicKey) er
 	}
 	hasDigest := false
 	var sigs [][]byte
-	for _, f := range scanBytesFields(entry.CanonicalizedBody) {
+	for _, f := range bodyBytesFields(entry.CanonicalizedBody) {
 		if len(f) != 64 {
 			continue
 		}

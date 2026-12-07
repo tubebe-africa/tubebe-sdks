@@ -3,7 +3,53 @@
 
 package rekor
 
-import "encoding/binary"
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/binary"
+	"encoding/json"
+)
+
+// bodyBytesFields returns the byte values a canonicalised body carries, whatever its encoding. The live Rekor v2
+// shard (log2025-1, checked 2026-12-07) answers canonical JSON (protojson): every bytes field is a standard base64
+// string, so each string value that decodes is returned, at every nesting level. A body that is not JSON is walked
+// as protobuf wire format (scanBytesFields). Both stay schema-free: a renamed or renumbered field can neither make a
+// binding pass nor fail silently, because the digest and the signature are either there or not.
+func bodyBytesFields(body []byte) []string {
+	trimmed := bytes.TrimSpace(body)
+	if len(trimmed) == 0 || trimmed[0] != '{' || !json.Valid(trimmed) {
+		return scanBytesFields(body)
+	}
+	dec := json.NewDecoder(bytes.NewReader(trimmed))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
+		return nil
+	}
+	var out []string
+	jsonStrings(v, 0, &out)
+	return out
+}
+
+func jsonStrings(v any, depth int, out *[]string) {
+	if depth > 16 {
+		return
+	}
+	switch t := v.(type) {
+	case map[string]any:
+		for _, x := range t {
+			jsonStrings(x, depth+1, out)
+		}
+	case []any:
+		for _, x := range t {
+			jsonStrings(x, depth+1, out)
+		}
+	case string:
+		if b, err := base64.StdEncoding.DecodeString(t); err == nil {
+			*out = append(*out, string(b))
+		}
+	}
+}
 
 // scanBytesFields walks a protobuf wire-format message without its schema and returns every length-delimited field
 // value, at every nesting level: a value that itself parses as a message is both returned and descended into. It is

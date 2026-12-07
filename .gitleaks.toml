@@ -1,0 +1,18 @@
+# gitleaks configuration of the public SDK repository (secret scan E1 of the assembled tree, and of every release).
+# The default rules apply; this file only records reviewed false positives, each with a reason. Never allow-list a
+# real credential: rotate it instead.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed false positives"
+# Rekor v2 key-details enum (2026-12-07, app PR 628): verify/rekor/binding_live_test.go carries a canonicalised body
+# exactly as the live Rekor v2 shard answered it, with "keyDetails":"PKIX_ED25519_PH" (Ed25519ph), which
+# generic-api-key matches. It is a public protocol constant, not a credential (the same entry as in the app
+# repository's .gitleaks.toml, PR 421). Allowed only when the detected secret is exactly that constant (regexTarget
+# "secret"), so the file stays scanned; a real key never equals this literal.
+regexTarget = "secret"
+regexes = [
+  '''^PKIX_ED25519_PH$''',
+]
