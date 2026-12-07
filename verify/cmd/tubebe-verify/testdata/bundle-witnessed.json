@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "envelope": {
+    "schema_version": "1",
+    "evidence_type": "commissioning",
+    "canonicalisation_alg": "cbor/rfc8949-core-deterministic",
+    "hash_alg": "sha-256",
+    "evidence_id": "evd_01JCQ5Z8M2K4N6P8R0T2V4X6F4",
+    "source_event_id": "cmn_01JCQ5Z8M2K4N6P8R0T2V4X6FA",
+    "event_time": "2026-11-15T07:00:00Z",
+    "received_time": "2026-11-15T07:00:00.5Z",
+    "payload_digest": "6uFLG/ObOa3IlGy6Y1aoV4p1wKbCEe+E0+J6DuTJcVE=",
+    "device_ref": "dev:line-1",
+    "key_id": "sbx-device-fixture",
+    "evidence_class": "commissioning",
+    "provenance_confidence_class": "declared",
+    "retention_class": "operational_7y",
+    "consent_purpose": "custody_evidence"
+  },
+  "domain": "tubebe/evidence/commissioning",
+  "nonce": "HB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs=",
+  "leaf_index": 4,
+  "tree_size": 6,
+  "inclusion_path": [
+    "pAQVtjrCNHSLp3sIfa8HttFFeuR1dQowAh7oD4S/w/0=",
+    "ribzthcz7r/HgRp6jjPVAPPSgdI8j8cfAWECBwSUU/Q="
+  ],
+  "checkpoint": "dHViZWJlLmFmcmljYS9ldmlkZW5jZS1sb2cvc2FuZGJveAo2Cm9HQlBteUFiZ3pZaHlhYmlrY094ZWN2K2FZN045T25XWTQzZ2NCbndQTzA9CgrigJQgc2J4LWV2aWRlbmNlLWZpeHR1cmUgdkk5OUZhTFRXNWxUcEVlNkpuSnZJQUtuWVo4c3p3Y0Q3TWl4dUk2SXJDMmxPWXlXQXhTU3J3Y3pRTi8reENsY3FKeE85L05vWm5VenlzU1NtTmRlUHZETFFnND0K4oCUIHdpdG5lc3MuZml4dHVyZS50ZXN0IDY2bUJ1UUFBQUFCcSt2QkFKbk9CREN1WWgrcVdrV0xaWU5NbTU2TU13OGJHc1V4RGlXdkJCZXFZVjh4MWxyNFA0aEtiVk9LRzgvbUNlM1JLZGhJYUF0b1NZWnprbDFHcWtFRFdEQT09Cg==",
+  "receipt": "0oRYHaMBJwRUc2J4LWV2aWRlbmNlLWZpeHR1cmUZAYsBoRkBjKEggVhIgwYEglggpAQVtjrCNHSLp3sIfa8HttFFeuR1dQowAh7oD4S/w/1YIK4m87YXM+6/x4Eaeo4z1QDz0oHSPI/HHwFhAgcElFP09lhAr0hJaWD94DhpZidRbmAD5wbNuUzoPLUNKJvcBDoc/q7WoYa6pvJaSm3XyPjbCO2/vw8Ck0EAVyIS0MAq9U2BAg==",
+  "anchors": [
+    {
+      "provider": "rekor",
+      "status": "confirmed",
+      "checkpoint_hash": "xckbxKhiAZYE5b+VkalM1/zBvq04skFCU4uInGkOKEM=",
+      "reference": "rekor:2:x",
+      "at": "2026-11-15T07:06:00Z",
+      "evidence": "eyJsb2dJbmRleCI6IjIiLCJraW5kVmVyc2lvbiI6eyJraW5kIjoiaGFzaGVkcmVrb3JkIiwidmVyc2lvbiI6IjAuMC4yIn0sImludGVncmF0ZWRUaW1lIjoiMTc5NDcyNjM2MCIsImluY2x1c2lvblByb29mIjp7ImxvZ0luZGV4IjoiMiIsInJvb3RIYXNoIjoiQjFnVDZNU0dmTE5vM3RUdlVZZ2pJMW1kUUpXVTU4NldNaTZZc1dveUlHWT0iLCJ0cmVlU2l6ZSI6IjMiLCJoYXNoZXMiOlsiRWlPUWllWW53VXcyRFY4c3NKUXdCMEFzcEVtMHk1SGl5eVp6elBLTUVLbz0iXSwiY2hlY2twb2ludCI6eyJlbnZlbG9wZSI6InJla29yLmZpeHR1cmUudGVzdCAtIDFcbjNcbkIxZ1Q2TVNHZkxObzN0VHZVWWdqSTFtZFFKV1U1ODZXTWk2WXNXb3lJR1k9XG5cbuKAlCByZWtvci5maXh0dXJlLnRlc3QgOFcwRjdNandpMjk4cW9sQjN0SVMra1gvb3Z4THgzR3lwQXhiZkFndmdtaTFiL3RTNUhhL1VwTXNPK2xjZVl1WUhTeDVURDhTMXFoMzlGZjdHSzloY0tRaW5BTT1cbiJ9fSwiY2Fub25pY2FsaXplZEJvZHkiOiJDZ3hvWVhOb1pXUnlaV3R2Y21RU0JUQXVNQzR5R3NFQkNyNEJDa1FJQXhKQWM1SnR4akRWWDl4cFhwYndZUEhIcS9EUG5EN0JkdnZkUStscUJ5Uit4RDYvYWVlYVl1Vm5jaHNBTVFhd2t3QTNXN2JHU0Rpc2JNZlVMYjJES2MrWWZSSjJDa0NYZnUvd0RabWNSUXg3YWtPeVR2NVUzMzhGQlgwalFEdzZjb3pKdWM3d2tzd0ZmWXBSdGNSVGZDY2VIWWJFSEZjNGVvTlpjRmFnNFBETXIxd2xnTVlQRWpJS0xnb3NNQ293QlFZREsyVndBeUVBSVZMNDBadDVIU1JGTWtMaFh5NnJiTGZQK250cVh0TUFsNVlPQnBpQjJ4SVlDQT09In0="
+    },
+    {
+      "provider": "tsa",
+      "status": "pending",
+      "checkpoint_hash": "xckbxKhiAZYE5b+VkalM1/zBvq04skFCU4uInGkOKEM="
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+Third-party components of tubebe-verify (developers.tubebe.africa/sdk/verify)
+
+The module and the tubebe-verify binaries include the following Go modules, unmodified, at the versions go.mod
+pins. Each is distributed under its own licence; the full texts are in each module's source at the address given.
+
+github.com/fxamacker/cbor/v2 v2.10.0                     MIT           https://github.com/fxamacker/cbor
+github.com/x448/float16 v0.8.4                           MIT           https://github.com/x448/float16
+github.com/transparency-dev/merkle v0.0.2                Apache-2.0    https://github.com/transparency-dev/merkle
+github.com/veraison/go-cose v1.3.0                       MPL-2.0       https://github.com/veraison/go-cose
+github.com/digitorus/pkcs7 (d678ea5ea03f)                MIT           https://github.com/digitorus/pkcs7
+github.com/digitorus/timestamp (b4b58b92aa51)            BSD-2-Clause  https://github.com/digitorus/timestamp
+
+MPL-2.0 (go-cose): the Source Code Form of the covered files is available, unmodified, at
+https://github.com/veraison/go-cose/tree/v1.3.0 (Mozilla Public License 2.0, section 3.2). tubebe-verify does not
+modify them.
+
+The Go standard library is BSD-3-Clause (https://go.dev/LICENSE), compiled into every binary.

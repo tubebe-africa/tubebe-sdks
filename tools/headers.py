@@ -12,7 +12,7 @@ The header is the one in Part 4 of the Open-Source Contribution Policy:
   SPDX-License-Identifier: Apache-2.0
 
 as the first two lines (after a `#!` line, if any), commented for the language. Source files are the TypeScript,
-JavaScript and Python files of the released components. It runs in this repository (sdk/...) and, copied to
+JavaScript, Python and Go (verify/, tubebe-verify) files of the released components. It runs in this repository (sdk/...) and, copied to
 tools/headers.py, in the public SDK repository (typescript/, python/, tools/ at its root). Standard library only.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 YEAR = 2026
 OWNER = 'Tubebe Transport and Courier Services Ltd and contributors'
 SPDX = 'SPDX-License-Identifier: Apache-2.0'
-COMMENT = {'.ts': '//', '.mts': '//', '.js': '//', '.mjs': '//', '.py': '#'}
+COMMENT = {'.ts': '//', '.mts': '//', '.js': '//', '.mjs': '//', '.py': '#', '.go': '//'}
 HEADER = re.compile(r'^(//|#) Copyright 20\d\d(-20\d\d)? ' + re.escape(OWNER) + r'\n\1 ' + re.escape(SPDX) + r'\n')
 
 HERE = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ else:                                # this repository: sdk/release/headers.py
     BASE = ROOT / 'sdk'
     TOOLS = [BASE / 'release', BASE / 'release_check.py']
 SOURCES = [BASE / 'typescript' / d for d in ('src', 'test', 'examples')] + \
-          [BASE / 'python' / d for d in ('tubebe', 'tests', 'examples')] + TOOLS
+          [BASE / 'python' / d for d in ('tubebe', 'tests', 'examples')] + [BASE / 'verify'] + TOOLS
 SKIP = re.compile(r'(^|/)(node_modules|dist|__pycache__|\.venv[^/]*|\.mypy_cache|\.pytest_cache)(/|$)')
 
 

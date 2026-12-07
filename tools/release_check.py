@@ -6,11 +6,13 @@
                                                               contract is a warning
   python3 sdk/release_check.py npm-pack <npm pack --json>     the npm package holds what it should and nothing else
   python3 sdk/release_check.py python-dist <dir>              the wheel and sdist in <dir> hold what they should
-  python3 sdk/release_check.py workflow [<file>]              sdk-release.yml (or <file>) stays locked, and
+  python3 sdk/release_check.py workflow [<file>]              sdk-release.yml (or <file>, also verify-release.yml) stays locked, and
                                                               sdk-sync.yml keeps its gates and the private-only
                                                               guard (needs PyYAML)
   python3 sdk/release_check.py release --tag sdk-ts-v0.2.0    everything a release needs (the release workflow)
   python3 sdk/release_check.py release --tag go/v0.2.0        the same for the Go SDK (tagged in the public repository)
+  python3 sdk/release_check.py release --tag verify/v0.1.0    the same for tubebe-verify (DS-538: versioned on its own,
+                                                              not with the contract)
 
 `npm-pack` and `python-dist` take `--release` to apply the release rules as well (no private marker, no licence
 placeholder). Standard library only (Python 3.11 or later), except `workflow`. Nothing here talks to a registry or
@@ -31,10 +33,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 if Path(__file__).resolve().parent.name == 'tools':   # the public SDK repository (sdk/release/assemble.py)
-    TS, PY, GO = ROOT / 'typescript', ROOT / 'python', ROOT / 'go'
+    TS, PY, GO, VERIFY = ROOT / 'typescript', ROOT / 'python', ROOT / 'go', ROOT / 'verify'
     CONTRACT = ROOT / 'contract' / 'openapi.yaml'
 else:
-    TS, PY, GO = ROOT / 'sdk' / 'typescript', ROOT / 'sdk' / 'python', ROOT / 'sdk' / 'go'
+    TS, PY, GO, VERIFY = ROOT / 'sdk' / 'typescript', ROOT / 'sdk' / 'python', ROOT / 'sdk' / 'go', ROOT / 'sdk' / 'verify'
     CONTRACT = ROOT / 'api' / 'openapi.yaml'
 # The first public release (0.2.0) has no Go SDK in the public repository: there the Go checks apply once go/ is
 # part of the release tree. Here sdk/go must exist.
@@ -44,7 +46,9 @@ LICENCE_PLACEHOLDER = 'TUBEBE-LICENCE-PLACEHOLDER'
 PY_LICENCE_PLACEHOLDER = 'LicenseRef-Tubebe-Licence-Placeholder'
 PRIVATE_CLASSIFIER = 'Private :: Do Not Upload'
 # The Go module is released from the public SDK repository, where it lives in go/: Go requires the tag go/vX.Y.Z.
-TAG_PREFIX = {'ts': 'sdk-ts-v', 'py': 'sdk-py-v', 'go': 'go/v'}
+# tubebe-verify (DS-538) lives in verify/ there, so its tag is verify/vX.Y.Z.
+TAG_PREFIX = {'ts': 'sdk-ts-v', 'py': 'sdk-py-v', 'go': 'go/v', 'verify': 'verify/v'}
+VERIFY_MODULE = 'developers.tubebe.africa/sdk/verify'
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -90,9 +94,10 @@ def py_versions() -> tuple[str, str | None]:
     return project['version'], (m.group(1) if m else None)
 
 
-def go_version() -> str | None:
-    """The Go SDK has no package metadata: its version is the Version constant (sdk/go/version.go)."""
-    m = re.search(r'^const Version = "([^"]+)"', (GO / 'version.go').read_text(encoding='utf-8'), re.M)
+def go_version(module: Path | None = None) -> str | None:
+    """A Go module has no package metadata: its version is the Version constant (sdk/go/version.go,
+    sdk/verify/version.go)."""
+    m = re.search(r'^const Version = "([^"]+)"', ((module or GO) / 'version.go').read_text(encoding='utf-8'), re.M)
     return m.group(1) if m else None
 
 
@@ -133,6 +138,8 @@ def check_versions(strict: bool) -> dict[str, str]:
             (error if strict else warn)(f'{name}: {why} (sdk/VERSIONING.md: bump the SDK version with the contract)')
     for sdk, path in (('ts', TS), ('py', PY), ('go', GO))[:3 if HAS_GO else 2]:
         check_changelog(path / 'CHANGELOG.md', None)
+    if VERIFY.is_dir():
+        check_verify(None)
     print(f'contract {contract}; @tubebe/sdk {ts}; tubebe {py}; Go {go}')
     return {'contract': contract, 'ts': ts, 'py': py, 'go': go}
 
@@ -300,27 +307,39 @@ def check_python_dist(dist: Path, release: bool) -> None:
 
 GATE = "vars.SDK_PUBLISH_ENABLED == 'true'"
 PUBLISH_ENVIRONMENT = 'sdk-release'
+# The release workflows of the public SDK repository: the tags each runs on, and what counts as publishing there (a
+# job that publishes runs in the sdk-release environment). tubebe-verify publishes nothing to a registry: its GitHub
+# release is the publication, so that job waits for the approval.
+RELEASE_WORKFLOWS = {
+    'sdk-release.yml': (['sdk-py-v*', 'sdk-ts-v*'], ('npm publish', 'gh-action-pypi-publish')),
+    'verify-release.yml': (['verify/v*'], ('gh release create',)),
+}
 
 
 def check_workflow(path: Path | None = None) -> None:
-    """sdk-release.yml runs only on release tags, every job is gated on SDK_PUBLISH_ENABLED, every job that can reach
-    a registry runs in the sdk-release environment, and no job reads a repository secret."""
+    """A release workflow (sdk-release.yml, verify-release.yml) runs only on its release tags, every job is gated on
+    SDK_PUBLISH_ENABLED, every job that publishes runs in the sdk-release environment, and no job reads a repository
+    secret."""
     import yaml  # PyYAML (sdk/requirements-release.txt)
 
     path = path or ROOT / '.github' / 'workflows' / 'sdk-release.yml'
     text = path.read_text(encoding='utf-8')
     wf = yaml.safe_load(text)
     on = wf.get(True, wf.get('on'))  # YAML 1.1 reads the key `on` as True
+    if path.name not in RELEASE_WORKFLOWS:
+        error(f'{path.name}: not a release workflow ({", ".join(RELEASE_WORKFLOWS)})')
+        return
+    tags, publish_marks = RELEASE_WORKFLOWS[path.name]
     if not isinstance(on, dict) or set(on) != {'push'} or set(on['push']) != {'tags'} or \
-            sorted(on['push']['tags']) != ['sdk-py-v*', 'sdk-ts-v*']:
-        error(f'{path.name}: must run only on push of the tags sdk-ts-v* and sdk-py-v*')
+            sorted(on['push']['tags']) != tags:
+        error(f'{path.name}: must run only on push of the tags {" and ".join(tags)}')
     if wf.get('permissions') != {}:
         error(f'{path.name}: top-level permissions must be {{}} (each job asks for what it needs)')
     for name, job in wf.get('jobs', {}).items():
         if GATE not in str(job.get('if', '')):
             error(f'{path.name}: job {name} is not gated on {GATE}')
         steps = json.dumps(job.get('steps', []))
-        publishes = 'npm publish' in steps or 'gh-action-pypi-publish' in steps
+        publishes = any(m in steps for m in publish_marks)
         env = job.get('environment')
         env_name = env.get('name') if isinstance(env, dict) else env
         if publishes and env_name != PUBLISH_ENVIRONMENT:
@@ -403,10 +422,35 @@ def check_sync_workflow(path: Path) -> None:
 
 # --- release ------------------------------------------------------------------------------------------------------
 
+def check_verify(release: str | None) -> str:
+    """tubebe-verify: its own SemVer (not the contract's), a changelog, the Apache-2.0 licence, the vanity module path,
+    and no import of the platform. Returns the version."""
+    rel = VERIFY.relative_to(ROOT).as_posix()
+    version = go_version(VERIFY)
+    if version is None or not SEMVER.match(version):
+        error(f'{rel}/version.go: no `const Version = "X.Y.Z"`')
+        version = ''
+    mod = re.search(r'^module (\S+)', (VERIFY / 'go.mod').read_text(encoding='utf-8'), re.M)
+    if not mod or mod.group(1) != VERIFY_MODULE:
+        error(f'{rel}/go.mod: the module path must be {VERIFY_MODULE} (the vanity import path)')
+    for f in sorted(VERIFY.rglob('*.go')) + [VERIFY / 'go.mod']:
+        if 'github.com/AnditiOchieng/' in f.read_text(encoding='utf-8'):
+            error(f'{f.relative_to(ROOT).as_posix()}: tubebe-verify must not import the platform')
+    check_changelog(VERIFY / 'CHANGELOG.md', release)
+    check_licence_file((VERIFY / 'LICENSE').read_text(encoding='utf-8'), rel, release is not None)
+    return version
+
+
 def check_release(tag: str) -> None:
     sdk = next((k for k, p in TAG_PREFIX.items() if tag.startswith(p)), None)
     if sdk is None:
-        error(f'tag {tag} is none of {TAG_PREFIX["ts"]}<version>, {TAG_PREFIX["py"]}<version>, {TAG_PREFIX["go"]}<version>')
+        error(f'tag {tag} is none of ' + ', '.join(p + '<version>' for p in TAG_PREFIX.values()))
+        return
+    if sdk == 'verify':
+        version = check_verify(tag.removeprefix(TAG_PREFIX['verify']))
+        if tag != TAG_PREFIX['verify'] + version:
+            error(f'tag {tag} does not name the module version {version} (expected {TAG_PREFIX["verify"] + version})')
+        print(f'release {tag}: {VERIFY_MODULE} {version}')
         return
     versions = check_versions(strict=True)
     version = versions[sdk]
@@ -446,6 +490,8 @@ def main(argv: list[str]) -> None:
         check_python_dist(Path(args[1]), release)
     elif args[:1] == ['workflow'] and len(args) in (1, 2):
         check_workflow(Path(args[1]) if len(args) == 2 else None)
+        if len(args) == 1 and (verify := ROOT / '.github' / 'workflows' / 'verify-release.yml').is_file():
+            check_workflow(verify)
         sync = ROOT / '.github' / 'workflows' / 'sdk-sync.yml'
         if len(args) == 1 and sync.is_file():
             check_sync_workflow(sync)

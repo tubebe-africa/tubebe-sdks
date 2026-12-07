@@ -1,0 +1,181 @@
+name: verify-release
+
+# THE PUBLIC SDK REPOSITORY'S RELEASE WORKFLOW FOR TUBEBE-VERIFY (DS-538). Maintained in the Tubebe platform
+# repository as sdk/release/repo/.github/workflows/verify-release.yml and copied here by its sdk-sync workflow: change
+# it there.
+#
+# Releases developers.tubebe.africa/sdk/verify and the tubebe-verify command when the tag verify/v<version> is pushed.
+# Go needs no registry: the tag itself is the module release (the Go module proxy fetches it on first use). This
+# workflow adds the binaries for Linux, macOS and Windows (amd64, arm64), each archive with the module's LICENSE,
+# NOTICE, THIRD_PARTY_NOTICES and the licence texts of every module compiled in; Sigstore signatures (cosign, keyless)
+# of every archive; SHA-256 sums; and a GitHub release holding all of them.
+#
+# SWITCHED OFF until the founder enables it, with the same locks as sdk-release.yml:
+#   1. The repository variable SDK_PUBLISH_ENABLED must be 'true'. Otherwise every job is skipped.
+#   2. The GitHub release job runs in the environment `sdk-release`, whose required reviewers approve each release.
+# tools/release_check.py stops the run unless the tag names verify/version.go's version and the changelog has a dated
+# section for it. The check job also refuses a dependency licence counsel has not approved, a source file without its
+# licence header, and any secret in the tagged tree. No secret is read.
+
+on:
+  push:
+    tags: ['verify/v*']
+
+permissions: {}
+
+concurrency:
+  group: verify-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Release checks (tag on main, version, changelog, licences, headers, secrets)
+    if: vars.SDK_PUBLISH_ENABLED == 'true' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.which.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.4"
+          cache: false
+      - name: Version
+        id: which
+        run: echo "version=${GITHUB_REF_NAME#verify/v}" >> "$GITHUB_OUTPUT"
+      - name: The tagged commit is on main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on main: tag the merge commit of the release PR."; exit 1; }
+      - name: Tag, version, changelog, licence, module path (tools/release_check.py)
+        run: python3 tools/release_check.py release --tag "$GITHUB_REF_NAME"
+      - name: Licence headers (tools/headers.py)
+        run: python3 tools/headers.py check
+      - name: Dependency licences, release rules (tools/licences.py --release)
+        run: |
+          (cd typescript && npm ci --no-audit --no-fund --loglevel=error)
+          python3 -m venv "$RUNNER_TEMP/runtime"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python
+          python3 tools/licences.py check --release --python "$RUNNER_TEMP/runtime/bin/python"
+      - name: The module builds, vets and passes its tests
+        working-directory: verify
+        run: |
+          go mod verify
+          go vet ./...
+          go test -count=1 ./...
+      - name: Secret scan of the tagged tree and its history (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner --exit-code 1
+
+  build:
+    name: "tubebe-verify: binaries, licence texts, sign, sum"
+    needs: check
+    if: vars.SDK_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write   # cosign keyless signing (Sigstore)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.4"
+          cache: false
+      - uses: sigstore/cosign-installer@v4.1.3
+      - name: Licence texts of every module compiled in
+        working-directory: verify
+        run: |
+          go mod download
+          out="$RUNNER_TEMP/THIRD_PARTY_LICENSES"
+          : > "$out"
+          go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/tubebe-verify \
+            | sort -u | while read -r path version dir; do
+              [ -n "$path" ] || continue
+              files=$(find "$dir" -maxdepth 1 -type f \( -iname 'LICENSE*' -o -iname 'LICENCE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' \) | sort)
+              if [ -z "$files" ]; then echo "::error::$path $version has no licence file"; exit 1; fi
+              { printf '%s\n%s %s\n%s\n' "$(printf '=%.0s' $(seq 100))" "$path" "$version" "$(printf -- '-%.0s' $(seq 100))"
+                for f in $files; do cat "$f"; echo; done; } >> "$out"
+            done
+      - name: Build (trimpath, no cgo, stripped) and package
+        working-directory: verify
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          mkdir -p ../dist/release
+          for os in linux darwin windows; do for arch in amd64 arm64; do
+            name="tubebe-verify_${VERSION}_${os}_${arch}"
+            stage="$RUNNER_TEMP/$name"
+            mkdir -p "$stage"
+            exe=tubebe-verify; [ "$os" = windows ] && exe=tubebe-verify.exe
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/$exe" ./cmd/tubebe-verify
+            cp LICENSE NOTICE THIRD_PARTY_NOTICES README.md SPEC.md CHANGELOG.md "$RUNNER_TEMP/THIRD_PARTY_LICENSES" "$stage/"
+            if [ "$os" = windows ]; then
+              (cd "$RUNNER_TEMP" && zip -qrX "$GITHUB_WORKSPACE/dist/release/$name.zip" "$name")
+            else
+              tar -C "$RUNNER_TEMP" --sort=name --owner=0 --group=0 --numeric-owner --mtime='@0' -czf "../dist/release/$name.tar.gz" "$name"
+            fi
+          done; done
+      - name: Sign (Sigstore bundles) and sum
+        working-directory: dist/release
+        run: |
+          for f in *.tar.gz *.zip; do cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"; done
+          sha256sum *.tar.gz *.zip > SHA256SUMS
+          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verify-release
+          path: dist/release
+          if-no-files-found: error
+          retention-days: 90
+
+  github-release:
+    name: "tubebe-verify: GitHub release (approval in sdk-release)"
+    needs: [check, build]
+    if: vars.SDK_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: sdk-release
+      url: https://github.com/${{ github.repository }}/releases
+    permissions:
+      contents: write   # create the release on the tag
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@v4.1.3
+      - uses: actions/download-artifact@v8
+        with:
+          name: verify-release
+          path: release
+      - name: Verify the signatures of what was built
+        working-directory: release
+        run: |
+          id="https://github.com/${GITHUB_REPOSITORY}/.github/workflows/verify-release.yml@${GITHUB_REF}"
+          for f in *.tar.gz *.zip SHA256SUMS; do
+            cosign verify-blob --bundle "$f.sigstore.json" --certificate-identity "$id" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$f"
+          done
+          sha256sum -c SHA256SUMS
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          # The changelog section of this version is the release note.
+          awk -v v="## [$VERSION]" 'index($0, v) == 1 {p=1; next} /^## \[/ {p=0} p' verify/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "tubebe-verify $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            $(find release -type f | sort)

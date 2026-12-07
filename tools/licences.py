@@ -17,6 +17,8 @@ check     every dependency found is in REVIEWED below with the licence its metad
           allowed list (or counsel-approved), and THIRD_PARTY_NOTICES names it. A licence that needs counsel is a
           warning, and an error with --release.
 notices   (re)writes typescript/THIRD_PARTY_NOTICES and python/THIRD_PARTY_NOTICES from the installed packages.
+          verify/THIRD_PARTY_NOTICES (tubebe-verify, Go) is kept by hand; check reads every module verify/go.mod
+          requires and holds it to the same rules (Go has no licence metadata, so REVIEWED is the declaration).
 report    prints the licence report (Markdown table: package, version, declared, concluded, status).
 
 Runs in this repository (sdk/release/licences.py) and, as tools/licences.py, in the public SDK repository.
@@ -33,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 BASE = HERE.parent if HERE.name == 'tools' else HERE.parent   # sdk/ here, the repository root there
 TS_DIR = BASE / 'typescript'
 PY_DIR = BASE / 'python'
+VERIFY_DIR = BASE / 'verify'   # tubebe-verify (DS-538), Go
 
 # Counsel's allowed list and the licences that need counsel's written approval.
 ALLOWED = {'Apache-2.0', 'MIT', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', '0BSD', 'Zlib', 'BSL-1.0', 'CC0-1.0'}
@@ -58,6 +61,16 @@ REVIEWED: dict[str, dict[str, str]] = {
     'py:typing-extensions': {'declared': 'PSF-2.0', 'concluded': 'PSF-2.0', 'counsel': 'pending',
                              'note': 'Python Software Foundation licence; used unmodified as a separate package'},
     'py:exceptiongroup': {'declared': 'MIT', 'concluded': 'MIT'},
+    # Go (tubebe-verify): every module verify/go.mod requires, read from each module's LICENSE at the pinned version.
+    # Compiled into the released binaries, so their licence texts travel with them (verify-release.yml).
+    'go:github.com/fxamacker/cbor/v2': {'declared': 'MIT', 'concluded': 'MIT'},
+    'go:github.com/x448/float16': {'declared': 'MIT', 'concluded': 'MIT'},
+    'go:github.com/transparency-dev/merkle': {'declared': 'Apache-2.0', 'concluded': 'Apache-2.0'},
+    'go:github.com/digitorus/pkcs7': {'declared': 'MIT', 'concluded': 'MIT'},
+    'go:github.com/digitorus/timestamp': {'declared': 'BSD-2-Clause', 'concluded': 'BSD-2-Clause'},
+    'go:github.com/veraison/go-cose': {'declared': 'MPL-2.0', 'concluded': 'MPL-2.0', 'counsel': 'pending',
+                                       'note': 'COSE signatures; used unmodified, its source linked in '
+                                               'THIRD_PARTY_NOTICES (MPL-2.0 section 3.2); same counsel point as certifi'},
 }
 
 PY_SCAN = r'''
@@ -150,6 +163,33 @@ def scan_npm(pkg_dir: Path) -> list[dict]:
     return sorted(found.values(), key=lambda p: p['name'])
 
 
+def scan_go(module_dir: Path) -> list[dict]:
+    """Every module go.mod requires (direct and indirect), at its pinned version. Go modules carry no licence
+    metadata: REVIEWED is the declaration, so a new module fails until it is reviewed."""
+    gomod = module_dir / 'go.mod'
+    if not gomod.is_file():
+        return []
+    found, block = [], False
+    for line in gomod.read_text(encoding='utf-8').splitlines():
+        line = line.split('//')[0].strip()
+        if line == 'require (':
+            block = True
+            continue
+        if block and line == ')':
+            block = False
+            continue
+        if line.startswith('require '):
+            line = line[len('require '):].strip()
+        elif not block:
+            continue
+        if len(parts := line.split()) == 2:
+            key = f'go:{parts[0]}'
+            found.append({'key': key, 'name': parts[0], 'version': parts[1],
+                          'declared': REVIEWED.get(key, {}).get('declared', '?'), 'home': f'https://{parts[0]}',
+                          'texts': {}})
+    return sorted(found, key=lambda p: p['name'])
+
+
 def status(p: dict) -> tuple[str, str]:
     """(status, why): allowed, review (counsel pending or approved), or error."""
     r = REVIEWED.get(p['key'])
@@ -226,7 +266,8 @@ def main(argv: list[str]) -> None:
     warnings: list[str] = []
     rows = []
     for title, pkgs, notices in (('@tubebe/sdk', npm, TS_DIR / 'THIRD_PARTY_NOTICES'),
-                                 ('tubebe (Python)', py, PY_DIR / 'THIRD_PARTY_NOTICES')):
+                                 ('tubebe (Python)', py, PY_DIR / 'THIRD_PARTY_NOTICES'),
+                                 ('tubebe-verify (Go)', scan_go(VERIFY_DIR), VERIFY_DIR / 'THIRD_PARTY_NOTICES')):
         text = notices.read_text(encoding='utf-8') if notices.is_file() else ''
         for p in pkgs:
             st, why = status(p)
