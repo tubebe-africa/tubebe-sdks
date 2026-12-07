@@ -1560,6 +1560,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/e-invoicing/imported-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The customs import lines KRA holds for you (KRA eTIMS)
+         * @description Synced from KRA (OSCU /selectImportItemList) every 30 minutes for your issuing OSCU solution. Approve each line to one of your products, or cancel it. On the sandbox a simulated solution is answered by Tubebe's simulated KRA (synthetic lines).
+         */
+        get: operations["listImportedItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/imported-items/{imported_item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One imported item */
+        get: operations["getImportedItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/imported-items/{imported_item_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve an imported item to one of your products (sent to KRA; stock received once KRA accepts)
+         * @description The product needs its registered eTIMS item code and classification, and its base unit must be KRA's quantity unit (422 otherwise). Once KRA accepts, the quantity is received into stock (source system) at the outlet mapped to your KRA branch; without a mapped outlet stock_receipt is no_location and nothing is guessed. 409 decided_at_kra when KRA already shows the line approved or cancelled. One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.
+         */
+        post: operations["approveImportedItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/imported-items/{imported_item_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an imported item (sent to KRA; no stock)
+         * @description One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.
+         */
+        post: operations["cancelImportedItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The sales other taxpayers reported to KRA as made to you (KRA eTIMS)
+         * @description Synced from KRA (OSCU /selectTrnsPurchaseSalesList) every 30 minutes for your issuing OSCU solution. KRA's amounts are passed through, never re-priced. Confirm each one with its lines mapped to your products, or reject it.
+         */
+        get: operations["listPurchases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/purchases/{purchase_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One purchase */
+        get: operations["getPurchase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/purchases/{purchase_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a purchase with every line mapped to one of your products (sent to KRA; stock received once KRA accepts)
+         * @description Every supplier line is mapped exactly once; each product needs its registered eTIMS item code and classification and must be counted in the supplier's quantity unit (422 otherwise). The decision takes your next purchase number, never reused. Once KRA accepts, each line is received into stock (source system) at the outlet mapped to your KRA branch. One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.
+         */
+        post: operations["confirmPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/purchases/{purchase_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject a purchase (sent to KRA; no stock)
+         * @description One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.
+         */
+        post: operations["rejectPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventory/stock-items": {
         parameters: {
             query?: never;
@@ -8908,6 +9062,180 @@ export interface components {
             data: components["schemas"]["SubmissionAttempt"][];
             has_more: boolean;
             next_cursor: string | null;
+        };
+        /**
+         * @description Tubebe's status. Clients must tolerate unknown values. `pending`: waiting for your decision. `sending`: decided, being
+         *     sent to KRA (an unknown outcome is sent again with the same request, never changed). `approved`, `cancelled`: KRA
+         *     accepted the decision. `failed`: KRA refused it (see failure; Tubebe's operators follow up).
+         * @enum {string}
+         */
+        ImportedItemStatus: "pending" | "sending" | "approved" | "cancelled" | "failed";
+        /**
+         * @description The stock receipt an accepted approval or confirmation causes. Clients must tolerate unknown values. `pending`: not
+         *     yet (undecided, or being sent). `received`: received into stock at the outlet mapped to your KRA branch (source
+         *     system). `no_location`: no outlet is mapped to the KRA branch, so nothing was received (it is received once one is
+         *     mapped). `refused`: the inventory could not receive it (see stock_receipt_reason; for example an outlet whose stock
+         *     of record is an external system, a health product without its batch, a supplier credit note); record it by hand.
+         *     `not_applicable`: cancelled, rejected or failed.
+         * @enum {string}
+         */
+        StockReceipt: "pending" | "received" | "no_location" | "refused" | "not_applicable";
+        GoodsFailure: {
+            /** @description KRA's result code, verbatim. */
+            code: string;
+            /** @description KRA's message, verbatim; not for branching. */
+            message: string | null;
+        };
+        /** @description One customs import line KRA holds for you (OSCU ImportItem), with your decision. */
+        ImportedItem: {
+            id: string;
+            /** @constant */
+            object: "imported_item";
+            status: components["schemas"]["ImportedItemStatus"];
+            /**
+             * @description KRA's import item status (S-01 4.16) at the last sync.
+             * @enum {string}
+             */
+            kra_status: "unsent" | "waiting" | "approved" | "cancelled";
+            declaration_number: string;
+            /** Format: date */
+            declaration_date: string;
+            task_code: string;
+            item_sequence: number;
+            hs_code: string;
+            name: string;
+            origin_country: string;
+            export_country: string;
+            /** @description Exact decimal. */
+            package_quantity: string;
+            package_unit: string | null;
+            /** @description Exact decimal. */
+            quantity: string;
+            quantity_unit: string | null;
+            /** @description Exact decimal. */
+            gross_weight: string;
+            /** @description Exact decimal. */
+            net_weight: string;
+            supplier_name: string;
+            agent_name: string;
+            /** @description Exact decimal, in invoice_currency, as declared. */
+            invoice_amount: string;
+            invoice_currency: string;
+            /** @description Exact decimal, as declared. */
+            exchange_rate: string;
+            /** @description The product it was approved to. */
+            product_id: string | null;
+            stock_receipt: components["schemas"]["StockReceipt"];
+            /** @description Why the stock receipt is no_location or refused (a code). */
+            stock_receipt_reason: string | null;
+            /** @description Status failed only. */
+            failure: components["schemas"]["GoodsFailure"] | null;
+            /** @description The subject of the person or client that decided. */
+            decided_by: string | null;
+            /** Format: date-time */
+            decided_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ImportedItemList: {
+            data: components["schemas"]["ImportedItem"][];
+            has_more: boolean;
+            next_cursor: string | null;
+        };
+        ImportedItemApproval: {
+            /** @description One of your products with its registered eTIMS item code. */
+            product_id: string;
+        };
+        GoodsRejection: {
+            /** @description Sent to KRA as the remark. */
+            reason?: string;
+        };
+        /**
+         * @description As ImportedItemStatus, with `confirmed` and `rejected` as the KRA-accepted outcomes.
+         * @enum {string}
+         */
+        PurchaseStatus: "pending" | "sending" | "confirmed" | "rejected" | "failed";
+        PurchaseLine: {
+            seq: number;
+            /** @description The supplier's item code. */
+            item_code: string;
+            item_class: string;
+            name: string;
+            package_unit: string;
+            /** @description Exact decimal. */
+            package_quantity: string;
+            quantity_unit: string;
+            /** @description Exact decimal. */
+            quantity: string;
+            /** @description Exact decimal (KES). */
+            unit_price: string;
+            supply_amount: string;
+            discount_amount: string;
+            tax_code: string;
+            taxable_amount: string;
+            tax_amount: string;
+            total_amount: string;
+            /** @description Your product it is mapped to (once confirmed). */
+            product_id: string | null;
+        };
+        /** @description A sale another taxpayer reported to KRA as made to you (OSCU TrnsPurchaseSales), with your decision. */
+        Purchase: {
+            id: string;
+            /** @constant */
+            object: "purchase";
+            status: components["schemas"]["PurchaseStatus"];
+            /**
+             * @description `credit_note`: the supplier's credit note (receipt type R).
+             * @enum {string}
+             */
+            kind: "purchase" | "credit_note";
+            supplier: {
+                /** @description The supplier's KRA PIN. */
+                pin: string;
+                name: string;
+                /** @description The supplier's KRA branch (bhfId). */
+                branch_id: string;
+            };
+            supplier_invoice_number: string;
+            /** Format: date */
+            sale_date: string | null;
+            /** @description KRA payment type code (S-01 4.7). */
+            payment_type: string | null;
+            /** @description Your purchase number on the solution (OSCU invcNo): set by the decision, never reused. */
+            purchase_number: number | null;
+            totals: {
+                /** @description Exact decimal (KES). */
+                taxable_amount: string;
+                tax_amount: string;
+                total_amount: string;
+            };
+            lines: components["schemas"]["PurchaseLine"][];
+            stock_receipt: components["schemas"]["StockReceipt"];
+            stock_receipt_reason: string | null;
+            failure: components["schemas"]["GoodsFailure"] | null;
+            decided_by: string | null;
+            /** Format: date-time */
+            decided_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        PurchaseList: {
+            data: components["schemas"]["Purchase"][];
+            has_more: boolean;
+            next_cursor: string | null;
+        };
+        PurchaseLineMapping: {
+            /** @description The supplier line's sequence (lines[].seq). */
+            seq: number;
+            product_id: string;
+        };
+        PurchaseConfirmation: {
+            /** @description Every supplier line, exactly once. */
+            lines: components["schemas"]["PurchaseLineMapping"][];
         };
         /**
          * @example 24
@@ -19714,6 +20042,342 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listImportedItems: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ImportedItemStatus"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page, oldest first. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedItemList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getImportedItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                imported_item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The imported item. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedItem"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    approveImportedItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                imported_item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportedItemApproval"];
+            };
+        };
+        responses: {
+            /** @description The decision is recorded and is being sent to KRA (status sending); the same decision again answers the imported item as it stands. */
+            202: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedItem"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    cancelImportedItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                imported_item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoodsRejection"];
+            };
+        };
+        responses: {
+            /** @description The decision is recorded and is being sent to KRA (status sending); the same decision again answers the imported item as it stands. */
+            202: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedItem"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listPurchases: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PurchaseStatus"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page, oldest first. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getPurchase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                purchase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The purchase. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    confirmPurchase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                purchase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseConfirmation"];
+            };
+        };
+        responses: {
+            /** @description The decision is recorded and is being sent to KRA (status sending); the same decision again answers the purchase as it stands. */
+            202: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    rejectPurchase: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                purchase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoodsRejection"];
+            };
+        };
+        responses: {
+            /** @description The decision is recorded and is being sent to KRA (status sending); the same decision again answers the purchase as it stands. */
+            202: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };

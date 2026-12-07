@@ -2907,6 +2907,183 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listImportedItems",
+   "method": "GET",
+   "path": "/e-invoicing/imported-items",
+   "tag": "Compliance",
+   "params": {
+    "path": {},
+    "query": {
+     "status": "pending",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getImportedItem",
+   "method": "GET",
+   "path": "/e-invoicing/imported-items/{imported_item_id}",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "imported_item_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "approveImportedItem",
+   "method": "POST",
+   "path": "/e-invoicing/imported-items/{imported_item_id}/approve",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "imported_item_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "product_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+   },
+   "success": [
+    202
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "cancelImportedItem",
+   "method": "POST",
+   "path": "/e-invoicing/imported-items/{imported_item_id}/cancel",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "imported_item_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "reason": "sample"
+   },
+   "success": [
+    202
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listPurchases",
+   "method": "GET",
+   "path": "/e-invoicing/purchases",
+   "tag": "Compliance",
+   "params": {
+    "path": {},
+    "query": {
+     "status": "pending",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getPurchase",
+   "method": "GET",
+   "path": "/e-invoicing/purchases/{purchase_id}",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "purchase_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "confirmPurchase",
+   "method": "POST",
+   "path": "/e-invoicing/purchases/{purchase_id}/confirm",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "purchase_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "lines": [
+     {
+      "seq": 1,
+      "product_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+     }
+    ]
+   },
+   "success": [
+    202
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "rejectPurchase",
+   "method": "POST",
+   "path": "/e-invoicing/purchases/{purchase_id}/reject",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "purchase_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "reason": "sample"
+   },
+   "success": [
+    202
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listStockItems",
    "method": "GET",
    "path": "/inventory/stock-items",

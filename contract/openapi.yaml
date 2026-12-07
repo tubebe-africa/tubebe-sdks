@@ -6075,6 +6075,472 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/imported-items:
+    get:
+      operationId: listImportedItems
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: The customs import lines KRA holds for you (KRA eTIMS)
+      description: Synced from KRA (OSCU /selectImportItemList) every 30 minutes for your issuing OSCU solution. Approve each line to one of your products, or cancel it. On the sandbox a simulated solution is answered by Tubebe's simulated KRA (synthetic lines).
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: status
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            $ref: '#/components/schemas/ImportedItemStatus'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page, oldest first.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportedItemList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/imported-items/{imported_item_id}:
+    get:
+      operationId: getImportedItem
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: One imported item
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: imported_item_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The imported item.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportedItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/imported-items/{imported_item_id}/approve:
+    post:
+      operationId: approveImportedItem
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Approve an imported item to one of your products (sent to KRA; stock received once KRA accepts)
+      description: 'The product needs its registered eTIMS item code and classification, and its base unit must be KRA''s quantity unit (422 otherwise). Once KRA accepts, the quantity is received into stock (source system) at the outlet mapped to your KRA branch; without a mapped outlet stock_receipt is no_location and nothing is guessed. 409 decided_at_kra when KRA already shows the line approved or cancelled. One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.'
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:write
+      parameters:
+        - name: imported_item_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportedItemApproval'
+      responses:
+        '202':
+          description: The decision is recorded and is being sent to KRA (status sending); the same decision again answers the imported item as it stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportedItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/imported-items/{imported_item_id}/cancel:
+    post:
+      operationId: cancelImportedItem
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Cancel an imported item (sent to KRA; no stock)
+      description: 'One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.'
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:write
+      parameters:
+        - name: imported_item_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsRejection'
+      responses:
+        '202':
+          description: The decision is recorded and is being sent to KRA (status sending); the same decision again answers the imported item as it stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportedItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/purchases:
+    get:
+      operationId: listPurchases
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: The sales other taxpayers reported to KRA as made to you (KRA eTIMS)
+      description: Synced from KRA (OSCU /selectTrnsPurchaseSalesList) every 30 minutes for your issuing OSCU solution. KRA's amounts are passed through, never re-priced. Confirm each one with its lines mapped to your products, or reject it.
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: status
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            $ref: '#/components/schemas/PurchaseStatus'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page, oldest first.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/purchases/{purchase_id}:
+    get:
+      operationId: getPurchase
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: One purchase
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: purchase_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The purchase.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/purchases/{purchase_id}/confirm:
+    post:
+      operationId: confirmPurchase
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Confirm a purchase with every line mapped to one of your products (sent to KRA; stock received once KRA accepts)
+      description: 'Every supplier line is mapped exactly once; each product needs its registered eTIMS item code and classification and must be counted in the supplier''s quantity unit (422 otherwise). The decision takes your next purchase number, never reused. Once KRA accepts, each line is received into stock (source system) at the outlet mapped to your KRA branch. One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.'
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:write
+      parameters:
+        - name: purchase_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseConfirmation'
+      responses:
+        '202':
+          description: The decision is recorded and is being sent to KRA (status sending); the same decision again answers the purchase as it stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/purchases/{purchase_id}/reject:
+    post:
+      operationId: rejectPurchase
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Reject a purchase (sent to KRA; no stock)
+      description: 'One decision, one action: it is final, never a second approval. Repeating the same decision answers the row as it stands; a different one is 409 goods_already_decided. 403 etims_not_enabled while eTIMS is off for you.'
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:write
+      parameters:
+        - name: purchase_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsRejection'
+      responses:
+        '202':
+          description: The decision is recorded and is being sent to KRA (status sending); the same decision again answers the purchase as it stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /inventory/stock-items:
     get:
       operationId: listStockItems
@@ -29275,6 +29741,521 @@ components:
           type:
             - string
             - 'null'
+    ImportedItemStatus:
+      type: string
+      description: |
+        Tubebe's status. Clients must tolerate unknown values. `pending`: waiting for your decision. `sending`: decided, being
+        sent to KRA (an unknown outcome is sent again with the same request, never changed). `approved`, `cancelled`: KRA
+        accepted the decision. `failed`: KRA refused it (see failure; Tubebe's operators follow up).
+      enum:
+        - pending
+        - sending
+        - approved
+        - cancelled
+        - failed
+    StockReceipt:
+      type: string
+      description: |
+        The stock receipt an accepted approval or confirmation causes. Clients must tolerate unknown values. `pending`: not
+        yet (undecided, or being sent). `received`: received into stock at the outlet mapped to your KRA branch (source
+        system). `no_location`: no outlet is mapped to the KRA branch, so nothing was received (it is received once one is
+        mapped). `refused`: the inventory could not receive it (see stock_receipt_reason; for example an outlet whose stock
+        of record is an external system, a health product without its batch, a supplier credit note); record it by hand.
+        `not_applicable`: cancelled, rejected or failed.
+      enum:
+        - pending
+        - received
+        - no_location
+        - refused
+        - not_applicable
+    GoodsFailure:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          x-tubebe-class: C2
+          type: string
+          description: KRA's result code, verbatim.
+        message:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: KRA's message, verbatim; not for branching.
+    ImportedItem:
+      type: object
+      description: One customs import line KRA holds for you (OSCU ImportItem), with your decision.
+      required:
+        - id
+        - object
+        - status
+        - kra_status
+        - declaration_number
+        - declaration_date
+        - task_code
+        - item_sequence
+        - hs_code
+        - name
+        - origin_country
+        - export_country
+        - package_quantity
+        - package_unit
+        - quantity
+        - quantity_unit
+        - gross_weight
+        - net_weight
+        - supplier_name
+        - agent_name
+        - invoice_amount
+        - invoice_currency
+        - exchange_rate
+        - product_id
+        - stock_receipt
+        - stock_receipt_reason
+        - failure
+        - decided_by
+        - decided_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^fimp_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: imported_item
+        status:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/ImportedItemStatus'
+        kra_status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - unsent
+            - waiting
+            - approved
+            - cancelled
+          description: KRA's import item status (S-01 4.16) at the last sync.
+        declaration_number:
+          x-tubebe-class: C2
+          type: string
+        declaration_date:
+          x-tubebe-class: C2
+          type: string
+          format: date
+        task_code:
+          x-tubebe-class: C2
+          type: string
+        item_sequence:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+        hs_code:
+          x-tubebe-class: C2
+          type: string
+        name:
+          x-tubebe-class: C2
+          type: string
+        origin_country:
+          x-tubebe-class: C2
+          type: string
+        export_country:
+          x-tubebe-class: C2
+          type: string
+        package_quantity:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal.
+        package_unit:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        quantity:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal.
+        quantity_unit:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        gross_weight:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal.
+        net_weight:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal.
+        supplier_name:
+          x-tubebe-class: C2
+          type: string
+        agent_name:
+          x-tubebe-class: C2
+          type: string
+        invoice_amount:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal, in invoice_currency, as declared.
+        invoice_currency:
+          x-tubebe-class: C2
+          type: string
+        exchange_rate:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal, as declared.
+        product_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The product it was approved to.
+        stock_receipt:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/StockReceipt'
+        stock_receipt_reason:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: Why the stock receipt is no_location or refused (a code).
+        failure:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/GoodsFailure'
+            - type: 'null'
+          description: Status failed only.
+        decided_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The subject of the person or client that decided.
+        decided_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        updated_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    ImportedItemList:
+      type: object
+      required:
+        - data
+        - has_more
+        - next_cursor
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportedItem'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    ImportedItemApproval:
+      type: object
+      required:
+        - product_id
+      properties:
+        product_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^prd_[0-9A-HJKMNP-TV-Z]{26}$
+          description: One of your products with its registered eTIMS item code.
+    GoodsRejection:
+      type: object
+      properties:
+        reason:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 400
+          description: Sent to KRA as the remark.
+    PurchaseStatus:
+      type: string
+      description: As ImportedItemStatus, with `confirmed` and `rejected` as the KRA-accepted outcomes.
+      enum:
+        - pending
+        - sending
+        - confirmed
+        - rejected
+        - failed
+    PurchaseLine:
+      type: object
+      required:
+        - seq
+        - item_code
+        - item_class
+        - name
+        - package_unit
+        - package_quantity
+        - quantity_unit
+        - quantity
+        - unit_price
+        - supply_amount
+        - discount_amount
+        - tax_code
+        - taxable_amount
+        - tax_amount
+        - total_amount
+        - product_id
+      properties:
+        seq:
+          x-tubebe-class: C2
+          type: integer
+        item_code:
+          x-tubebe-class: C2
+          type: string
+          description: The supplier's item code.
+        item_class:
+          x-tubebe-class: C2
+          type: string
+        name:
+          x-tubebe-class: C2
+          type: string
+        package_unit:
+          x-tubebe-class: C2
+          type: string
+        package_quantity:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal.
+        quantity_unit:
+          x-tubebe-class: C2
+          type: string
+        quantity:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal.
+        unit_price:
+          x-tubebe-class: C2
+          type: string
+          description: Exact decimal (KES).
+        supply_amount:
+          x-tubebe-class: C2
+          type: string
+        discount_amount:
+          x-tubebe-class: C2
+          type: string
+        tax_code:
+          x-tubebe-class: C2
+          type: string
+        taxable_amount:
+          x-tubebe-class: C2
+          type: string
+        tax_amount:
+          x-tubebe-class: C2
+          type: string
+        total_amount:
+          x-tubebe-class: C2
+          type: string
+        product_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: Your product it is mapped to (once confirmed).
+    Purchase:
+      type: object
+      description: A sale another taxpayer reported to KRA as made to you (OSCU TrnsPurchaseSales), with your decision.
+      required:
+        - id
+        - object
+        - status
+        - kind
+        - supplier
+        - supplier_invoice_number
+        - sale_date
+        - payment_type
+        - purchase_number
+        - totals
+        - lines
+        - stock_receipt
+        - stock_receipt_reason
+        - failure
+        - decided_by
+        - decided_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^fpur_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: purchase
+        status:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/PurchaseStatus'
+        kind:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - purchase
+            - credit_note
+          description: '`credit_note`: the supplier''s credit note (receipt type R).'
+        supplier:
+          x-tubebe-class: C2
+          type: object
+          required:
+            - pin
+            - name
+            - branch_id
+          properties:
+            pin:
+              x-tubebe-class: C2
+              type: string
+              description: The supplier's KRA PIN.
+            name:
+              x-tubebe-class: C2
+              type: string
+            branch_id:
+              x-tubebe-class: C2
+              type: string
+              description: The supplier's KRA branch (bhfId).
+        supplier_invoice_number:
+          x-tubebe-class: C2
+          type: string
+        sale_date:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date
+        payment_type:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: KRA payment type code (S-01 4.7).
+        purchase_number:
+          x-tubebe-class: C2
+          type:
+            - integer
+            - 'null'
+          description: 'Your purchase number on the solution (OSCU invcNo): set by the decision, never reused.'
+        totals:
+          x-tubebe-class: C2
+          type: object
+          required:
+            - taxable_amount
+            - tax_amount
+            - total_amount
+          properties:
+            taxable_amount:
+              x-tubebe-class: C2
+              type: string
+              description: Exact decimal (KES).
+            tax_amount:
+              x-tubebe-class: C2
+              type: string
+            total_amount:
+              x-tubebe-class: C2
+              type: string
+        lines:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseLine'
+        stock_receipt:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/StockReceipt'
+        stock_receipt_reason:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        failure:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/GoodsFailure'
+            - type: 'null'
+        decided_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        decided_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        updated_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    PurchaseList:
+      type: object
+      required:
+        - data
+        - has_more
+        - next_cursor
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/Purchase'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    PurchaseLineMapping:
+      type: object
+      required:
+        - seq
+        - product_id
+      properties:
+        seq:
+          x-tubebe-class: C2
+          type: integer
+          minimum: 1
+          description: The supplier line's sequence (lines[].seq).
+        product_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^prd_[0-9A-HJKMNP-TV-Z]{26}$
+    PurchaseConfirmation:
+      type: object
+      required:
+        - lines
+      properties:
+        lines:
+          x-tubebe-class: C2
+          type: array
+          minItems: 1
+          maxItems: 999
+          items:
+            $ref: '#/components/schemas/PurchaseLineMapping'
+          description: Every supplier line, exactly once.
     SignedDecimal:
       x-tubebe-class: C2
       type: string

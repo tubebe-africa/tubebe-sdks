@@ -540,6 +540,8 @@ from .funnel_event_form import FunnelEventForm
 from .geo_point import GeoPoint
 from .get_cold_chain_analytics_group_by import GetColdChainAnalyticsGroupBy
 from .get_lot_genealogy_direction import GetLotGenealogyDirection
+from .goods_failure import GoodsFailure
+from .goods_rejection import GoodsRejection
 from .grant_summary import GrantSummary
 from .grant_trade import GrantTrade
 from .grantee_kind import GranteeKind
@@ -556,6 +558,11 @@ from .import_mapping_create import ImportMappingCreate
 from .import_mapping_create_kind import ImportMappingCreateKind
 from .import_mapping_kind import ImportMappingKind
 from .import_mapping_list import ImportMappingList
+from .imported_item import ImportedItem
+from .imported_item_approval import ImportedItemApproval
+from .imported_item_kra_status import ImportedItemKraStatus
+from .imported_item_list import ImportedItemList
+from .imported_item_status import ImportedItemStatus
 from .incoterm import Incoterm
 from .incoterm_rule import IncotermRule
 from .indicative_exchange_rate import IndicativeExchangeRate
@@ -1143,6 +1150,15 @@ from .project_brief_status import ProjectBriefStatus
 from .project_brief_timeline import ProjectBriefTimeline
 from .proof_of_delivery import ProofOfDelivery
 from .publication_eligibility import PublicationEligibility
+from .purchase import Purchase
+from .purchase_confirmation import PurchaseConfirmation
+from .purchase_kind import PurchaseKind
+from .purchase_line import PurchaseLine
+from .purchase_line_mapping import PurchaseLineMapping
+from .purchase_list import PurchaseList
+from .purchase_status import PurchaseStatus
+from .purchase_supplier import PurchaseSupplier
+from .purchase_totals import PurchaseTotals
 from .purpose import Purpose
 from .quantity import Quantity
 from .quote_acceptance_create import QuoteAcceptanceCreate
@@ -1394,6 +1410,7 @@ from .stock_movement_type import StockMovementType
 from .stock_of_record_config import StockOfRecordConfig
 from .stock_of_record_config_drift_tolerance import StockOfRecordConfigDriftTolerance
 from .stock_of_record_config_system_type import StockOfRecordConfigSystemType
+from .stock_receipt import StockReceipt
 from .stock_reservation import StockReservation
 from .stock_reservation_channel import StockReservationChannel
 from .stock_reservation_create import StockReservationCreate
@@ -1997,6 +2014,8 @@ __all__ = (
     "GeoPoint",
     "GetColdChainAnalyticsGroupBy",
     "GetLotGenealogyDirection",
+    "GoodsFailure",
+    "GoodsRejection",
     "GrantSummary",
     "GrantTrade",
     "GranteeKind",
@@ -2013,6 +2032,11 @@ __all__ = (
     "ImportMappingCreateKind",
     "ImportMappingKind",
     "ImportMappingList",
+    "ImportedItem",
+    "ImportedItemApproval",
+    "ImportedItemKraStatus",
+    "ImportedItemList",
+    "ImportedItemStatus",
     "Incoterm",
     "IncotermRule",
     "IndicativeExchangeRate",
@@ -2492,6 +2516,15 @@ __all__ = (
     "ProjectBriefTimeline",
     "ProofOfDelivery",
     "PublicationEligibility",
+    "Purchase",
+    "PurchaseConfirmation",
+    "PurchaseKind",
+    "PurchaseLine",
+    "PurchaseLineMapping",
+    "PurchaseList",
+    "PurchaseStatus",
+    "PurchaseSupplier",
+    "PurchaseTotals",
     "Purpose",
     "Quantity",
     "QuoteAcceptanceCreate",
@@ -2721,6 +2754,7 @@ __all__ = (
     "StockOfRecordConfig",
     "StockOfRecordConfigDriftTolerance",
     "StockOfRecordConfigSystemType",
+    "StockReceipt",
     "StockReservation",
     "StockReservationChannel",
     "StockReservationCreate",
