@@ -1,0 +1,16 @@
+{
+  "object": "signing_key_set",
+  "message": "tubebe-signed-link/1",
+  "keys": [
+    {
+      "kid": "sQWfqbHa",
+      "alg": "Ed25519",
+      "public_key": "AZB_RctpNnY_ZZK2s80aQnDqqGXbZUBSZ1MT8RsERfU",
+      "gtins": [
+        "09506000134352"
+      ],
+      "created_at": "0001-01-01T00:00:00Z",
+      "retired_at": null
+    }
+  ]
+}

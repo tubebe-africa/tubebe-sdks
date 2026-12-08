@@ -1,0 +1,27 @@
+{
+  "seed_hex": "a4be89605e0b151c41d00ff814554f35dba55877971a2ee0c39fa3a65dc26909",
+  "kid": "sQWfqbHa",
+  "pack": {
+    "gtin": "09506000134352",
+    "serial": "7Q2KX9M4TB1R",
+    "batch": "PC12365",
+    "expiry": "271231"
+  },
+  "link": "https://id.tubebe.africa/01/09506000134352/10/PC12365/21/7Q2KX9M4TB1R?17=271231\u0026tbs=sQWfqbHa.gZ9pO5ldVRVdQtD0J1oJXR1ly6FroHrRH6xGSBm70hHoMYFnhs6e45i5TprM1JnCyMSOmayohHh3jrqHbfg4AA",
+  "key_set": {
+    "object": "signing_key_set",
+    "message": "tubebe-signed-link/1",
+    "keys": [
+      {
+        "kid": "sQWfqbHa",
+        "alg": "Ed25519",
+        "public_key": "AZB_RctpNnY_ZZK2s80aQnDqqGXbZUBSZ1MT8RsERfU",
+        "gtins": [
+          "09506000134352"
+        ],
+        "created_at": "0001-01-01T00:00:00Z",
+        "retired_at": null
+      }
+    ]
+  }
+}

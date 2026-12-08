@@ -133,3 +133,33 @@ func TestVerifier(t *testing.T) {
 		}
 	}
 }
+
+// TestLink: -link checks a signed Digital Link against saved signing keys (secure codes; package signedlink); the
+// fixtures are copies of signedlink/testdata/vector.json.
+func TestLink(t *testing.T) {
+	raw, err := os.ReadFile("testdata/signed-link.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := strings.TrimSpace(string(raw))
+	keys := "testdata/signing-keys.json"
+	for _, c := range []struct {
+		args []string
+		code int
+		out  string
+	}{
+		{[]string{"-link", link, "-signing-keys", keys}, 0, "valid  GTIN 09506000134352"},
+		{[]string{"-link", strings.Replace(link, "17=271231", "17=291231", 1), "-signing-keys", keys}, 4, "invalid"},
+		{[]string{"-link", strings.Replace(link, "/01/09506000134352", "/01/09506000134369", 1), "-signing-keys", keys}, 5, "unknown_key"},
+		{[]string{"-link", link[:strings.Index(link, "&tbs=")], "-signing-keys", keys}, 6, "unsigned"},
+		{[]string{"-link", link, "-signing-keys", keys, "-json"}, 0, `"state": "valid"`},
+		{[]string{"-link", link}, 1, ""},
+		{[]string{"-link", "https://x/21/1", "-signing-keys", keys}, 1, ""},
+		{[]string{"-link", link, "-signing-keys", "testdata/log-keys.json"}, 1, ""},
+	} {
+		var out, errb strings.Builder
+		if got := run(c.args, &out, &errb); got != c.code || !strings.Contains(out.String(), c.out) {
+			t.Errorf("%v: exit %d %q %q, want %d %q", c.args, got, out.String(), errb.String(), c.code, c.out)
+		}
+	}
+}

@@ -18,3 +18,5 @@ The first release, 0.1.0 (`verify/v0.1.0`), once its release PR dates this secti
   token (`tsa`).
 - `tubebe-verify`, the command-line verifier (exit code = state), with `-version`.
 - SPEC.md: the bundle format and the verification steps.
+- `signedlink` and `tubebe-verify -link`: the offline check of a brand's signed Digital Link (secure codes) against
+  the brands' saved signing keys, answering valid, invalid, unknown_key or unsigned.

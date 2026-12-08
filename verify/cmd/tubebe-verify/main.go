@@ -7,6 +7,7 @@
 // trust "verified: true" from the API.
 //
 //	tubebe-verify -bundle proof.cbor -keys log-keys.json [-rekor-key rekor.pub] [-tsa-ca tsa-chain.pem] [-witnesses policy.json] [-json]
+//	tubebe-verify -link <Digital Link> -signing-keys signing-keys.json [-json]
 //	tubebe-verify -version
 //
 // The bundle is CBOR or JSON (verify.Bundle, version 1 or 2); the keys file is a JSON array of OKP Ed25519 JWKs as
@@ -27,6 +28,11 @@
 //	                 that fails is this)
 //	5 unknown_key    the checkpoint or receipt is signed by a key outside the trusted set
 //	1 usage or an unreadable file
+//
+// With -link it checks a brand's signed Digital Link instead (secure codes; package signedlink): the keys file is a
+// brands' signing-key set as Tubebe gives it to authenticated partners once signed codes are switched on. Exit 0 valid, 4 invalid, 5 unknown_key, 6 unsigned, 1 usage or an unreadable
+// file. An exact copy of a real pack still answers valid offline: the hidden secure code's reveal, online, is what
+// tells a copy from the original.
 package main
 
 import (
@@ -40,6 +46,7 @@ import (
 
 	"developers.tubebe.africa/sdk/verify"
 	"developers.tubebe.africa/sdk/verify/rekor"
+	"developers.tubebe.africa/sdk/verify/signedlink"
 	"developers.tubebe.africa/sdk/verify/tsa"
 )
 
@@ -66,12 +73,21 @@ func run(args []string, stdout, stderr io.Writer) int {
 	witnessPath := fs.String("witnesses", "", `the witness policy {"k": n, "witnesses": [<verifier keys>]}; without it cosignatures are not checked`)
 	asJSON := fs.Bool("json", false, "print the full result as JSON")
 	showVersion := fs.Bool("version", false, "print the version and exit")
+	link := fs.String("link", "", "a signed Digital Link to check instead of a bundle")
+	signingKeys := fs.String("signing-keys", "", "the brands' signing-key set (a JSON file from Tubebe), with -link")
 	if err := fs.Parse(args); err != nil {
 		return 1
 	}
 	if *showVersion {
 		fmt.Fprintln(stdout, "tubebe-verify", verify.Version)
 		return 0
+	}
+	if *link != "" {
+		if *bundlePath != "" || *signingKeys == "" {
+			fmt.Fprintln(stderr, "usage: tubebe-verify -link <Digital Link> -signing-keys <file> [-json]")
+			return 1
+		}
+		return runLink(*link, *signingKeys, *asJSON, stdout, stderr)
 	}
 	if *bundlePath == "" || *keysPath == "" {
 		fmt.Fprintln(stderr, "usage: tubebe-verify -bundle <file> -keys <file> [-rekor-key <pem>] [-tsa-ca <pem>] [-witnesses <json>] [-json]")
@@ -153,4 +169,37 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return exitCodes[result.State]
+}
+
+var linkExitCodes = map[string]int{signedlink.StateValid: 0, signedlink.StateInvalid: 4, signedlink.StateUnknownKey: 5,
+	signedlink.StateUnsigned: 6}
+
+// runLink checks a signed Digital Link against the saved signing keys.
+func runLink(link, keysPath string, asJSON bool, stdout, stderr io.Writer) int {
+	raw, err := os.ReadFile(keysPath) // #nosec G304 -- the operator names the keys file on the command line, like every input here
+	if err != nil {
+		fmt.Fprintln(stderr, "signing-keys:", err)
+		return 1
+	}
+	ks, err := signedlink.ParseKeySet(raw)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	r, err := signedlink.Verify(link, ks)
+	if err != nil {
+		fmt.Fprintln(stderr, "link:", err)
+		return 1
+	}
+	if asJSON {
+		b, _ := json.MarshalIndent(r, "", "  ")
+		fmt.Fprintln(stdout, string(b))
+	} else {
+		line := r.State + "  GTIN " + r.Pack.GTIN + "  serial " + r.Pack.Serial
+		if r.Detail != "" {
+			line += "  (" + r.Detail + ")"
+		}
+		fmt.Fprintln(stdout, line)
+	}
+	return linkExitCodes[r.State]
 }

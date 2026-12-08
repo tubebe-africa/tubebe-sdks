@@ -69,6 +69,29 @@ r := verify.VerifyWithPolicy(b, keys, verify.ProviderTrust{}, nil)
 fmt.Println(r.State)                         // confirmed, pending, not_anchored, proof_invalid, unknown_key
 ```
 
+## Signed links (secure codes)
+
+A brand on Tubebe can print a signed GS1 Digital Link on packs that carry a secure code. The link carries one extra
+query parameter, `tbs=<key id>.<signature>`: an Ed25519 signature by the brand's own key over the pack's GTIN, serial,
+batch and expiry. The brands' signing keys are available to authenticated partners when signed codes are switched
+on; save the key set as a file, then check a scanned link offline:
+
+```bash
+tubebe-verify -link 'https://id.tubebe.africa/01/09506000134352/10/PC12365/21/7Q2KX9M4TB1R?17=271231&tbs=...'   -signing-keys signing-keys.json
+```
+
+| Exit | Answer | Meaning |
+|---|---|---|
+| 0 | `valid` | The brand's key signed exactly this GTIN, serial, batch and expiry. |
+| 4 | `invalid` | The signature does not match: a serial nobody issued, or a batch or expiry changed. |
+| 5 | `unknown_key` | No saved key of that id may sign this GTIN. Sync again; if it persists, treat it as invalid. |
+| 6 | `unsigned` | The link carries no signature. |
+
+An exact copy of a real pack's code is still `valid` offline. Only the online reveal of the pack's hidden code tells a
+copy from the original. `tbs` is a Tubebe parameter, not the GS1 Digital Signature (AI 8030). From Go:
+`signedlink.Verify(link, keys)` with `signedlink.ParseKeySet(raw)`; the signed message is
+`tubebe-signed-link/1`, GTIN-14, serial, batch and expiry (YYMMDD), one per line.
+
 ## What a proof does not show
 
 A bundle proves that a record was in Tubebe's log under a signed tree head at a time an independent party states. It
