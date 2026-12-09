@@ -73,6 +73,7 @@ export const EVENT_TYPES = [
   "shipment.tracking_ended",
   "delivery.completed",
   "delivery.failed",
+  "delivery.short",
   "invoice.created",
   "invoice.issued",
   "invoice.validated",
@@ -234,6 +235,7 @@ export const EVENT_SCHEMA_VERSIONS: Readonly<Record<EventType, number>> = {
   "shipment.tracking_ended": 1,
   "delivery.completed": 1,
   "delivery.failed": 1,
+  "delivery.short": 1,
   "invoice.created": 1,
   "invoice.issued": 1,
   "invoice.validated": 1,
@@ -451,6 +453,8 @@ export interface EventObjects {
   "delivery.completed": Schemas["Delivery"];
   /** POST /deliveries (status failed) */
   "delivery.failed": Schemas["Delivery"];
+  /** POST /deliveries (partially_completed, or a line received below what was shipped; to the shipper and the brand owner; flag delivery_short_alerts) */
+  "delivery.short": Schemas["Delivery"];
   /** POST /invoices */
   "invoice.created": Schemas["Invoice"];
   /** POST /invoices/{id}/issue */

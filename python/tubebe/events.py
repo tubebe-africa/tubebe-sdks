@@ -484,6 +484,13 @@ class DeliveryFailedEvent(TubebeEvent[Delivery]):
 
 
 @dataclass(frozen=True, kw_only=True)
+class DeliveryShortEvent(TubebeEvent[Delivery]):
+    """delivery.short: POST /deliveries (partially_completed, or a line received below what was shipped; to the shipper and the brand owner; flag delivery_short_alerts)"""
+
+    type: Literal["delivery.short"]
+
+
+@dataclass(frozen=True, kw_only=True)
 class InvoiceCreatedEvent(TubebeEvent[Invoice]):
     """invoice.created: POST /invoices"""
 
@@ -1208,6 +1215,7 @@ WebhookEvent = Union[
     ShipmentTrackingEndedEvent,
     DeliveryCompletedEvent,
     DeliveryFailedEvent,
+    DeliveryShortEvent,
     InvoiceCreatedEvent,
     InvoiceIssuedEvent,
     InvoiceValidatedEvent,
@@ -1367,6 +1375,7 @@ EVENT_TYPES: tuple[str, ...] = (
     "shipment.tracking_ended",
     "delivery.completed",
     "delivery.failed",
+    "delivery.short",
     "invoice.created",
     "invoice.issued",
     "invoice.validated",
@@ -1525,6 +1534,7 @@ EVENTS: dict[str, EventSpec] = {
     "shipment.tracking_ended": EventSpec(ShipmentTrackingEndedEvent, TrackingSession.from_dict, 1),
     "delivery.completed": EventSpec(DeliveryCompletedEvent, Delivery.from_dict, 1),
     "delivery.failed": EventSpec(DeliveryFailedEvent, Delivery.from_dict, 1),
+    "delivery.short": EventSpec(DeliveryShortEvent, Delivery.from_dict, 1),
     "invoice.created": EventSpec(InvoiceCreatedEvent, Invoice.from_dict, 1),
     "invoice.issued": EventSpec(InvoiceIssuedEvent, Invoice.from_dict, 1),
     "invoice.validated": EventSpec(InvoiceValidatedEvent, Invoice.from_dict, 1),
@@ -1690,6 +1700,7 @@ __all__ = [
     "ShipmentTrackingEndedEvent",
     "DeliveryCompletedEvent",
     "DeliveryFailedEvent",
+    "DeliveryShortEvent",
     "InvoiceCreatedEvent",
     "InvoiceIssuedEvent",
     "InvoiceValidatedEvent",
