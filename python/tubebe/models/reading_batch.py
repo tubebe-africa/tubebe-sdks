@@ -17,6 +17,7 @@ from attrs import field as _attrs_field
 from typing_extensions import Self
 
 from ..models.reading_batch_source import ReadingBatchSource, check_reading_batch_source
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.reading_batch_rejected_item import ReadingBatchRejectedItem
@@ -38,6 +39,8 @@ class ReadingBatch:
     alerts_opened: list[str]
     alerts_closed: list[str]
     received_at: datetime.datetime
+    signing_key_id: None | str | Unset = UNSET
+    """ The device signing key that signed this batch (0310); its signature and the signed body are kept. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -66,6 +69,12 @@ class ReadingBatch:
 
         received_at = self.received_at.isoformat()
 
+        signing_key_id: None | str | Unset
+        if isinstance(self.signing_key_id, Unset):
+            signing_key_id = UNSET
+        else:
+            signing_key_id = self.signing_key_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -83,6 +92,8 @@ class ReadingBatch:
                 "received_at": received_at,
             }
         )
+        if signing_key_id is not UNSET:
+            field_dict["signing_key_id"] = signing_key_id
 
         return field_dict
 
@@ -124,6 +135,15 @@ class ReadingBatch:
 
         received_at = datetime.datetime.fromisoformat(d.pop("received_at"))
 
+        def _parse_signing_key_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        signing_key_id = _parse_signing_key_id(d.pop("signing_key_id", UNSET))
+
         reading_batch = cls(
             id=id,
             object_=object_,
@@ -136,6 +156,7 @@ class ReadingBatch:
             alerts_opened=alerts_opened,
             alerts_closed=alerts_closed,
             received_at=received_at,
+            signing_key_id=signing_key_id,
         )
 
         reading_batch.additional_properties = d

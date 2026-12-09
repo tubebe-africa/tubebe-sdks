@@ -46,6 +46,8 @@ class Device:
     updated_at: datetime.datetime
     model: None | str | Unset = UNSET
     label: None | str | Unset = UNSET
+    signing_required: bool | Unset = UNSET
+    """ Set by the first signing key (0310): readings only from the device's signed stream. Never cleared. """
     last_reading: DeviceLastReadingType0 | None | Unset = UNSET
     assignment: DeviceAssignmentType0 | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -96,6 +98,8 @@ class Device:
         else:
             label = self.label
 
+        signing_required = self.signing_required
+
         last_reading: dict[str, Any] | None | Unset
         if isinstance(self.last_reading, Unset):
             last_reading = UNSET
@@ -135,6 +139,8 @@ class Device:
             field_dict["model"] = model
         if label is not UNSET:
             field_dict["label"] = label
+        if signing_required is not UNSET:
+            field_dict["signing_required"] = signing_required
         if last_reading is not UNSET:
             field_dict["last_reading"] = last_reading
         if assignment is not UNSET:
@@ -199,6 +205,8 @@ class Device:
 
         label = _parse_label(d.pop("label", UNSET))
 
+        signing_required = d.pop("signing_required", UNSET)
+
         def _parse_last_reading(data: object) -> DeviceLastReadingType0 | None | Unset:
             if data is None:
                 return data
@@ -249,6 +257,7 @@ class Device:
             updated_at=updated_at,
             model=model,
             label=label,
+            signing_required=signing_required,
             last_reading=last_reading,
             assignment=assignment,
         )

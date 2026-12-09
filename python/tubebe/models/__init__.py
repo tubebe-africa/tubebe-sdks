@@ -7,6 +7,11 @@ from .access_event import AccessEvent
 from .access_event_list import AccessEventList
 from .access_event_operation import AccessEventOperation
 from .action_class import ActionClass
+from .aggregation import Aggregation
+from .aggregation_action import AggregationAction
+from .aggregation_create import AggregationCreate
+from .aggregation_create_action import AggregationCreateAction
+from .aggregation_create_children_item import AggregationCreateChildrenItem
 from .alert_acknowledge import AlertAcknowledge
 from .api_key import ApiKey
 from .api_key_actor import ApiKeyActor
@@ -428,6 +433,11 @@ from .device_calibration import DeviceCalibration
 from .device_calibration_status import DeviceCalibrationStatus
 from .device_input import DeviceInput
 from .device_input_status import DeviceInputStatus
+from .device_integrity_event import DeviceIntegrityEvent
+from .device_integrity_event_detail import DeviceIntegrityEventDetail
+from .device_integrity_event_kind import DeviceIntegrityEventKind
+from .device_integrity_event_list import DeviceIntegrityEventList
+from .device_integrity_event_status import DeviceIntegrityEventStatus
 from .device_key import DeviceKey
 from .device_key_create import DeviceKeyCreate
 from .device_key_created import DeviceKeyCreated
@@ -438,6 +448,10 @@ from .device_kind import DeviceKind
 from .device_last_reading_type_0 import DeviceLastReadingType0
 from .device_list import DeviceList
 from .device_readings_type_0 import DeviceReadingsType0
+from .device_signing_key import DeviceSigningKey
+from .device_signing_key_create import DeviceSigningKeyCreate
+from .device_signing_key_list import DeviceSigningKeyList
+from .device_signing_key_status import DeviceSigningKeyStatus
 from .device_status import DeviceStatus
 from .device_unassign import DeviceUnassign
 from .directory_compatibility import DirectoryCompatibility
@@ -546,6 +560,11 @@ from .grant_summary import GrantSummary
 from .grant_trade import GrantTrade
 from .grantee_kind import GranteeKind
 from .handling_unit import HandlingUnit
+from .handling_unit_2 import HandlingUnit2
+from .handling_unit_2_contents_item import HandlingUnit2ContentsItem
+from .handling_unit_2_contents_item_kind import HandlingUnit2ContentsItemKind
+from .handling_unit_2_totals import HandlingUnit2Totals
+from .handling_unit_2_totals_by_lot_item import HandlingUnit2TotalsByLotItem
 from .handover_reading import HandoverReading
 from .handover_reading_result import HandoverReadingResult
 from .health_product import HealthProduct
@@ -702,6 +721,7 @@ from .list_connectors_system_type import ListConnectorsSystemType
 from .list_consent_grants_status import ListConsentGrantsStatus
 from .list_consignments_status import ListConsignmentsStatus
 from .list_custom_fields_object import ListCustomFieldsObject
+from .list_device_integrity_events_status import ListDeviceIntegrityEventsStatus
 from .list_evidence_record_type import ListEvidenceRecordType
 from .list_import_mappings_kind import ListImportMappingsKind
 from .list_integration_exceptions_status import ListIntegrationExceptionsStatus
@@ -790,6 +810,8 @@ from .lot_inventory_item_on_hand import LotInventoryItemOnHand
 from .lot_kind import LotKind
 from .lot_list import LotList
 from .lot_quantity import LotQuantity
+from .lot_serial import LotSerial
+from .lot_serial_list import LotSerialList
 from .lot_status import LotStatus
 from .lot_transformation import LotTransformation
 from .lot_transformation_create import LotTransformationCreate
@@ -1570,6 +1592,11 @@ __all__ = (
     "AccessEventList",
     "AccessEventOperation",
     "ActionClass",
+    "Aggregation",
+    "AggregationAction",
+    "AggregationCreate",
+    "AggregationCreateAction",
+    "AggregationCreateChildrenItem",
     "AlertAcknowledge",
     "ApiKey",
     "ApiKeyActor",
@@ -1911,6 +1938,11 @@ __all__ = (
     "DeviceCalibrationStatus",
     "DeviceInput",
     "DeviceInputStatus",
+    "DeviceIntegrityEvent",
+    "DeviceIntegrityEventDetail",
+    "DeviceIntegrityEventKind",
+    "DeviceIntegrityEventList",
+    "DeviceIntegrityEventStatus",
     "DeviceKey",
     "DeviceKeyCreate",
     "DeviceKeyCreated",
@@ -1921,6 +1953,10 @@ __all__ = (
     "DeviceLastReadingType0",
     "DeviceList",
     "DeviceReadingsType0",
+    "DeviceSigningKey",
+    "DeviceSigningKeyCreate",
+    "DeviceSigningKeyList",
+    "DeviceSigningKeyStatus",
     "DeviceStatus",
     "DeviceUnassign",
     "DirectoryCompatibility",
@@ -2025,6 +2061,11 @@ __all__ = (
     "GrantTrade",
     "GranteeKind",
     "HandlingUnit",
+    "HandlingUnit2",
+    "HandlingUnit2ContentsItem",
+    "HandlingUnit2ContentsItemKind",
+    "HandlingUnit2Totals",
+    "HandlingUnit2TotalsByLotItem",
     "HandoverReading",
     "HandoverReadingResult",
     "HealthProduct",
@@ -2149,6 +2190,7 @@ __all__ = (
     "ListConsentGrantsStatus",
     "ListConsignmentsStatus",
     "ListCustomFieldsObject",
+    "ListDeviceIntegrityEventsStatus",
     "ListEvidenceRecordType",
     "ListImportMappingsKind",
     "ListIntegrationExceptionsStatus",
@@ -2233,6 +2275,8 @@ __all__ = (
     "LotKind",
     "LotList",
     "LotQuantity",
+    "LotSerial",
+    "LotSerialList",
     "LotStatus",
     "LotTransformation",
     "LotTransformationCreate",

@@ -4668,6 +4668,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lots/{lot_id}/serials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lot_id: string;
+            };
+            cookie?: never;
+        };
+        /** The commissioned serials of a lot (same GTIN, batch = lot code), with the SSCC each is packed in */
+        get: operations["listLotSerials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aggregations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pack serials or SSCCs into an SSCC, or take them out (up to 1,000 per call)
+         * @description A child is in one SSCC at a time (409 rule_violated if it is packed already: take it out first); an SSCC cannot contain itself at any depth, and nesting stops at 8 SSCC levels. Serials must be commissioned serials of yours. SSCCs need a correct GS1 check digit.
+         */
+        post: operations["createAggregation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/handling-units/{sscc}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sscc: string;
+            };
+            cookie?: never;
+        };
+        /** What an SSCC holds now, down to its serials, with their lots and totals */
+        get: operations["getHandlingUnit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lot-transformations": {
         parameters: {
             query?: never;
@@ -5054,6 +5112,68 @@ export interface paths {
         put?: never;
         /** Revoke a device key at once */
         post: operations["revokeDeviceKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{device_id}/signing-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        /** The device's signing keys (public keys only) */
+        get: operations["listDeviceSigningKeys"];
+        put?: never;
+        /**
+         * Register an Ed25519 public key the device signs its readings with (people only)
+         * @description The first key makes the device require signed readings: the stream must carry Tubebe-Device-Signature, and the batch API and CSV import refuse its readings (409 device_requires_signed_readings). A second key is a rotation: the earlier active keys stop 7 days after the new key's not_before (or at their own expiry, if sooner).
+         */
+        post: operations["createDeviceSigningKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{device_id}/signing-keys/{key_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a device signing key at once (people only) */
+        post: operations["revokeDeviceSigningKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{device_id}/integrity-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        /** What the device's stream revealed: sequence gaps and resets, refused signatures, overdue calibration */
+        get: operations["listDeviceIntegrityEvents"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13341,6 +13461,78 @@ export interface components {
                 input_quantity?: components["schemas"]["Quantity"];
             }[];
         };
+        LotSerial: {
+            id: string;
+            /** @constant */
+            object: "lot_serial";
+            gtin: string;
+            serial: string;
+            state: string;
+            batch?: string | null;
+            expiry?: components["schemas"]["NullableDate"];
+            commissioned_at?: components["schemas"]["NullableTimestamp"];
+            packed_in?: string | null;
+        };
+        LotSerialList: {
+            data: components["schemas"]["LotSerial"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        AggregationCreate: {
+            parent_sscc: string;
+            /** @enum {string} */
+            action: "add" | "delete";
+            /** @description Default now; at most 366 days ago. */
+            occurred_at?: components["schemas"]["Timestamp"];
+            consignment_id?: string;
+            children: {
+                gtin?: string;
+                serial?: string;
+                sscc?: string;
+            }[];
+        };
+        Aggregation: {
+            id: string;
+            /** @constant */
+            object: "aggregation";
+            parent_sscc: string;
+            /** @enum {string} */
+            action: "add" | "delete";
+            children: number;
+            consignment_id?: string | null;
+            occurred_at: components["schemas"]["Timestamp"];
+        };
+        "HandlingUnit-2": {
+            /** @constant */
+            object: "handling_unit";
+            sscc: string;
+            parent_sscc?: string | null;
+            known?: boolean;
+            contents: {
+                /** @enum {string} */
+                kind?: "sgtin" | "sscc";
+                parent_sscc?: string;
+                level?: number;
+                gtin?: string | null;
+                serial?: string | null;
+                sscc?: string | null;
+                state?: string | null;
+                batch?: string | null;
+                expiry?: components["schemas"]["NullableDate"];
+                lot_id?: string | null;
+                packed_at?: components["schemas"]["Timestamp"];
+            }[];
+            totals: {
+                serials?: number;
+                handling_units?: number;
+                by_lot?: {
+                    gtin?: string;
+                    batch?: string | null;
+                    lot_id?: string | null;
+                    serials?: number;
+                }[];
+            };
+        };
         /** @description split: one input, two or more outputs; merge: two or more inputs, one output. Inputs are your lots (never more than a lot holds in total); outputs are new lots, created here (kind packed by default), inheriting the inputs' origin when they share one. Append-only: correct a mistake with another transformation. */
         LotTransformationCreate: {
             /** @enum {string} */
@@ -13741,6 +13933,8 @@ export interface components {
                 status?: "valid" | "due_soon" | "overdue" | "unknown";
             };
             simulated: boolean;
+            /** @description Set by the first signing key (0310): readings only from the device's signed stream. Never cleared. */
+            signing_required?: boolean;
             /** @enum {string} */
             status: "active" | "retired";
             silent: boolean;
@@ -13831,6 +14025,61 @@ export interface components {
              */
             readonly key_withheld?: true;
         };
+        DeviceSigningKey: {
+            id: string;
+            /** @constant */
+            object: "device_signing_key";
+            device_id: string;
+            name: string;
+            /** @constant */
+            algorithm: "ed25519";
+            /** @description Raw 32-byte Ed25519 public key, base64url without padding. */
+            public_key: string;
+            not_before: components["schemas"]["Timestamp"];
+            expires_at: components["schemas"]["Timestamp"];
+            /** @enum {string} */
+            status: "pending" | "active" | "expired" | "revoked";
+            superseded_by?: string | null;
+            created_at: components["schemas"]["Timestamp"];
+            revoked_at?: components["schemas"]["NullableTimestamp"];
+            last_used_at?: components["schemas"]["NullableTimestamp"];
+        };
+        DeviceSigningKeyList: {
+            data: components["schemas"]["DeviceSigningKey"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        DeviceSigningKeyCreate: {
+            name: string;
+            /** @description Raw 32-byte Ed25519 public key, base64url. The private key stays on the device. */
+            public_key: string;
+            /** @description Default now; at most 30 days ahead. */
+            not_before?: components["schemas"]["Timestamp"];
+            /** @description Default one year after not_before; at most 730 days after it. */
+            expires_at?: components["schemas"]["Timestamp"];
+        };
+        DeviceIntegrityEvent: {
+            id: string;
+            /** @constant */
+            object: "device_integrity_event";
+            device_id: string;
+            /** @enum {string} */
+            kind: "sequence_gap" | "sequence_reset" | "signature_required" | "invalid_signature" | "signing_key_expired" | "calibration_overdue";
+            /** @enum {string} */
+            status: "open" | "resolved";
+            /** @description By kind: the sequences and instants around a gap or reset, the signing key and reason of a refusal, the calibration due date. */
+            detail: Record<string, never>;
+            occurrences: number;
+            first_seen_at: components["schemas"]["Timestamp"];
+            last_seen_at: components["schemas"]["Timestamp"];
+            resolved_at?: components["schemas"]["NullableTimestamp"];
+            batch_id?: string | null;
+        };
+        DeviceIntegrityEventList: {
+            data: components["schemas"]["DeviceIntegrityEvent"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
         Reading: {
             /** @description The device's own time (kept); Tubebe records when it received it. */
             measured_at: components["schemas"]["Timestamp"];
@@ -13882,6 +14131,8 @@ export interface components {
             }[];
             alerts_opened: string[];
             alerts_closed: string[];
+            /** @description The device signing key that signed this batch (0310); its signature and the signed body are kept. */
+            signing_key_id?: string | null;
             received_at: components["schemas"]["Timestamp"];
         };
         HandoverReading: {
@@ -27733,6 +27984,127 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    listLotSerials: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                lot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotSerialList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createAggregation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggregationCreate"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Aggregation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getHandlingUnit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                sscc: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandlingUnit-2"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     createLotTransformation: {
         parameters: {
             query?: never;
@@ -28922,6 +29294,176 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    listDeviceSigningKeys: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceSigningKeyList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createDeviceSigningKey: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceSigningKeyCreate"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceSigningKey"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    revokeDeviceSigningKey: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                device_id: string;
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceSigningKey"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listDeviceIntegrityEvents: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+                status?: "open" | "resolved";
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceIntegrityEventList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     postTemperatureReadings: {
         parameters: {
             query?: never;
@@ -29267,6 +29809,8 @@ export interface operations {
             header: {
                 /** @description The device or gateway key (POST /device-keys). */
                 "Tubebe-Device-Key": string;
+                /** @description Required once the device has a signing key (0310): <signing key id>.<base64url Ed25519 signature> over the line tubebe.device-readings.v1, the device ID on its own line, then the exact request body. Otherwise 401 signature_required, invalid_signature or signing_key_expired. */
+                "Tubebe-Device-Signature"?: string;
             };
             path?: never;
             cookie?: never;

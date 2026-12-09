@@ -7597,6 +7597,78 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listLotSerials",
+   "method": "GET",
+   "path": "/lots/{lot_id}/serials",
+   "tag": "Traceability",
+   "params": {
+    "path": {
+     "lot_id": "sample"
+    },
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createAggregation",
+   "method": "POST",
+   "path": "/aggregations",
+   "tag": "Traceability",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "parent_sscc": "061414100000000017",
+    "action": "add",
+    "occurred_at": "2026-10-01T08:30:00Z",
+    "consignment_id": "sample",
+    "children": [
+     {
+      "gtin": "6164001000017",
+      "serial": "sample",
+      "sscc": "sample"
+     }
+    ]
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getHandlingUnit",
+   "method": "GET",
+   "path": "/handling-units/{sscc}",
+   "tag": "Traceability",
+   "params": {
+    "path": {
+     "sscc": "061414100000000017"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "createLotTransformation",
    "method": "POST",
    "path": "/lot-transformations",
@@ -8396,6 +8468,97 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listDeviceSigningKeys",
+   "method": "GET",
+   "path": "/devices/{device_id}/signing-keys",
+   "tag": "Cold chain",
+   "params": {
+    "path": {
+     "device_id": "sample"
+    },
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createDeviceSigningKey",
+   "method": "POST",
+   "path": "/devices/{device_id}/signing-keys",
+   "tag": "Cold chain",
+   "params": {
+    "path": {
+     "device_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "name": "sample",
+    "public_key": "sample",
+    "not_before": "2026-10-01T08:30:00Z",
+    "expires_at": "2026-10-01T08:30:00Z"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "revokeDeviceSigningKey",
+   "method": "POST",
+   "path": "/devices/{device_id}/signing-keys/{key_id}/revoke",
+   "tag": "Cold chain",
+   "params": {
+    "path": {
+     "device_id": "sample",
+     "key_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listDeviceIntegrityEvents",
+   "method": "GET",
+   "path": "/devices/{device_id}/integrity-events",
+   "tag": "Cold chain",
+   "params": {
+    "path": {
+     "device_id": "sample"
+    },
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9",
+     "status": "open"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "postTemperatureReadings",
    "method": "POST",
    "path": "/temperature-readings",
@@ -8611,7 +8774,8 @@
     "path": {},
     "query": {},
     "header": {
-     "Tubebe-Device-Key": "tbdk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     "Tubebe-Device-Key": "tbdk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "Tubebe-Device-Signature": "dsk_01J9Z3K8Q4W7T2M5N6P8R0S1V3.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
     }
    },
    "contentType": "application/json",

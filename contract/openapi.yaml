@@ -16617,6 +16617,173 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /lots/{lot_id}/serials:
+    parameters:
+      - name: lot_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listLotSerials
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: aggregation_enabled
+      summary: The commissioned serials of a lot (same GTIN, batch = lot code), with the SSCC each is packed in
+      tags:
+        - Traceability
+      security:
+        - oauth2:
+            - traceability:read
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LotSerialList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /aggregations:
+    post:
+      operationId: createAggregation
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: aggregation_enabled
+      summary: Pack serials or SSCCs into an SSCC, or take them out (up to 1,000 per call)
+      description: 'A child is in one SSCC at a time (409 rule_violated if it is packed already: take it out first); an SSCC cannot contain itself at any depth, and nesting stops at 8 SSCC levels. Serials must be commissioned serials of yours. SSCCs need a correct GS1 check digit.'
+      tags:
+        - Traceability
+      security:
+        - oauth2:
+            - traceability:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AggregationCreate'
+      responses:
+        '201':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aggregation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /handling-units/{sscc}:
+    parameters:
+      - name: sscc
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]{18}$
+    get:
+      operationId: getHandlingUnit
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: aggregation_enabled
+      summary: What an SSCC holds now, down to its serials, with their lots and totals
+      tags:
+        - Traceability
+      security:
+        - oauth2:
+            - traceability:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandlingUnit-2'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /lot-transformations:
     post:
       operationId: createLotTransformation
@@ -18222,6 +18389,246 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /devices/{device_id}/signing-keys:
+    parameters:
+      - name: device_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listDeviceSigningKeys
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: device_trust_enabled
+      summary: The device's signing keys (public keys only)
+      tags:
+        - Cold chain
+      security:
+        - oauth2:
+            - traceability:read
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSigningKeyList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createDeviceSigningKey
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: device_trust_enabled
+      summary: Register an Ed25519 public key the device signs its readings with (people only)
+      description: 'The first key makes the device require signed readings: the stream must carry Tubebe-Device-Signature, and the batch API and CSV import refuse its readings (409 device_requires_signed_readings). A second key is a rotation: the earlier active keys stop 7 days after the new key''s not_before (or at their own expiry, if sooner).'
+      tags:
+        - Cold chain
+      security:
+        - oauth2:
+            - traceability:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceSigningKeyCreate'
+      responses:
+        '201':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSigningKey'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /devices/{device_id}/signing-keys/{key_id}/revoke:
+    parameters:
+      - name: device_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+      - name: key_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: revokeDeviceSigningKey
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: device_trust_enabled
+      summary: Revoke a device signing key at once (people only)
+      tags:
+        - Cold chain
+      security:
+        - oauth2:
+            - traceability:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSigningKey'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /devices/{device_id}/integrity-events:
+    parameters:
+      - name: device_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listDeviceIntegrityEvents
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: device_trust_enabled
+      summary: 'What the device''s stream revealed: sequence gaps and resets, refused signatures, overdue calibration'
+      tags:
+        - Cold chain
+      security:
+        - oauth2:
+            - traceability:read
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: status
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+            enum:
+              - open
+              - resolved
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceIntegrityEventList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /temperature-readings:
     post:
       operationId: postTemperatureReadings
@@ -18762,6 +19169,13 @@ paths:
           schema:
             type: string
           description: The device or gateway key (POST /device-keys).
+        - name: Tubebe-Device-Signature
+          in: header
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+          description: 'Required once the device has a signing key (0310): <signing key id>.<base64url Ed25519 signature> over the line tubebe.device-readings.v1, the device ID on its own line, then the exact request body. Otherwise 401 signature_required, invalid_signature or signing_key_expired.'
       requestBody:
         required: true
         content:
@@ -42523,6 +42937,255 @@ components:
               input_quantity:
                 x-tubebe-class: C2
                 $ref: '#/components/schemas/Quantity'
+    LotSerial:
+      type: object
+      required:
+        - id
+        - object
+        - gtin
+        - serial
+        - state
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: lot_serial
+        gtin:
+          x-tubebe-class: C2
+          type: string
+        serial:
+          x-tubebe-class: C2
+          type: string
+        state:
+          x-tubebe-class: C1
+          type: string
+        batch:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        expiry:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/NullableDate'
+        commissioned_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/NullableTimestamp'
+        packed_in:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+    LotSerialList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/LotSerial'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    AggregationCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - parent_sscc
+        - action
+        - children
+      properties:
+        parent_sscc:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{18}$
+        action:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - add
+            - delete
+        occurred_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+          description: Default now; at most 366 days ago.
+        consignment_id:
+          x-tubebe-class: C2
+          type: string
+        children:
+          x-tubebe-class: C2
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              gtin:
+                x-tubebe-class: C2
+                type: string
+              serial:
+                x-tubebe-class: C2
+                type: string
+              sscc:
+                x-tubebe-class: C2
+                type: string
+    Aggregation:
+      type: object
+      required:
+        - id
+        - object
+        - parent_sscc
+        - action
+        - children
+        - occurred_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: aggregation
+        parent_sscc:
+          x-tubebe-class: C2
+          type: string
+        action:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - add
+            - delete
+        children:
+          x-tubebe-class: C1
+          type: integer
+        consignment_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        occurred_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+    HandlingUnit-2:
+      type: object
+      required:
+        - object
+        - sscc
+        - contents
+        - totals
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: handling_unit
+        sscc:
+          x-tubebe-class: C2
+          type: string
+        parent_sscc:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        known:
+          x-tubebe-class: C1
+          type: boolean
+        contents:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                x-tubebe-class: C1
+                type: string
+                enum:
+                  - sgtin
+                  - sscc
+              parent_sscc:
+                x-tubebe-class: C2
+                type: string
+              level:
+                x-tubebe-class: C1
+                type: integer
+              gtin:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+              serial:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+              sscc:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+              state:
+                x-tubebe-class: C1
+                type:
+                  - string
+                  - 'null'
+              batch:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+              expiry:
+                x-tubebe-class: C2
+                $ref: '#/components/schemas/NullableDate'
+              lot_id:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+              packed_at:
+                x-tubebe-class: C1
+                $ref: '#/components/schemas/Timestamp'
+        totals:
+          x-tubebe-class: C1
+          type: object
+          properties:
+            serials:
+              x-tubebe-class: C1
+              type: integer
+            handling_units:
+              x-tubebe-class: C1
+              type: integer
+            by_lot:
+              x-tubebe-class: C2
+              type: array
+              items:
+                type: object
+                properties:
+                  gtin:
+                    x-tubebe-class: C2
+                    type: string
+                  batch:
+                    x-tubebe-class: C2
+                    type:
+                      - string
+                      - 'null'
+                  lot_id:
+                    x-tubebe-class: C2
+                    type:
+                      - string
+                      - 'null'
+                  serials:
+                    x-tubebe-class: C1
+                    type: integer
     LotTransformationCreate:
       type: object
       additionalProperties: false
@@ -43888,6 +44551,10 @@ components:
         simulated:
           x-tubebe-class: C1
           type: boolean
+        signing_required:
+          x-tubebe-class: C1
+          type: boolean
+          description: 'Set by the first signing key (0310): readings only from the device''s signed stream. Never cleared.'
         status:
           x-tubebe-class: C1
           type: string
@@ -44170,6 +44837,190 @@ components:
               const: true
               readOnly: true
               description: On an Idempotency-Key replay, in place of key.
+    DeviceSigningKey:
+      type: object
+      required:
+        - id
+        - object
+        - device_id
+        - name
+        - algorithm
+        - public_key
+        - not_before
+        - expires_at
+        - status
+        - created_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: device_signing_key
+        device_id:
+          x-tubebe-class: C2
+          type: string
+        name:
+          x-tubebe-class: C2
+          type: string
+        algorithm:
+          x-tubebe-class: C0
+          type: string
+          const: ed25519
+        public_key:
+          x-tubebe-class: C1
+          type: string
+          description: Raw 32-byte Ed25519 public key, base64url without padding.
+        not_before:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+        expires_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+        status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - pending
+            - active
+            - expired
+            - revoked
+        superseded_by:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        created_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+        revoked_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/NullableTimestamp'
+        last_used_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/NullableTimestamp'
+    DeviceSigningKeyList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceSigningKey'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    DeviceSigningKeyCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - public_key
+      properties:
+        name:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 100
+        public_key:
+          x-tubebe-class: C1
+          type: string
+          description: Raw 32-byte Ed25519 public key, base64url. The private key stays on the device.
+        not_before:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+          description: Default now; at most 30 days ahead.
+        expires_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+          description: Default one year after not_before; at most 730 days after it.
+    DeviceIntegrityEvent:
+      type: object
+      required:
+        - id
+        - object
+        - device_id
+        - kind
+        - status
+        - detail
+        - occurrences
+        - first_seen_at
+        - last_seen_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: device_integrity_event
+        device_id:
+          x-tubebe-class: C2
+          type: string
+        kind:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - sequence_gap
+            - sequence_reset
+            - signature_required
+            - invalid_signature
+            - signing_key_expired
+            - calibration_overdue
+        status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - open
+            - resolved
+        detail:
+          x-tubebe-class: C1
+          type: object
+          description: 'By kind: the sequences and instants around a gap or reset, the signing key and reason of a refusal, the calibration due date.'
+        occurrences:
+          x-tubebe-class: C1
+          type: integer
+        first_seen_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+        last_seen_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/Timestamp'
+        resolved_at:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/NullableTimestamp'
+        batch_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+    DeviceIntegrityEventList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceIntegrityEvent'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
     Reading:
       type: object
       additionalProperties: false
@@ -44342,6 +45193,12 @@ components:
           type: array
           items:
             type: string
+        signing_key_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The device signing key that signed this batch (0310); its signature and the signed body are kept.
         received_at:
           x-tubebe-class: C1
           $ref: '#/components/schemas/Timestamp'

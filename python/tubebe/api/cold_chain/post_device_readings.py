@@ -10,16 +10,20 @@ from ...client import AuthenticatedClient, Client
 from ...models.device_readings_type_0 import DeviceReadingsType0
 from ...models.reading import Reading
 from ...models.reading_batch import ReadingBatch
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
     body: DeviceReadingsType0 | Reading,
     tubebe_device_key: str,
+    tubebe_device_signature: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
     headers["Tubebe-Device-Key"] = tubebe_device_key
+
+    if not isinstance(tubebe_device_signature, Unset):
+        headers["Tubebe-Device-Signature"] = tubebe_device_signature
 
     _kwargs: dict[str, Any] = {
         "method": "post",
@@ -67,6 +71,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: DeviceReadingsType0 | Reading,
     tubebe_device_key: str,
+    tubebe_device_signature: str | Unset = UNSET,
 ) -> Response[ReadingBatch]:
     """Stream readings from a logger or gateway (device key; one reading or up to 500)
 
@@ -78,6 +83,7 @@ def sync_detailed(
 
     Args:
         tubebe_device_key (str):
+        tubebe_device_signature (str | Unset):
         body (DeviceReadingsType0 | Reading): One reading, or {"readings": [...]} (up to 500). A
             gateway key names the device by device_id or serial.
 
@@ -92,6 +98,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         body=body,
         tubebe_device_key=tubebe_device_key,
+        tubebe_device_signature=tubebe_device_signature,
     )
 
     response = client.get_httpx_client().request(
@@ -106,6 +113,7 @@ def sync(
     client: AuthenticatedClient | Client,
     body: DeviceReadingsType0 | Reading,
     tubebe_device_key: str,
+    tubebe_device_signature: str | Unset = UNSET,
 ) -> ReadingBatch | None:
     """Stream readings from a logger or gateway (device key; one reading or up to 500)
 
@@ -117,6 +125,7 @@ def sync(
 
     Args:
         tubebe_device_key (str):
+        tubebe_device_signature (str | Unset):
         body (DeviceReadingsType0 | Reading): One reading, or {"readings": [...]} (up to 500). A
             gateway key names the device by device_id or serial.
 
@@ -132,6 +141,7 @@ def sync(
         client=client,
         body=body,
         tubebe_device_key=tubebe_device_key,
+        tubebe_device_signature=tubebe_device_signature,
     ).parsed
 
 
@@ -140,6 +150,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: DeviceReadingsType0 | Reading,
     tubebe_device_key: str,
+    tubebe_device_signature: str | Unset = UNSET,
 ) -> Response[ReadingBatch]:
     """Stream readings from a logger or gateway (device key; one reading or up to 500)
 
@@ -151,6 +162,7 @@ async def asyncio_detailed(
 
     Args:
         tubebe_device_key (str):
+        tubebe_device_signature (str | Unset):
         body (DeviceReadingsType0 | Reading): One reading, or {"readings": [...]} (up to 500). A
             gateway key names the device by device_id or serial.
 
@@ -165,6 +177,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         body=body,
         tubebe_device_key=tubebe_device_key,
+        tubebe_device_signature=tubebe_device_signature,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -177,6 +190,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: DeviceReadingsType0 | Reading,
     tubebe_device_key: str,
+    tubebe_device_signature: str | Unset = UNSET,
 ) -> ReadingBatch | None:
     """Stream readings from a logger or gateway (device key; one reading or up to 500)
 
@@ -188,6 +202,7 @@ async def asyncio(
 
     Args:
         tubebe_device_key (str):
+        tubebe_device_signature (str | Unset):
         body (DeviceReadingsType0 | Reading): One reading, or {"readings": [...]} (up to 500). A
             gateway key names the device by device_id or serial.
 
@@ -204,5 +219,6 @@ async def asyncio(
             client=client,
             body=body,
             tubebe_device_key=tubebe_device_key,
+            tubebe_device_signature=tubebe_device_signature,
         )
     ).parsed
