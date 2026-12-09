@@ -1,0 +1,270 @@
+# Copyright 2026 Tubebe Transport and Courier Services Ltd and contributors
+# SPDX-License-Identifier: Apache-2.0
+from __future__ import annotations
+
+import datetime
+from collections.abc import Mapping
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Literal,
+    TypeVar,
+    cast,
+)
+
+from attrs import define as _attrs_define
+from attrs import field as _attrs_field
+from typing_extensions import Self
+
+from ..models.consumer_verification_status import (
+    ConsumerVerificationStatus,
+    check_consumer_verification_status,
+)
+from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.consumer_verification_recall_type_0 import (
+        ConsumerVerificationRecallType0,
+    )
+
+
+T = TypeVar("T", bound="ConsumerVerification")
+
+
+@_attrs_define
+class ConsumerVerification:
+    object_: Literal["consumer_verification"]
+    status: ConsumerVerificationStatus
+    gtin: str
+    previous_checks: int
+    repeat_warning: bool
+    message: str
+    """ Plain-language answer for the consumer (never says genuine). """
+    checked_at: datetime.datetime
+    brand: None | str | Unset = UNSET
+    """ The brand's public (trading) name. """
+    product: None | str | Unset = UNSET
+    batch: None | str | Unset = UNSET
+    expiry: None | str | Unset = UNSET
+    recall: ConsumerVerificationRecallType0 | None | Unset = UNSET
+    first_checked_at: datetime.datetime | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.consumer_verification_recall_type_0 import (
+            ConsumerVerificationRecallType0,
+        )
+
+        object_ = self.object_
+
+        status: str = self.status
+
+        gtin = self.gtin
+
+        previous_checks = self.previous_checks
+
+        repeat_warning = self.repeat_warning
+
+        message = self.message
+
+        checked_at = self.checked_at.isoformat()
+
+        brand: None | str | Unset
+        if isinstance(self.brand, Unset):
+            brand = UNSET
+        else:
+            brand = self.brand
+
+        product: None | str | Unset
+        if isinstance(self.product, Unset):
+            product = UNSET
+        else:
+            product = self.product
+
+        batch: None | str | Unset
+        if isinstance(self.batch, Unset):
+            batch = UNSET
+        else:
+            batch = self.batch
+
+        expiry: None | str | Unset
+        if isinstance(self.expiry, Unset):
+            expiry = UNSET
+        else:
+            expiry = self.expiry
+
+        recall: dict[str, Any] | None | Unset
+        if isinstance(self.recall, Unset):
+            recall = UNSET
+        elif isinstance(self.recall, ConsumerVerificationRecallType0):
+            recall = self.recall.to_dict()
+        else:
+            recall = self.recall
+
+        first_checked_at: None | str | Unset
+        if isinstance(self.first_checked_at, Unset):
+            first_checked_at = UNSET
+        elif isinstance(self.first_checked_at, datetime.datetime):
+            first_checked_at = self.first_checked_at.isoformat()
+        else:
+            first_checked_at = self.first_checked_at
+
+        field_dict: dict[str, Any] = {}
+        field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "object": object_,
+                "status": status,
+                "gtin": gtin,
+                "previous_checks": previous_checks,
+                "repeat_warning": repeat_warning,
+                "message": message,
+                "checked_at": checked_at,
+            }
+        )
+        if brand is not UNSET:
+            field_dict["brand"] = brand
+        if product is not UNSET:
+            field_dict["product"] = product
+        if batch is not UNSET:
+            field_dict["batch"] = batch
+        if expiry is not UNSET:
+            field_dict["expiry"] = expiry
+        if recall is not UNSET:
+            field_dict["recall"] = recall
+        if first_checked_at is not UNSET:
+            field_dict["first_checked_at"] = first_checked_at
+
+        return field_dict
+
+    @classmethod
+    def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.consumer_verification_recall_type_0 import (
+            ConsumerVerificationRecallType0,
+        )
+
+        d = dict(src_dict)
+        object_ = cast(Literal["consumer_verification"], d.pop("object"))
+        if object_ != "consumer_verification":
+            raise ValueError(
+                f"object must match const 'consumer_verification', got '{object_}'"
+            )
+
+        status = check_consumer_verification_status(d.pop("status"))
+
+        gtin = d.pop("gtin")
+
+        previous_checks = d.pop("previous_checks")
+
+        repeat_warning = d.pop("repeat_warning")
+
+        message = d.pop("message")
+
+        checked_at = datetime.datetime.fromisoformat(d.pop("checked_at"))
+
+        def _parse_brand(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        brand = _parse_brand(d.pop("brand", UNSET))
+
+        def _parse_product(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        product = _parse_product(d.pop("product", UNSET))
+
+        def _parse_batch(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        batch = _parse_batch(d.pop("batch", UNSET))
+
+        def _parse_expiry(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        expiry = _parse_expiry(d.pop("expiry", UNSET))
+
+        def _parse_recall(
+            data: object,
+        ) -> ConsumerVerificationRecallType0 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                recall_type_0 = ConsumerVerificationRecallType0.from_dict(data)
+
+                return recall_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(ConsumerVerificationRecallType0 | None | Unset, data)
+
+        recall = _parse_recall(d.pop("recall", UNSET))
+
+        def _parse_first_checked_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                first_checked_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return first_checked_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        first_checked_at = _parse_first_checked_at(d.pop("first_checked_at", UNSET))
+
+        consumer_verification = cls(
+            object_=object_,
+            status=status,
+            gtin=gtin,
+            previous_checks=previous_checks,
+            repeat_warning=repeat_warning,
+            message=message,
+            checked_at=checked_at,
+            brand=brand,
+            product=product,
+            batch=batch,
+            expiry=expiry,
+            recall=recall,
+            first_checked_at=first_checked_at,
+        )
+
+        consumer_verification.additional_properties = d
+        return consumer_verification
+
+    @property
+    def additional_keys(self) -> list[str]:
+        return list(self.additional_properties.keys())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.additional_properties[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.additional_properties[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self.additional_properties[key]
+
+    def __contains__(self, key: str) -> bool:
+        return key in self.additional_properties

@@ -58,8 +58,8 @@ class Verification:
     verdict: VerificationVerdict
     reasons: list[str]
     dispensed: bool
-    verifier_id: str
-    """ The organisation that verified. """
+    verifier_id: None | str
+    """ The organisation that verified; null for a consumer's check (0312). """
     created_at: datetime.datetime
     batch: None | str | Unset = UNSET
     expiry: datetime.date | None | Unset = UNSET
@@ -91,6 +91,7 @@ class Verification:
 
         dispensed = self.dispensed
 
+        verifier_id: None | str
         verifier_id = self.verifier_id
 
         created_at = self.created_at.isoformat()
@@ -183,7 +184,12 @@ class Verification:
 
         dispensed = d.pop("dispensed")
 
-        verifier_id = d.pop("verifier_id")
+        def _parse_verifier_id(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        verifier_id = _parse_verifier_id(d.pop("verifier_id"))
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 

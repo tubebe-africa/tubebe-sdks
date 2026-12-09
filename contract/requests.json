@@ -6286,6 +6286,26 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "consumerVerify",
+   "method": "POST",
+   "path": "/public/verifications",
+   "tag": "Authenticity",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {}
+   },
+   "contentType": "application/json",
+   "body": {
+    "code": "sample",
+    "channel": "qr"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "countFunnelEvent",
    "method": "POST",
    "path": "/funnel-events",

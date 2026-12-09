@@ -13492,6 +13492,41 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /public/verifications:
+    post:
+      operationId: consumerVerify
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: consumer_verify_enabled
+      summary: 'A consumer''s check of a pack''s code (no account): what the brand published and the code''s state'
+      description: 'Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand''s notice), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller''s network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.'
+      tags:
+        - Authenticity
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsumerVerificationRequest'
+      responses:
+        '200':
+          description: OK.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsumerVerification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /funnel-events:
     post:
       operationId: countFunnelEvent
@@ -34187,8 +34222,10 @@ components:
           type: boolean
         verifier_id:
           x-tubebe-class: C2
-          type: string
-          description: The organisation that verified.
+          type:
+            - string
+            - 'null'
+          description: The organisation that verified; null for a consumer's check (0312).
         brand_id:
           x-tubebe-class: C2
           type:
@@ -40374,6 +40411,104 @@ components:
           type: string
           const: received
         received_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    ConsumerVerificationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+      properties:
+        code:
+          x-tubebe-class: C1
+          type: string
+          maxLength: 512
+          description: 'The scanned QR: a GS1 Digital Link or an element string with a serial.'
+        channel:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - qr
+            - web
+          description: qr (scanned, the default) or web (typed on the page).
+    ConsumerVerification:
+      type: object
+      required:
+        - object
+        - status
+        - gtin
+        - previous_checks
+        - repeat_warning
+        - message
+        - checked_at
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: consumer_verification
+        status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - issued
+            - expired
+            - recalled
+            - not_active
+            - unknown
+        brand:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The brand's public (trading) name.
+        product:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        gtin:
+          x-tubebe-class: C1
+          type: string
+        batch:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        expiry:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        recall:
+          x-tubebe-class: C1
+          type:
+            - object
+            - 'null'
+          properties:
+            message:
+              x-tubebe-class: C1
+              type: string
+            reason:
+              x-tubebe-class: C1
+              type: string
+        previous_checks:
+          x-tubebe-class: C1
+          type: integer
+        first_checked_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date-time
+        repeat_warning:
+          x-tubebe-class: C1
+          type: boolean
+        message:
+          x-tubebe-class: C1
+          type: string
+          description: Plain-language answer for the consumer (never says genuine).
+        checked_at:
           x-tubebe-class: C1
           type: string
           format: date-time

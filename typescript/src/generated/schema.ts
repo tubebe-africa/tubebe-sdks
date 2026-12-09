@@ -3785,6 +3785,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A consumer's check of a pack's code (no account): what the brand published and the code's state
+         * @description Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand's notice), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+         */
+        post: operations["consumerVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/funnel-events": {
         parameters: {
             query?: never;
@@ -10593,8 +10613,8 @@ export interface components {
             verdict: "verified" | "notice" | "suspicious" | "invalid" | "do_not_use";
             reasons: string[];
             dispensed: boolean;
-            /** @description The organisation that verified. */
-            verifier_id: string;
+            /** @description The organisation that verified; null for a consumer's check (0312). */
+            verifier_id: string | null;
             /** @description The organisation that serialises the GTIN on Tubebe; null when none does. */
             brand_id?: string | null;
             /** @description The active recall that made this verification do_not_use (reason recalled). */
@@ -12690,6 +12710,39 @@ export interface components {
             status: "received";
             /** Format: date-time */
             received_at: string;
+        };
+        ConsumerVerificationRequest: {
+            /** @description The scanned QR: a GS1 Digital Link or an element string with a serial. */
+            code: string;
+            /**
+             * @description qr (scanned, the default) or web (typed on the page).
+             * @enum {string}
+             */
+            channel?: "qr" | "web";
+        };
+        ConsumerVerification: {
+            /** @constant */
+            object: "consumer_verification";
+            /** @enum {string} */
+            status: "issued" | "expired" | "recalled" | "not_active" | "unknown";
+            /** @description The brand's public (trading) name. */
+            brand?: string | null;
+            product?: string | null;
+            gtin: string;
+            batch?: string | null;
+            expiry?: string | null;
+            recall?: {
+                message?: string;
+                reason?: string;
+            } | null;
+            previous_checks: number;
+            /** Format: date-time */
+            first_checked_at?: string | null;
+            repeat_warning: boolean;
+            /** @description Plain-language answer for the consumer (never says genuine). */
+            message: string;
+            /** Format: date-time */
+            checked_at: string;
         };
         /** @description One step of a public form, counted into a daily aggregate (form, event, step, track, device class, UTC day). No identifier of any kind is accepted or stored: no reference, session, cookie, IP address or user agent. */
         FunnelEvent: {
@@ -25759,6 +25812,35 @@ export interface operations {
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
             503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    consumerVerify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumerVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsumerVerification"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     countFunnelEvent: {

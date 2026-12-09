@@ -364,6 +364,11 @@ from .consignment_trace_lots_item import ConsignmentTraceLotsItem
 from .consignment_trace_timeline_item import ConsignmentTraceTimelineItem
 from .consignment_trace_transformations_item import ConsignmentTraceTransformationsItem
 from .consignment_transport_mode import ConsignmentTransportMode
+from .consumer_verification import ConsumerVerification
+from .consumer_verification_recall_type_0 import ConsumerVerificationRecallType0
+from .consumer_verification_request import ConsumerVerificationRequest
+from .consumer_verification_request_channel import ConsumerVerificationRequestChannel
+from .consumer_verification_status import ConsumerVerificationStatus
 from .contact_ref import ContactRef
 from .contact_ref_type import ContactRefType
 from .control_number_allocate import ControlNumberAllocate
@@ -1873,6 +1878,11 @@ __all__ = (
     "ConsignmentTraceTimelineItem",
     "ConsignmentTraceTransformationsItem",
     "ConsignmentTransportMode",
+    "ConsumerVerification",
+    "ConsumerVerificationRecallType0",
+    "ConsumerVerificationRequest",
+    "ConsumerVerificationRequestChannel",
+    "ConsumerVerificationStatus",
     "ContactRef",
     "ContactRefType",
     "ControlNumberAllocate",
