@@ -3796,7 +3796,7 @@ export interface paths {
         put?: never;
         /**
          * A consumer's check of a pack's code (no account): what the brand published and the code's state
-         * @description Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand's notice), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+         * @description Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
          */
         post: operations["consumerVerify"];
         delete?: never;
@@ -12724,13 +12724,18 @@ export interface components {
             /** @constant */
             object: "consumer_verification";
             /** @enum {string} */
-            status: "issued" | "expired" | "recalled" | "not_active" | "unknown";
+            status: "issued" | "expired" | "recalled" | "dispensed" | "not_active" | "unknown";
             /** @description The brand's public (trading) name. */
             brand?: string | null;
             product?: string | null;
             gtin: string;
             batch?: string | null;
             expiry?: string | null;
+            /**
+             * Format: date
+             * @description The day a pharmacy dispensed the pack (Nairobi date; never which pharmacy). Set only when status is dispensed.
+             */
+            dispensed_on?: string | null;
             recall?: {
                 message?: string;
                 reason?: string;

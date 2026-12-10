@@ -65,11 +65,13 @@ def sync_detailed(
 
      Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with
     a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired,
-    recalled (with the brand's notice), not_active, or unknown (not issued through Tubebe, or its brand
-    does not offer consumer checks). Each check is recorded for the brand (billed to the brand by
-    channel under its Authenticity terms) with a keyed hash of the caller's network, never the address;
-    repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited
-    per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+    recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the
+    pack: expected if a pharmacy or clinic gave it to the caller), not_active, or unknown (not issued
+    through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand
+    (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's
+    network, never the address; repeat_warning is true once the code was checked from two or more other
+    networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown
+    path.
 
     Args:
         body (ConsumerVerificationRequest):
@@ -102,11 +104,13 @@ def sync(
 
      Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with
     a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired,
-    recalled (with the brand's notice), not_active, or unknown (not issued through Tubebe, or its brand
-    does not offer consumer checks). Each check is recorded for the brand (billed to the brand by
-    channel under its Authenticity terms) with a keyed hash of the caller's network, never the address;
-    repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited
-    per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+    recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the
+    pack: expected if a pharmacy or clinic gave it to the caller), not_active, or unknown (not issued
+    through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand
+    (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's
+    network, never the address; repeat_warning is true once the code was checked from two or more other
+    networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown
+    path.
 
     Args:
         body (ConsumerVerificationRequest):
@@ -134,11 +138,13 @@ async def asyncio_detailed(
 
      Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with
     a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired,
-    recalled (with the brand's notice), not_active, or unknown (not issued through Tubebe, or its brand
-    does not offer consumer checks). Each check is recorded for the brand (billed to the brand by
-    channel under its Authenticity terms) with a keyed hash of the caller's network, never the address;
-    repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited
-    per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+    recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the
+    pack: expected if a pharmacy or clinic gave it to the caller), not_active, or unknown (not issued
+    through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand
+    (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's
+    network, never the address; repeat_warning is true once the code was checked from two or more other
+    networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown
+    path.
 
     Args:
         body (ConsumerVerificationRequest):
@@ -169,11 +175,13 @@ async def asyncio(
 
      Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with
     a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired,
-    recalled (with the brand's notice), not_active, or unknown (not issued through Tubebe, or its brand
-    does not offer consumer checks). Each check is recorded for the brand (billed to the brand by
-    channel under its Authenticity terms) with a keyed hash of the caller's network, never the address;
-    repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited
-    per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+    recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the
+    pack: expected if a pharmacy or clinic gave it to the caller), not_active, or unknown (not issued
+    through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand
+    (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's
+    network, never the address; repeat_warning is true once the code was checked from two or more other
+    networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown
+    path.
 
     Args:
         body (ConsumerVerificationRequest):

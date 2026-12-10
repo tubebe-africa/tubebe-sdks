@@ -3,10 +3,11 @@
 from typing import Literal, cast
 
 ConsumerVerificationStatus = Literal[
-    "expired", "issued", "not_active", "recalled", "unknown"
+    "dispensed", "expired", "issued", "not_active", "recalled", "unknown"
 ]
 
 CONSUMER_VERIFICATION_STATUS_VALUES: set[ConsumerVerificationStatus] = {
+    "dispensed",
     "expired",
     "issued",
     "not_active",

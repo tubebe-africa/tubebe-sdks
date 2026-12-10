@@ -46,6 +46,9 @@ class ConsumerVerification:
     product: None | str | Unset = UNSET
     batch: None | str | Unset = UNSET
     expiry: None | str | Unset = UNSET
+    dispensed_on: datetime.date | None | Unset = UNSET
+    """ The day a pharmacy dispensed the pack (Nairobi date; never which pharmacy). Set only when status is
+    dispensed. """
     recall: ConsumerVerificationRecallType0 | None | Unset = UNSET
     first_checked_at: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -93,6 +96,14 @@ class ConsumerVerification:
         else:
             expiry = self.expiry
 
+        dispensed_on: None | str | Unset
+        if isinstance(self.dispensed_on, Unset):
+            dispensed_on = UNSET
+        elif isinstance(self.dispensed_on, datetime.date):
+            dispensed_on = self.dispensed_on.isoformat()
+        else:
+            dispensed_on = self.dispensed_on
+
         recall: dict[str, Any] | None | Unset
         if isinstance(self.recall, Unset):
             recall = UNSET
@@ -130,6 +141,8 @@ class ConsumerVerification:
             field_dict["batch"] = batch
         if expiry is not UNSET:
             field_dict["expiry"] = expiry
+        if dispensed_on is not UNSET:
+            field_dict["dispensed_on"] = dispensed_on
         if recall is not UNSET:
             field_dict["recall"] = recall
         if first_checked_at is not UNSET:
@@ -198,6 +211,23 @@ class ConsumerVerification:
 
         expiry = _parse_expiry(d.pop("expiry", UNSET))
 
+        def _parse_dispensed_on(data: object) -> datetime.date | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                dispensed_on_type_0 = datetime.date.fromisoformat(data)
+
+                return dispensed_on_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.date | None | Unset, data)
+
+        dispensed_on = _parse_dispensed_on(d.pop("dispensed_on", UNSET))
+
         def _parse_recall(
             data: object,
         ) -> ConsumerVerificationRecallType0 | None | Unset:
@@ -246,6 +276,7 @@ class ConsumerVerification:
             product=product,
             batch=batch,
             expiry=expiry,
+            dispensed_on=dispensed_on,
             recall=recall,
             first_checked_at=first_checked_at,
         )
