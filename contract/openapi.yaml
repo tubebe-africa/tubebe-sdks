@@ -10609,6 +10609,519 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /recalls/{recall_id}/report:
+    parameters:
+      - name: recall_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getRecallReport
+      x-tubebe-action-class: a0
+      x-tubebe-flag: recall_notices_enabled
+      summary: Where a recalled batch went (the brand owner's recall report)
+      description: 'Only the brand owner that issued the recall (404 for anyone else). The lot''s packs by state, the pallets and cases holding them, the shipments carrying the batches, and every organisation that handled them: what it holds, has quarantined and whether it acknowledged. Organisations you did not trade the product with directly appear only in totals (others), never by name or reference. While recall_notices_enabled is off this operation answers 404.'
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The report, as of now.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecallReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /recall-notices:
+    get:
+      operationId: listRecallNotices
+      x-tubebe-action-class: a0
+      x-tubebe-flag: recall_notices_enabled
+      summary: Recalls of batches your organisation handled
+      description: One notice per recall of a batch you held, bought, sold, shipped, carried, checked or dispensed, oldest first, including batches you handled after the recall. While recall_notices_enabled is off this operation answers 404.
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:read
+      parameters:
+        - name: status
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+            enum:
+              - open
+              - acknowledged
+              - withdrawn
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The notices.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecallNoticeList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /recall-notices/{notice_id}:
+    parameters:
+      - name: notice_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getRecallNotice
+      x-tubebe-action-class: a0
+      x-tubebe-flag: recall_notices_enabled
+      summary: A recall notice
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The notice.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecallNotice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /recall-notices/{notice_id}/acknowledge:
+    parameters:
+      - name: notice_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: acknowledgeRecallNotice
+      x-tubebe-action-class: a1
+      x-tubebe-ai: not_available
+      x-tubebe-flag: recall_notices_enabled
+      summary: Confirm your organisation has seen a recall
+      description: A person signed in to the Workspace (403 person_required for an API key or an AI agent). An open notice only (409 invalid_state otherwise). A holder's alert stays red while it still holds unquarantined stock of the batch.
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:read
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Acknowledged.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecallNotice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /recall-notices/{notice_id}/quarantine-and-return:
+    parameters:
+      - name: notice_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: quarantineAndReturnRecalled
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: recall_notices_enabled
+      summary: Quarantine everything you hold of a recalled batch and ask the brand owner to take it back
+      description: One button for a holder. Every unit of the recalled batches you hold unquarantined is quarantined (one quarantine stock movement per stock item and batch, referencing the recall), the notice is acknowledged, and the brand owner sees your return request in its recall report. Repeating it quarantines only what arrived since. A person signed in to the Workspace (403 person_required); 409 invalid_state once the recall is withdrawn.
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - inventory:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Quarantined.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecallQuarantine'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /batch-problem-reports:
+    post:
+      operationId: createBatchProblemReport
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: recall_notices_enabled
+      summary: Report a problem with a batch to its brand owner
+      description: For a batch you handled (a stock movement, an order or despatch line, or a custody check of it), of a GTIN registered on Tubebe to another organisation; otherwise 404, which discloses nothing about the batch. The brand owner sees a critical Control Tower alert and recalls or dismisses. A person signed in to the Workspace (403 person_required).
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:read
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchProblemReportCreate'
+      responses:
+        '201':
+          description: Reported.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchProblemReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      operationId: listBatchProblemReports
+      x-tubebe-action-class: a0
+      x-tubebe-flag: recall_notices_enabled
+      summary: Batch problem reports you made or received
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:read
+      parameters:
+        - name: role
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+            enum:
+              - reporter
+              - brand
+        - name: status
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+            enum:
+              - open
+              - recalled
+              - dismissed
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The reports.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchProblemReportList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /batch-problem-reports/{report_id}:
+    parameters:
+      - name: report_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getBatchProblemReport
+      x-tubebe-action-class: a0
+      x-tubebe-flag: recall_notices_enabled
+      summary: A batch problem report (the reporter and the brand owner)
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The report.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchProblemReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /batch-problem-reports/{report_id}/dismiss:
+    parameters:
+      - name: report_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: dismissBatchProblemReport
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: recall_notices_enabled
+      summary: Answer a batch problem report without a recall
+      description: The brand owner only (403 not_permitted for the reporter), an open report only (409 invalid_state). A person signed in to the Workspace (403 person_required). To recall instead, issue the recall with problem_report_id.
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - recalls:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchProblemReportDismiss'
+      responses:
+        '200':
+          description: Dismissed.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchProblemReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /recalls/{recall_id}/withdraw:
     parameters:
       - name: recall_id
@@ -34574,6 +35087,553 @@ components:
           type: string
           minLength: 1
           maxLength: 2000
+        problem_report_id:
+          x-tubebe-class: C2
+          type: string
+          description: 'An open batch problem report of yours that this recall answers (its GTIN and batch must be in the recall): it becomes recalled.'
+    RecallReport:
+      type: object
+      description: Where a recalled batch went, for the brand owner that issued the recall. Organisations you traded the product with directly (an order of it, or a shipment of the batch between you, with its carrier) each have a row; everyone else who handled the batch appears only in the totals of others, never by name or reference.
+      required:
+        - object
+        - recall_id
+        - gtin
+        - batches
+        - status
+        - serials
+        - handling_units
+        - shipments
+        - organisations
+        - others
+        - progress
+        - generated_at
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: recall_report
+        recall_id:
+          x-tubebe-class: C2
+          type: string
+        gtin:
+          x-tubebe-class: C2
+          type: string
+        batches:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: string
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - active
+            - withdrawn
+        serials:
+          x-tubebe-class: C2
+          type: array
+          description: The lot's serialised packs by state.
+          items:
+            type: object
+            required:
+              - state
+              - decommission_reason
+              - count
+            properties:
+              state:
+                x-tubebe-class: C2
+                type: string
+                enum:
+                  - issued
+                  - commissioned
+                  - decommissioned
+                  - voided
+              decommission_reason:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+              count:
+                x-tubebe-class: C2
+                type: integer
+        handling_units:
+          x-tubebe-class: C2
+          type: array
+          description: The pallets and cases (SSCC) holding the lot's packs now, most packs first (at most 500).
+          items:
+            type: object
+            required:
+              - sscc
+              - serials
+            properties:
+              sscc:
+                x-tubebe-class: C2
+                type: string
+              serials:
+                x-tubebe-class: C2
+                type: integer
+        shipments:
+          x-tubebe-class: C2
+          type: array
+          description: Shipments of the batches between you and your direct trading partners (others are counted in others.shipments).
+          items:
+            type: object
+            required:
+              - shipment_id
+              - from
+              - to
+              - shipped_at
+              - status
+            properties:
+              shipment_id:
+                x-tubebe-class: C2
+                type: string
+              from:
+                x-tubebe-class: C2
+                type: string
+              to:
+                x-tubebe-class: C2
+                type: string
+              shipped_at:
+                x-tubebe-class: C2
+                type: string
+                format: date-time
+              status:
+                x-tubebe-class: C2
+                type: string
+        organisations:
+          x-tubebe-class: C2
+          type: array
+          description: Your direct trading partners that handled the batch, what each holds and has quarantined, and whether it acted.
+          items:
+            type: object
+            required:
+              - organisation
+              - organisation_id
+              - roles
+              - on_hand
+              - quarantined
+              - status
+              - acknowledged_at
+              - return_requested_at
+              - late
+            properties:
+              organisation:
+                x-tubebe-class: C2
+                type: string
+              organisation_id:
+                x-tubebe-class: C2
+                type: string
+              roles:
+                x-tubebe-class: C2
+                type: array
+                items:
+                  type: string
+              on_hand:
+                x-tubebe-class: C2
+                type: string
+              quarantined:
+                x-tubebe-class: C2
+                type: string
+              status:
+                x-tubebe-class: C2
+                type: string
+                enum:
+                  - open
+                  - acknowledged
+                  - withdrawn
+              acknowledged_at:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+              return_requested_at:
+                x-tubebe-class: C2
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+              late:
+                x-tubebe-class: C2
+                type: boolean
+        others:
+          x-tubebe-class: C2
+          type: object
+          description: Everyone else who handled the batch, as totals only.
+          required:
+            - organisations
+            - by_role
+            - acknowledged
+            - return_requested
+            - late
+            - on_hand
+            - quarantined
+            - shipments
+          properties:
+            organisations:
+              x-tubebe-class: C2
+              type: integer
+            by_role:
+              x-tubebe-class: C2
+              type: object
+              description: How many held, bought, sold, shipped, received, carried, checked or dispensed it (an organisation counts once per role).
+              additionalProperties:
+                type: integer
+            acknowledged:
+              x-tubebe-class: C2
+              type: integer
+            return_requested:
+              x-tubebe-class: C2
+              type: integer
+            late:
+              x-tubebe-class: C2
+              type: integer
+              description: Handled the batch after the recall was issued.
+            on_hand:
+              x-tubebe-class: C2
+              type: string
+            quarantined:
+              x-tubebe-class: C2
+              type: string
+            shipments:
+              x-tubebe-class: C2
+              type: integer
+        progress:
+          x-tubebe-class: C2
+          type: object
+          description: Across everyone who handled the batch.
+          required:
+            - organisations
+            - acknowledged
+            - on_hand
+            - quarantined
+          properties:
+            organisations:
+              x-tubebe-class: C2
+              type: integer
+            acknowledged:
+              x-tubebe-class: C2
+              type: integer
+            on_hand:
+              x-tubebe-class: C2
+              type: string
+              description: Held across the chain now, as a decimal string.
+            quarantined:
+              x-tubebe-class: C2
+              type: string
+              description: Of that, quarantined.
+        generated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    RecallNotice:
+      type: object
+      description: A recall of a batch your organisation handled (held, bought, sold, shipped, carried, checked or dispensed). It is the critical Control Tower alert recall_notice until a person acknowledges it and, while you still hold unquarantined stock of the batch, after. Withdrawn when the brand owner withdraws the recall.
+      required:
+        - id
+        - object
+        - recall
+        - roles
+        - status
+        - on_hand
+        - quarantined
+        - acknowledged_at
+        - quarantined_at
+        - return_requested_at
+        - late
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^rnt_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: recall_notice
+        recall:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Recall'
+        roles:
+          x-tubebe-class: C2
+          type: array
+          items:
+            type: string
+            enum:
+              - holder
+              - buyer
+              - supplier
+              - shipper
+              - consignee
+              - carrier
+              - verifier
+              - dispenser
+          description: How you handled the batch.
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - open
+            - acknowledged
+            - withdrawn
+        on_hand:
+          x-tubebe-class: C2
+          type: string
+          description: What you hold of the recalled batches now (your stock movements), as a decimal string.
+        quarantined:
+          x-tubebe-class: C2
+          type: string
+          description: Of that, quarantined, as a decimal string.
+        acknowledged_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        quarantined_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When you last quarantined the batch with quarantine-and-return.
+        return_requested_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When you asked the brand owner to take the stock back.
+        late:
+          x-tubebe-class: C2
+          type: boolean
+          description: You handled the batch after the recall was issued.
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+    RecallNoticeList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/RecallNotice'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    RecallQuarantine:
+      type: object
+      required:
+        - object
+        - notice
+        - movements
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: recall_quarantine
+        notice:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/RecallNotice'
+        movements:
+          x-tubebe-class: C2
+          type: array
+          description: The quarantine stock movements recorded now (none when everything was already quarantined).
+          items:
+            type: object
+            required:
+              - movement_id
+              - location_id
+              - product_id
+              - batch
+              - quantity
+            properties:
+              movement_id:
+                x-tubebe-class: C2
+                type: string
+              location_id:
+                x-tubebe-class: C2
+                type: string
+              product_id:
+                x-tubebe-class: C2
+                type: string
+              batch:
+                x-tubebe-class: C2
+                type: string
+              quantity:
+                x-tubebe-class: C2
+                $ref: '#/components/schemas/Quantity'
+    BatchProblemReport:
+      type: object
+      description: A problem with a batch, reported to its brand owner by an organisation that handled it. Read by the reporter and the brand owner; open until the brand owner recalls the batch naming it, or dismisses it with a note.
+      required:
+        - id
+        - object
+        - reporter_id
+        - brand_id
+        - gtin
+        - batch
+        - reason
+        - note
+        - status
+        - recall_id
+        - response_note
+        - responded_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^bpr_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: batch_problem_report
+        reporter_id:
+          x-tubebe-class: C2
+          type: string
+        brand_id:
+          x-tubebe-class: C2
+          type: string
+        gtin:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]{14}$
+        batch:
+          x-tubebe-class: C2
+          type: string
+        reason:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - quality_defect
+            - suspected_falsified
+            - temperature_excursion
+            - labelling
+            - adverse_reaction
+            - other
+        note:
+          x-tubebe-class: C2
+          type: string
+        status:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - open
+            - recalled
+            - dismissed
+        recall_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        response_note:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        responded_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+    BatchProblemReportList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchProblemReport'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    BatchProblemReportCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - gtin
+        - batch
+        - reason
+        - note
+      properties:
+        gtin:
+          x-tubebe-class: C2
+          type: string
+          description: GTIN-8, -12, -13 or -14 of the product.
+        batch:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 50
+        reason:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - quality_defect
+            - suspected_falsified
+            - temperature_excursion
+            - labelling
+            - adverse_reaction
+            - other
+        note:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: What you saw, for the brand owner.
+    BatchProblemReportDismiss:
+      type: object
+      additionalProperties: false
+      required:
+        - note
+      properties:
+        note:
+          x-tubebe-class: C2
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Why no recall, for the reporter.
     RecallWithdraw:
       type: object
       additionalProperties: false

@@ -2805,6 +2805,173 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recalls/{recall_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recall_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Where a recalled batch went (the brand owner's recall report)
+         * @description Only the brand owner that issued the recall (404 for anyone else). The lot's packs by state, the pallets and cases holding them, the shipments carrying the batches, and every organisation that handled them: what it holds, has quarantined and whether it acknowledged. Organisations you did not trade the product with directly appear only in totals (others), never by name or reference. While recall_notices_enabled is off this operation answers 404.
+         */
+        get: operations["getRecallReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recall-notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recalls of batches your organisation handled
+         * @description One notice per recall of a batch you held, bought, sold, shipped, carried, checked or dispensed, oldest first, including batches you handled after the recall. While recall_notices_enabled is off this operation answers 404.
+         */
+        get: operations["listRecallNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recall-notices/{notice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notice_id: string;
+            };
+            cookie?: never;
+        };
+        /** A recall notice */
+        get: operations["getRecallNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recall-notices/{notice_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notice_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm your organisation has seen a recall
+         * @description A person signed in to the Workspace (403 person_required for an API key or an AI agent). An open notice only (409 invalid_state otherwise). A holder's alert stays red while it still holds unquarantined stock of the batch.
+         */
+        post: operations["acknowledgeRecallNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recall-notices/{notice_id}/quarantine-and-return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notice_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quarantine everything you hold of a recalled batch and ask the brand owner to take it back
+         * @description One button for a holder. Every unit of the recalled batches you hold unquarantined is quarantined (one quarantine stock movement per stock item and batch, referencing the recall), the notice is acknowledged, and the brand owner sees your return request in its recall report. Repeating it quarantines only what arrived since. A person signed in to the Workspace (403 person_required); 409 invalid_state once the recall is withdrawn.
+         */
+        post: operations["quarantineAndReturnRecalled"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batch-problem-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Batch problem reports you made or received */
+        get: operations["listBatchProblemReports"];
+        put?: never;
+        /**
+         * Report a problem with a batch to its brand owner
+         * @description For a batch you handled (a stock movement, an order or despatch line, or a custody check of it), of a GTIN registered on Tubebe to another organisation; otherwise 404, which discloses nothing about the batch. The brand owner sees a critical Control Tower alert and recalls or dismisses. A person signed in to the Workspace (403 person_required).
+         */
+        post: operations["createBatchProblemReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batch-problem-reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        /** A batch problem report (the reporter and the brand owner) */
+        get: operations["getBatchProblemReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batch-problem-reports/{report_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer a batch problem report without a recall
+         * @description The brand owner only (403 not_permitted for the reporter), an open report only (409 invalid_state). A person signed in to the Workspace (403 person_required). To recall instead, issue the recall with problem_report_id.
+         */
+        post: operations["dismissBatchProblemReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recalls/{recall_id}/withdraw": {
         parameters: {
             query?: never;
@@ -10722,6 +10889,172 @@ export interface components {
             /** @enum {string} */
             reason: "quality_defect" | "safety" | "falsified" | "labelling" | "regulatory_order" | "other";
             message: string;
+            /** @description An open batch problem report of yours that this recall answers (its GTIN and batch must be in the recall): it becomes recalled. */
+            problem_report_id?: string;
+        };
+        /** @description Where a recalled batch went, for the brand owner that issued the recall. Organisations you traded the product with directly (an order of it, or a shipment of the batch between you, with its carrier) each have a row; everyone else who handled the batch appears only in the totals of others, never by name or reference. */
+        RecallReport: {
+            /** @constant */
+            object: "recall_report";
+            recall_id: string;
+            gtin: string;
+            batches: string[];
+            /** @enum {string} */
+            status: "active" | "withdrawn";
+            /** @description The lot's serialised packs by state. */
+            serials: {
+                /** @enum {string} */
+                state: "issued" | "commissioned" | "decommissioned" | "voided";
+                decommission_reason: string | null;
+                count: number;
+            }[];
+            /** @description The pallets and cases (SSCC) holding the lot's packs now, most packs first (at most 500). */
+            handling_units: {
+                sscc: string;
+                serials: number;
+            }[];
+            /** @description Shipments of the batches between you and your direct trading partners (others are counted in others.shipments). */
+            shipments: {
+                shipment_id: string;
+                from: string;
+                to: string;
+                /** Format: date-time */
+                shipped_at: string;
+                status: string;
+            }[];
+            /** @description Your direct trading partners that handled the batch, what each holds and has quarantined, and whether it acted. */
+            organisations: {
+                organisation: string;
+                organisation_id: string;
+                roles: string[];
+                on_hand: string;
+                quarantined: string;
+                /** @enum {string} */
+                status: "open" | "acknowledged" | "withdrawn";
+                /** Format: date-time */
+                acknowledged_at: string | null;
+                /** Format: date-time */
+                return_requested_at: string | null;
+                late: boolean;
+            }[];
+            /** @description Everyone else who handled the batch, as totals only. */
+            others: {
+                organisations: number;
+                /** @description How many held, bought, sold, shipped, received, carried, checked or dispensed it (an organisation counts once per role). */
+                by_role: {
+                    [key: string]: number;
+                };
+                acknowledged: number;
+                return_requested: number;
+                /** @description Handled the batch after the recall was issued. */
+                late: number;
+                on_hand: string;
+                quarantined: string;
+                shipments: number;
+            };
+            /** @description Across everyone who handled the batch. */
+            progress: {
+                organisations: number;
+                acknowledged: number;
+                /** @description Held across the chain now, as a decimal string. */
+                on_hand: string;
+                /** @description Of that, quarantined. */
+                quarantined: string;
+            };
+            /** Format: date-time */
+            generated_at: string;
+        };
+        /** @description A recall of a batch your organisation handled (held, bought, sold, shipped, carried, checked or dispensed). It is the critical Control Tower alert recall_notice until a person acknowledges it and, while you still hold unquarantined stock of the batch, after. Withdrawn when the brand owner withdraws the recall. */
+        RecallNotice: {
+            readonly id: string;
+            /** @constant */
+            object: "recall_notice";
+            recall: components["schemas"]["Recall"];
+            /** @description How you handled the batch. */
+            roles: ("holder" | "buyer" | "supplier" | "shipper" | "consignee" | "carrier" | "verifier" | "dispenser")[];
+            /** @enum {string} */
+            status: "open" | "acknowledged" | "withdrawn";
+            /** @description What you hold of the recalled batches now (your stock movements), as a decimal string. */
+            on_hand: string;
+            /** @description Of that, quarantined, as a decimal string. */
+            quarantined: string;
+            /** Format: date-time */
+            acknowledged_at: string | null;
+            /**
+             * Format: date-time
+             * @description When you last quarantined the batch with quarantine-and-return.
+             */
+            quarantined_at: string | null;
+            /**
+             * Format: date-time
+             * @description When you asked the brand owner to take the stock back.
+             */
+            return_requested_at: string | null;
+            /** @description You handled the batch after the recall was issued. */
+            late: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        RecallNoticeList: {
+            data: components["schemas"]["RecallNotice"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        RecallQuarantine: {
+            /** @constant */
+            object: "recall_quarantine";
+            notice: components["schemas"]["RecallNotice"];
+            /** @description The quarantine stock movements recorded now (none when everything was already quarantined). */
+            movements: {
+                movement_id: string;
+                location_id: string;
+                product_id: string;
+                batch: string;
+                quantity: components["schemas"]["Quantity"];
+            }[];
+        };
+        /** @description A problem with a batch, reported to its brand owner by an organisation that handled it. Read by the reporter and the brand owner; open until the brand owner recalls the batch naming it, or dismisses it with a note. */
+        BatchProblemReport: {
+            readonly id: string;
+            /** @constant */
+            object: "batch_problem_report";
+            reporter_id: string;
+            brand_id: string;
+            gtin: string;
+            batch: string;
+            /** @enum {string} */
+            reason: "quality_defect" | "suspected_falsified" | "temperature_excursion" | "labelling" | "adverse_reaction" | "other";
+            note: string;
+            /** @enum {string} */
+            status: "open" | "recalled" | "dismissed";
+            recall_id: string | null;
+            response_note: string | null;
+            /** Format: date-time */
+            responded_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        BatchProblemReportList: {
+            data: components["schemas"]["BatchProblemReport"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        BatchProblemReportCreate: {
+            /** @description GTIN-8, -12, -13 or -14 of the product. */
+            gtin: string;
+            batch: string;
+            /** @enum {string} */
+            reason: "quality_defect" | "suspected_falsified" | "temperature_excursion" | "labelling" | "adverse_reaction" | "other";
+            /** @description What you saw, for the brand owner. */
+            note: string;
+        };
+        BatchProblemReportDismiss: {
+            /** @description Why no recall, for the reporter. */
+            note: string;
         };
         RecallWithdraw: {
             note?: string;
@@ -23703,6 +24036,364 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRecallReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                recall_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report, as of now. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listRecallNotices: {
+        parameters: {
+            query?: {
+                status?: "open" | "acknowledged" | "withdrawn";
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The notices. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallNoticeList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRecallNotice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                notice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The notice. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallNotice"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    acknowledgeRecallNotice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                notice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Acknowledged. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallNotice"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    quarantineAndReturnRecalled: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                notice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Quarantined. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallQuarantine"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listBatchProblemReports: {
+        parameters: {
+            query?: {
+                role?: "reporter" | "brand";
+                status?: "open" | "recalled" | "dismissed";
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reports. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchProblemReportList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createBatchProblemReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchProblemReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Reported. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    Location: components["headers"]["Location"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchProblemReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getBatchProblemReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchProblemReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    dismissBatchProblemReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchProblemReportDismiss"];
+            };
+        };
+        responses: {
+            /** @description Dismissed. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchProblemReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };

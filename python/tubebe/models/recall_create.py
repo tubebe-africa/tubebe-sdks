@@ -9,6 +9,7 @@ from attrs import define as _attrs_define
 from typing_extensions import Self
 
 from ..models.recall_create_reason import RecallCreateReason, check_recall_create_reason
+from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="RecallCreate")
 
@@ -23,6 +24,9 @@ class RecallCreate:
     may be under another active recall. """
     reason: RecallCreateReason
     message: str
+    problem_report_id: str | Unset = UNSET
+    """ An open batch problem report of yours that this recall answers (its GTIN and batch must be in the recall):
+    it becomes recalled. """
 
     def to_dict(self) -> dict[str, Any]:
         product_id = self.product_id
@@ -32,6 +36,8 @@ class RecallCreate:
         reason: str = self.reason
 
         message = self.message
+
+        problem_report_id = self.problem_report_id
 
         field_dict: dict[str, Any] = {}
 
@@ -43,6 +49,8 @@ class RecallCreate:
                 "message": message,
             }
         )
+        if problem_report_id is not UNSET:
+            field_dict["problem_report_id"] = problem_report_id
 
         return field_dict
 
@@ -57,11 +65,14 @@ class RecallCreate:
 
         message = d.pop("message")
 
+        problem_report_id = d.pop("problem_report_id", UNSET)
+
         recall_create = cls(
             product_id=product_id,
             batches=batches,
             reason=reason,
             message=message,
+            problem_report_id=problem_report_id,
         )
 
         return recall_create

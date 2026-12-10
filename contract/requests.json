@@ -4680,7 +4680,8 @@
      "sample"
     ],
     "reason": "quality_defect",
-    "message": "sample"
+    "message": "sample",
+    "problem_report_id": "sample"
    },
    "success": [
     201
@@ -4700,6 +4701,191 @@
     "header": {
      "Tubebe-Version": "2026-10-01"
     }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getRecallReport",
+   "method": "GET",
+   "path": "/recalls/{recall_id}/report",
+   "tag": "Authenticity",
+   "params": {
+    "path": {
+     "recall_id": "rcl_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listRecallNotices",
+   "method": "GET",
+   "path": "/recall-notices",
+   "tag": "Authenticity",
+   "params": {
+    "path": {},
+    "query": {
+     "status": "open",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getRecallNotice",
+   "method": "GET",
+   "path": "/recall-notices/{notice_id}",
+   "tag": "Authenticity",
+   "params": {
+    "path": {
+     "notice_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "acknowledgeRecallNotice",
+   "method": "POST",
+   "path": "/recall-notices/{notice_id}/acknowledge",
+   "tag": "Authenticity",
+   "params": {
+    "path": {
+     "notice_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "quarantineAndReturnRecalled",
+   "method": "POST",
+   "path": "/recall-notices/{notice_id}/quarantine-and-return",
+   "tag": "Authenticity",
+   "params": {
+    "path": {
+     "notice_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createBatchProblemReport",
+   "method": "POST",
+   "path": "/batch-problem-reports",
+   "tag": "Authenticity",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "gtin": "6164001000017",
+    "batch": "sample",
+    "reason": "quality_defect",
+    "note": "sample"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listBatchProblemReports",
+   "method": "GET",
+   "path": "/batch-problem-reports",
+   "tag": "Authenticity",
+   "params": {
+    "path": {},
+    "query": {
+     "role": "reporter",
+     "status": "open",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getBatchProblemReport",
+   "method": "GET",
+   "path": "/batch-problem-reports/{report_id}",
+   "tag": "Authenticity",
+   "params": {
+    "path": {
+     "report_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "dismissBatchProblemReport",
+   "method": "POST",
+   "path": "/batch-problem-reports/{report_id}/dismiss",
+   "tag": "Authenticity",
+   "params": {
+    "path": {
+     "report_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "note": "sample"
    },
    "success": [
     200

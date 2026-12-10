@@ -48,6 +48,13 @@ from .approval_target_object import ApprovalTargetObject
 from .approval_vote import ApprovalVote
 from .attempt_outcome import AttemptOutcome
 from .bank_instruction import BankInstruction
+from .batch_problem_report import BatchProblemReport
+from .batch_problem_report_create import BatchProblemReportCreate
+from .batch_problem_report_create_reason import BatchProblemReportCreateReason
+from .batch_problem_report_dismiss import BatchProblemReportDismiss
+from .batch_problem_report_list import BatchProblemReportList
+from .batch_problem_report_reason import BatchProblemReportReason
+from .batch_problem_report_status import BatchProblemReportStatus
 from .batch_record import BatchRecord
 from .batch_record_direction import BatchRecordDirection
 from .batch_record_kind import BatchRecordKind
@@ -718,6 +725,8 @@ from .invoice_type import InvoiceType
 from .invoice_void import InvoiceVoid
 from .label import Label
 from .list_approvals_status import ListApprovalsStatus
+from .list_batch_problem_reports_role import ListBatchProblemReportsRole
+from .list_batch_problem_reports_status import ListBatchProblemReportsStatus
 from .list_billing_documents_kind import ListBillingDocumentsKind
 from .list_billing_documents_status import ListBillingDocumentsStatus
 from .list_cold_chain_alerts_kind import ListColdChainAlertsKind
@@ -750,6 +759,7 @@ from .list_payment_destinations_status import ListPaymentDestinationsStatus
 from .list_payments_role import ListPaymentsRole
 from .list_people_status import ListPeopleStatus
 from .list_rate_cards_status import ListRateCardsStatus
+from .list_recall_notices_status import ListRecallNoticesStatus
 from .list_recalls_status import ListRecallsStatus
 from .list_serial_pool_serials_state import ListSerialPoolSerialsState
 from .list_serial_pools_status import ListSerialPoolsStatus
@@ -1231,7 +1241,24 @@ from .recall import Recall
 from .recall_create import RecallCreate
 from .recall_create_reason import RecallCreateReason
 from .recall_list import RecallList
+from .recall_notice import RecallNotice
+from .recall_notice_list import RecallNoticeList
+from .recall_notice_roles_item import RecallNoticeRolesItem
+from .recall_notice_status import RecallNoticeStatus
+from .recall_quarantine import RecallQuarantine
+from .recall_quarantine_movements_item import RecallQuarantineMovementsItem
 from .recall_reason import RecallReason
+from .recall_report import RecallReport
+from .recall_report_handling_units_item import RecallReportHandlingUnitsItem
+from .recall_report_organisations_item import RecallReportOrganisationsItem
+from .recall_report_organisations_item_status import RecallReportOrganisationsItemStatus
+from .recall_report_others import RecallReportOthers
+from .recall_report_others_by_role import RecallReportOthersByRole
+from .recall_report_progress import RecallReportProgress
+from .recall_report_serials_item import RecallReportSerialsItem
+from .recall_report_serials_item_state import RecallReportSerialsItemState
+from .recall_report_shipments_item import RecallReportShipmentsItem
+from .recall_report_status import RecallReportStatus
 from .recall_status import RecallStatus
 from .recall_withdraw import RecallWithdraw
 from .receipt_confirmation import ReceiptConfirmation
@@ -1640,6 +1667,13 @@ __all__ = (
     "ApprovalVote",
     "AttemptOutcome",
     "BankInstruction",
+    "BatchProblemReport",
+    "BatchProblemReportCreate",
+    "BatchProblemReportCreateReason",
+    "BatchProblemReportDismiss",
+    "BatchProblemReportList",
+    "BatchProblemReportReason",
+    "BatchProblemReportStatus",
     "BatchRecord",
     "BatchRecordDirection",
     "BatchRecordKind",
@@ -2194,6 +2228,8 @@ __all__ = (
     "InvoiceVoid",
     "Label",
     "ListApprovalsStatus",
+    "ListBatchProblemReportsRole",
+    "ListBatchProblemReportsStatus",
     "ListBillingDocumentsKind",
     "ListBillingDocumentsStatus",
     "ListColdChainAlertsKind",
@@ -2226,6 +2262,7 @@ __all__ = (
     "ListPaymentsRole",
     "ListPeopleStatus",
     "ListRateCardsStatus",
+    "ListRecallNoticesStatus",
     "ListRecallsStatus",
     "ListSerialPoolSerialsState",
     "ListSerialPoolsStatus",
@@ -2631,7 +2668,24 @@ __all__ = (
     "RecallCreate",
     "RecallCreateReason",
     "RecallList",
+    "RecallNotice",
+    "RecallNoticeList",
+    "RecallNoticeRolesItem",
+    "RecallNoticeStatus",
+    "RecallQuarantine",
+    "RecallQuarantineMovementsItem",
     "RecallReason",
+    "RecallReport",
+    "RecallReportHandlingUnitsItem",
+    "RecallReportOrganisationsItem",
+    "RecallReportOrganisationsItemStatus",
+    "RecallReportOthers",
+    "RecallReportOthersByRole",
+    "RecallReportProgress",
+    "RecallReportSerialsItem",
+    "RecallReportSerialsItemState",
+    "RecallReportShipmentsItem",
+    "RecallReportStatus",
     "RecallStatus",
     "RecallWithdraw",
     "ReceiptConfirmation",
