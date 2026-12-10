@@ -47,8 +47,11 @@ class ConsumerVerification:
     batch: None | str | Unset = UNSET
     expiry: None | str | Unset = UNSET
     dispensed_on: datetime.date | None | Unset = UNSET
-    """ The day a pharmacy dispensed the pack (Nairobi date; never which pharmacy). Set only when status is
-    dispensed. """
+    """ The day a pharmacy dispensed the pack (Nairobi date). Set only when status is dispensed. """
+    dispensed_town: None | str | Unset = UNSET
+    """ The town (city, else county) of the outlet that dispensed it; never a street or premises. """
+    dispensed_by: None | str | Unset = UNSET
+    """ The outlet's trading name, only when it chose to be named. """
     recall: ConsumerVerificationRecallType0 | None | Unset = UNSET
     first_checked_at: datetime.datetime | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -104,6 +107,18 @@ class ConsumerVerification:
         else:
             dispensed_on = self.dispensed_on
 
+        dispensed_town: None | str | Unset
+        if isinstance(self.dispensed_town, Unset):
+            dispensed_town = UNSET
+        else:
+            dispensed_town = self.dispensed_town
+
+        dispensed_by: None | str | Unset
+        if isinstance(self.dispensed_by, Unset):
+            dispensed_by = UNSET
+        else:
+            dispensed_by = self.dispensed_by
+
         recall: dict[str, Any] | None | Unset
         if isinstance(self.recall, Unset):
             recall = UNSET
@@ -143,6 +158,10 @@ class ConsumerVerification:
             field_dict["expiry"] = expiry
         if dispensed_on is not UNSET:
             field_dict["dispensed_on"] = dispensed_on
+        if dispensed_town is not UNSET:
+            field_dict["dispensed_town"] = dispensed_town
+        if dispensed_by is not UNSET:
+            field_dict["dispensed_by"] = dispensed_by
         if recall is not UNSET:
             field_dict["recall"] = recall
         if first_checked_at is not UNSET:
@@ -228,6 +247,24 @@ class ConsumerVerification:
 
         dispensed_on = _parse_dispensed_on(d.pop("dispensed_on", UNSET))
 
+        def _parse_dispensed_town(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        dispensed_town = _parse_dispensed_town(d.pop("dispensed_town", UNSET))
+
+        def _parse_dispensed_by(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        dispensed_by = _parse_dispensed_by(d.pop("dispensed_by", UNSET))
+
         def _parse_recall(
             data: object,
         ) -> ConsumerVerificationRecallType0 | None | Unset:
@@ -277,6 +314,8 @@ class ConsumerVerification:
             batch=batch,
             expiry=expiry,
             dispensed_on=dispensed_on,
+            dispensed_town=dispensed_town,
+            dispensed_by=dispensed_by,
             recall=recall,
             first_checked_at=first_checked_at,
         )

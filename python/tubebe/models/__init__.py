@@ -364,6 +364,8 @@ from .consignment_trace_lots_item import ConsignmentTraceLotsItem
 from .consignment_trace_timeline_item import ConsignmentTraceTimelineItem
 from .consignment_trace_transformations_item import ConsignmentTraceTransformationsItem
 from .consignment_transport_mode import ConsignmentTransportMode
+from .consumer_check_settings import ConsumerCheckSettings
+from .consumer_check_settings_update import ConsumerCheckSettingsUpdate
 from .consumer_verification import ConsumerVerification
 from .consumer_verification_recall_type_0 import ConsumerVerificationRecallType0
 from .consumer_verification_request import ConsumerVerificationRequest
@@ -1878,6 +1880,8 @@ __all__ = (
     "ConsignmentTraceTimelineItem",
     "ConsignmentTraceTransformationsItem",
     "ConsignmentTransportMode",
+    "ConsumerCheckSettings",
+    "ConsumerCheckSettingsUpdate",
     "ConsumerVerification",
     "ConsumerVerificationRecallType0",
     "ConsumerVerificationRequest",

@@ -1621,6 +1621,44 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "getConsumerCheckSettings",
+   "method": "GET",
+   "path": "/organizations/me/consumer-check-settings",
+   "tag": "Authenticity",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "updateConsumerCheckSettings",
+   "method": "PATCH",
+   "path": "/organizations/me/consumer-check-settings",
+   "tag": "Authenticity",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "name_on_consumer_checks": true
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "getTrackingSettings",
    "method": "GET",
    "path": "/organizations/me/tracking-settings",

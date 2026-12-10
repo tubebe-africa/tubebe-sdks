@@ -3372,6 +3372,103 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /organizations/me/consumer-check-settings:
+    get:
+      operationId: getConsumerCheckSettings
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: consumer_verify_enabled
+      summary: Whether consumers checking packs you dispensed see your name
+      description: 'Off by default: a consumer who checks a pack you dispensed is told only your town. Behind consumer_verify_enabled (404 as an unknown path while off).'
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - verifications:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The setting.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsumerCheckSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      operationId: updateConsumerCheckSettings
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      x-tubebe-flag: consumer_verify_enabled
+      summary: Choose whether consumers checking packs you dispensed see your name (an Admin)
+      description: 'By an Admin signed in to Tubebe ID (403 person_required for an API key or AI agent, 403 role_not_permitted for another role). On: a consumer who checks a pack you dispensed is told your trading name and town. Off (the default): your town only. Who changed it and when are recorded. Behind consumer_verify_enabled.'
+      tags:
+        - Authenticity
+      security:
+        - oauth2:
+            - verifications:write
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsumerCheckSettingsUpdate'
+      responses:
+        '200':
+          description: The setting as it now stands.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsumerCheckSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /organizations/me/tracking-settings:
     get:
       operationId: getTrackingSettings
@@ -13499,7 +13596,7 @@ paths:
       x-tubebe-ai: not_available
       x-tubebe-flag: consumer_verify_enabled
       summary: 'A consumer''s check of a pack''s code (no account): what the brand published and the code''s state'
-      description: 'Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand''s notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller''s network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.'
+      description: 'Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand''s notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller; with the outlet''s town, and its name only if it opted in), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller''s network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.'
       tags:
         - Authenticity
       security: []
@@ -26472,6 +26569,36 @@ components:
           x-tubebe-class: C2
           type: string
           description: The session switching off ended.
+    ConsumerCheckSettings:
+      type: object
+      required:
+        - object
+        - name_on_consumer_checks
+        - updated_at
+      properties:
+        object:
+          x-tubebe-class: C0
+          type: string
+          const: consumer_check_settings
+        name_on_consumer_checks:
+          x-tubebe-class: C1
+          type: boolean
+          description: Consumers who check a pack you dispensed see your trading name beside your town.
+        updated_at:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ConsumerCheckSettingsUpdate:
+      type: object
+      additionalProperties: false
+      required:
+        - name_on_consumer_checks
+      properties:
+        name_on_consumer_checks:
+          x-tubebe-class: C1
+          type: boolean
     TrackingSettings:
       type: object
       description: The carrier's live tracking switch and its confirmation that its drivers were given the driver notice.
@@ -40487,7 +40614,19 @@ components:
             - string
             - 'null'
           format: date
-          description: The day a pharmacy dispensed the pack (Nairobi date; never which pharmacy). Set only when status is dispensed.
+          description: The day a pharmacy dispensed the pack (Nairobi date). Set only when status is dispensed.
+        dispensed_town:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The town (city, else county) of the outlet that dispensed it; never a street or premises.
+        dispensed_by:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The outlet's trading name, only when it chose to be named.
         recall:
           x-tubebe-class: C1
           type:

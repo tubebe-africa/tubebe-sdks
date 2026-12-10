@@ -876,6 +876,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/me/consumer-check-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether consumers checking packs you dispensed see your name
+         * @description Off by default: a consumer who checks a pack you dispensed is told only your town. Behind consumer_verify_enabled (404 as an unknown path while off).
+         */
+        get: operations["getConsumerCheckSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Choose whether consumers checking packs you dispensed see your name (an Admin)
+         * @description By an Admin signed in to Tubebe ID (403 person_required for an API key or AI agent, 403 role_not_permitted for another role). On: a consumer who checks a pack you dispensed is told your trading name and town. Off (the default): your town only. Who changed it and when are recorded. Behind consumer_verify_enabled.
+         */
+        patch: operations["updateConsumerCheckSettings"];
+        trace?: never;
+    };
     "/organizations/me/tracking-settings": {
         parameters: {
             query?: never;
@@ -3796,7 +3820,7 @@ export interface paths {
         put?: never;
         /**
          * A consumer's check of a pack's code (no account): what the brand published and the code's state
-         * @description Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+         * @description Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller; with the outlet's town, and its name only if it opted in), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
          */
         post: operations["consumerVerify"];
         delete?: never;
@@ -7839,6 +7863,17 @@ export interface components {
             organization_sharing: "on" | "off";
             /** @description The session switching off ended. */
             ended_session_id?: string;
+        };
+        ConsumerCheckSettings: {
+            /** @constant */
+            object: "consumer_check_settings";
+            /** @description Consumers who check a pack you dispensed see your trading name beside your town. */
+            name_on_consumer_checks: boolean;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        ConsumerCheckSettingsUpdate: {
+            name_on_consumer_checks: boolean;
         };
         /** @description The carrier's live tracking switch and its confirmation that its drivers were given the driver notice. */
         TrackingSettings: {
@@ -12733,9 +12768,13 @@ export interface components {
             expiry?: string | null;
             /**
              * Format: date
-             * @description The day a pharmacy dispensed the pack (Nairobi date; never which pharmacy). Set only when status is dispensed.
+             * @description The day a pharmacy dispensed the pack (Nairobi date). Set only when status is dispensed.
              */
             dispensed_on?: string | null;
+            /** @description The town (city, else county) of the outlet that dispensed it; never a street or premises. */
+            dispensed_town?: string | null;
+            /** @description The outlet's trading name, only when it chose to be named. */
+            dispensed_by?: string | null;
             recall?: {
                 message?: string;
                 reason?: string;
@@ -18504,6 +18543,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrackingSharing"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getConsumerCheckSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsumerCheckSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateConsumerCheckSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumerCheckSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The setting as it now stands. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsumerCheckSettings"];
                 };
             };
             400: components["responses"]["BadRequest"];
