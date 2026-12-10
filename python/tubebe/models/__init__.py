@@ -374,10 +374,16 @@ from .consignment_transport_mode import ConsignmentTransportMode
 from .consumer_check_settings import ConsumerCheckSettings
 from .consumer_check_settings_update import ConsumerCheckSettingsUpdate
 from .consumer_verification import ConsumerVerification
+from .consumer_verification_checks_item import ConsumerVerificationChecksItem
+from .consumer_verification_checks_item_name import ConsumerVerificationChecksItemName
+from .consumer_verification_checks_item_status import (
+    ConsumerVerificationChecksItemStatus,
+)
 from .consumer_verification_recall_type_0 import ConsumerVerificationRecallType0
 from .consumer_verification_request import ConsumerVerificationRequest
 from .consumer_verification_request_channel import ConsumerVerificationRequestChannel
 from .consumer_verification_status import ConsumerVerificationStatus
+from .consumer_verification_verdict import ConsumerVerificationVerdict
 from .contact_ref import ContactRef
 from .contact_ref_type import ContactRefType
 from .control_number_allocate import ControlNumberAllocate
@@ -1927,10 +1933,14 @@ __all__ = (
     "ConsumerCheckSettings",
     "ConsumerCheckSettingsUpdate",
     "ConsumerVerification",
+    "ConsumerVerificationChecksItem",
+    "ConsumerVerificationChecksItemName",
+    "ConsumerVerificationChecksItemStatus",
     "ConsumerVerificationRecallType0",
     "ConsumerVerificationRequest",
     "ConsumerVerificationRequestChannel",
     "ConsumerVerificationStatus",
+    "ConsumerVerificationVerdict",
     "ContactRef",
     "ContactRefType",
     "ControlNumberAllocate",

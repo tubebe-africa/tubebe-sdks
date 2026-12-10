@@ -20,9 +20,16 @@ from ..models.consumer_verification_status import (
     ConsumerVerificationStatus,
     check_consumer_verification_status,
 )
+from ..models.consumer_verification_verdict import (
+    ConsumerVerificationVerdict,
+    check_consumer_verification_verdict,
+)
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.consumer_verification_checks_item import (
+        ConsumerVerificationChecksItem,
+    )
     from ..models.consumer_verification_recall_type_0 import (
         ConsumerVerificationRecallType0,
     )
@@ -34,6 +41,15 @@ T = TypeVar("T", bound="ConsumerVerification")
 @_attrs_define
 class ConsumerVerification:
     object_: Literal["consumer_verification"]
+    verdict: ConsumerVerificationVerdict
+    """ The trust engine's verdict, the same rules as an organisation's verification (0372). unknown: no check ran
+    (a code not issued through Tubebe, or a brand that has not switched consumer checks on). Never says genuine. """
+    reasons: list[str]
+    """ The engine's stable reason codes; the first decided (for example expired, already_dispensed,
+    checked_from_several_places). """
+    checks: list[ConsumerVerificationChecksItem]
+    """ What was checked: identity, commissioning, state, batch_expiry, scan_history and physical_binding, each
+    pass, fail or not_checked. physical_binding (the pack itself) is never checked at the Basic tier. """
     status: ConsumerVerificationStatus
     gtin: str
     previous_checks: int
@@ -41,6 +57,8 @@ class ConsumerVerification:
     message: str
     """ Plain-language answer for the consumer (never says genuine). """
     checked_at: datetime.datetime
+    policy_version: str
+    """ The trust rule set that produced the verdict. """
     brand: None | str | Unset = UNSET
     """ The brand's public (trading) name. """
     product: None | str | Unset = UNSET
@@ -63,6 +81,15 @@ class ConsumerVerification:
 
         object_ = self.object_
 
+        verdict: str = self.verdict
+
+        reasons = self.reasons
+
+        checks = []
+        for checks_item_data in self.checks:
+            checks_item = checks_item_data.to_dict()
+            checks.append(checks_item)
+
         status: str = self.status
 
         gtin = self.gtin
@@ -74,6 +101,8 @@ class ConsumerVerification:
         message = self.message
 
         checked_at = self.checked_at.isoformat()
+
+        policy_version = self.policy_version
 
         brand: None | str | Unset
         if isinstance(self.brand, Unset):
@@ -140,12 +169,16 @@ class ConsumerVerification:
         field_dict.update(
             {
                 "object": object_,
+                "verdict": verdict,
+                "reasons": reasons,
+                "checks": checks,
                 "status": status,
                 "gtin": gtin,
                 "previous_checks": previous_checks,
                 "repeat_warning": repeat_warning,
                 "message": message,
                 "checked_at": checked_at,
+                "policy_version": policy_version,
             }
         )
         if brand is not UNSET:
@@ -171,6 +204,9 @@ class ConsumerVerification:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.consumer_verification_checks_item import (
+            ConsumerVerificationChecksItem,
+        )
         from ..models.consumer_verification_recall_type_0 import (
             ConsumerVerificationRecallType0,
         )
@@ -181,6 +217,17 @@ class ConsumerVerification:
             raise ValueError(
                 f"object must match const 'consumer_verification', got '{object_}'"
             )
+
+        verdict = check_consumer_verification_verdict(d.pop("verdict"))
+
+        reasons = cast(list[str], d.pop("reasons"))
+
+        checks = []
+        _checks = d.pop("checks")
+        for checks_item_data in _checks:
+            checks_item = ConsumerVerificationChecksItem.from_dict(checks_item_data)
+
+            checks.append(checks_item)
 
         status = check_consumer_verification_status(d.pop("status"))
 
@@ -193,6 +240,8 @@ class ConsumerVerification:
         message = d.pop("message")
 
         checked_at = datetime.datetime.fromisoformat(d.pop("checked_at"))
+
+        policy_version = d.pop("policy_version")
 
         def _parse_brand(data: object) -> None | str | Unset:
             if data is None:
@@ -303,12 +352,16 @@ class ConsumerVerification:
 
         consumer_verification = cls(
             object_=object_,
+            verdict=verdict,
+            reasons=reasons,
+            checks=checks,
             status=status,
             gtin=gtin,
             previous_checks=previous_checks,
             repeat_warning=repeat_warning,
             message=message,
             checked_at=checked_at,
+            policy_version=policy_version,
             brand=brand,
             product=product,
             batch=batch,

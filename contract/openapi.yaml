@@ -42258,17 +42258,65 @@ components:
       type: object
       required:
         - object
+        - verdict
+        - reasons
         - status
         - gtin
+        - checks
         - previous_checks
         - repeat_warning
         - message
         - checked_at
+        - policy_version
       properties:
         object:
           x-tubebe-class: C0
           type: string
           const: consumer_verification
+        verdict:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - verified
+            - notice
+            - suspicious
+            - invalid
+            - do_not_use
+            - unknown
+          description: 'The trust engine''s verdict, the same rules as an organisation''s verification (0372). unknown: no check ran (a code not issued through Tubebe, or a brand that has not switched consumer checks on). Never says genuine.'
+        reasons:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+          description: The engine's stable reason codes; the first decided (for example expired, already_dispensed, checked_from_several_places).
+        checks:
+          x-tubebe-class: C1
+          type: array
+          description: 'What was checked: identity, commissioning, state, batch_expiry, scan_history and physical_binding, each pass, fail or not_checked. physical_binding (the pack itself) is never checked at the Basic tier.'
+          items:
+            type: object
+            required:
+              - name
+              - status
+            properties:
+              name:
+                x-tubebe-class: C1
+                type: string
+                enum:
+                  - identity
+                  - commissioning
+                  - state
+                  - batch_expiry
+                  - scan_history
+                  - physical_binding
+              status:
+                x-tubebe-class: C1
+                type: string
+                enum:
+                  - pass
+                  - fail
+                  - not_checked
         status:
           x-tubebe-class: C1
           type: string
@@ -42354,6 +42402,10 @@ components:
           x-tubebe-class: C1
           type: string
           format: date-time
+        policy_version:
+          x-tubebe-class: C1
+          type: string
+          description: The trust rule set that produced the verdict.
     FunnelEvent:
       type: object
       additionalProperties: false

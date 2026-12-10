@@ -13251,6 +13251,20 @@ export interface components {
         ConsumerVerification: {
             /** @constant */
             object: "consumer_verification";
+            /**
+             * @description The trust engine's verdict, the same rules as an organisation's verification (0372). unknown: no check ran (a code not issued through Tubebe, or a brand that has not switched consumer checks on). Never says genuine.
+             * @enum {string}
+             */
+            verdict: "verified" | "notice" | "suspicious" | "invalid" | "do_not_use" | "unknown";
+            /** @description The engine's stable reason codes; the first decided (for example expired, already_dispensed, checked_from_several_places). */
+            reasons: string[];
+            /** @description What was checked: identity, commissioning, state, batch_expiry, scan_history and physical_binding, each pass, fail or not_checked. physical_binding (the pack itself) is never checked at the Basic tier. */
+            checks: {
+                /** @enum {string} */
+                name: "identity" | "commissioning" | "state" | "batch_expiry" | "scan_history" | "physical_binding";
+                /** @enum {string} */
+                status: "pass" | "fail" | "not_checked";
+            }[];
             /** @enum {string} */
             status: "issued" | "expired" | "recalled" | "dispensed" | "not_active" | "unknown";
             /** @description The brand's public (trading) name. */
@@ -13280,6 +13294,8 @@ export interface components {
             message: string;
             /** Format: date-time */
             checked_at: string;
+            /** @description The trust rule set that produced the verdict. */
+            policy_version: string;
         };
         /** @description One step of a public form, counted into a daily aggregate (form, event, step, track, device class, UTC day). No identifier of any kind is accepted or stored: no reference, session, cookie, IP address or user agent. */
         FunnelEvent: {
