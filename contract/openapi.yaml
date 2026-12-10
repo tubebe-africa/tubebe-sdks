@@ -2477,6 +2477,406 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /order-drafts:
+    get:
+      operationId: listOrderDrafts
+      x-tubebe-action-class: a0
+      x-tubebe-flag: order_drafts
+      x-tubebe-parties: The buying organisation only. The supplier of a draft never sees it
+      summary: Your saved order drafts
+      description: 'The drafts of your organisation in one state: open unless `state` says otherwise. A draft belongs to the business, not to one person: every member who may read orders sees every draft, with who started it and who last changed it. A supplier never sees a draft. Without `sort` the list is in ID order, oldest first; with `sort=-updated_at` the draft changed last comes first. An open draft that has passed `expires_at` is reported as `expired`. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - orders:read
+      parameters:
+        - name: state
+          in: query
+          x-tubebe-class: C1
+          required: false
+          description: Only drafts in this state. Default open.
+          schema:
+            type: string
+            enum:
+              - open
+              - committed
+              - discarded
+              - expired
+            default: open
+        - name: location_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          description: Only drafts for this outlet of yours (their ship_to_location_id).
+          schema:
+            type: string
+            pattern: ^loc_[0-9A-HJKMNP-TV-Z]{26}$
+        - name: sort
+          in: query
+          x-tubebe-class: C1
+          required: false
+          description: Order of the list, `-` for the draft changed last first; the ID breaks ties. A cursor is valid only with the sort it came from.
+          schema:
+            type: string
+            enum:
+              - updated_at
+              - -updated_at
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of drafts.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDraftList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createOrderDraft
+      x-tubebe-action-class: a2
+      x-tubebe-flag: order_drafts
+      x-tubebe-parties: The buying organisation only. The supplier of a draft never sees it
+      summary: Save an order you have not placed yet
+      description: 'Saves a draft for one supplier and one outlet of yours. Nothing is ordered, priced, reserved or charged, the supplier is told nothing and no event is emitted: an order exists only once the draft is confirmed. `lines` may be empty. Whether a product can still be ordered is checked when the draft is confirmed, not here. There is one open draft for a supplier and outlet (a draft without an outlet counts as one outlet). When one already exists, this operation answers 200 with THAT draft, unchanged: the lines in this request are not saved. Change it with PATCH. A new draft answers 201. At most 20 open drafts for an outlet: 409 order_draft_limit_reached. A draft expires 14 days after its last change. 422: supplier_id cannot_be_yourself or not_found; ship_to_location_id must_be_your_location; lines at_most_500; a line''s line_id duplicate; a line''s batch or expiry_date unknown_field (a draft line has neither). While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - orders:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderDraftCreate'
+      responses:
+        '200':
+          description: You already have an open draft for this supplier and outlet. This is it, unchanged.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDraft'
+        '201':
+          description: Saved, with state `open` and version 1.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDraft'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /order-drafts/{order_draft_id}:
+    parameters:
+      - name: order_draft_id
+        in: path
+        x-tubebe-class: C2
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getOrderDraft
+      x-tubebe-action-class: a0
+      x-tubebe-flag: order_drafts
+      x-tubebe-parties: 'The buying organisation only. Any other organisation, the draft''s supplier included: 404'
+      summary: A saved order draft
+      description: An open draft that has passed `expires_at` is reported as `expired`. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - orders:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The draft.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDraft'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      operationId: updateOrderDraft
+      x-tubebe-action-class: a2
+      x-tubebe-flag: order_drafts
+      x-tubebe-parties: 'The buying organisation only. Any other organisation, the draft''s supplier included: 404'
+      summary: Change an open draft's lines, outlet or delivery date
+      description: 'Send `version`, the version you read, and what changes: `lines` replaces every line; `ship_to_location_id` and `requested_delivery_date` take a value, or null to clear them; a field left out stays as it is. The supplier and the currency of a draft never change: start another draft. Every change raises `version`, sets `updated_by` and moves `expires_at` to 14 days from now. 409 draft_changed when `version` is not the draft''s current version (someone else changed it: read it again); 409 invalid_state when the draft is not open; 409 order_draft_exists when the new outlet already has an open draft for this supplier; 409 order_draft_limit_reached when the new outlet already has 20 open drafts. 422 as for saving a draft. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - orders:write
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderDraftUpdate'
+      responses:
+        '200':
+          description: Changed.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDraft'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      operationId: discardOrderDraft
+      x-tubebe-action-class: a2
+      x-tubebe-flag: order_drafts
+      x-tubebe-parties: 'The buying organisation only. Any other organisation, the draft''s supplier included: 404'
+      summary: Discard a draft
+      description: 'The draft goes to state `discarded` and can no longer be changed or confirmed. An open or an expired draft can be discarded; discarding a discarded draft answers 204 again. 409 invalid_state for a committed draft: it was placed as an order, which is cancelled as an order. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - orders:write
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '204':
+          description: Discarded.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /order-drafts/{order_draft_id}/confirm:
+    post:
+      operationId: confirmOrderDraft
+      x-tubebe-action-class: a2
+      x-tubebe-ai: projected
+      x-tubebe-flag: order_drafts
+      x-tubebe-parties: 'The buying organisation only. Any other organisation, the draft''s supplier included: 404'
+      summary: Place a draft as an order (emits order.created)
+      description: 'Places the order the draft describes, by the same rules as POST /orders: the order is priced from the offers in force now, the supplier''s trading terms apply, and it is created with status `submitted`. The draft goes to state `committed` with `order_id`, in the same transaction. Send `version`, the version you read. One draft places one order. Confirming a draft that is already committed answers 200 with the order it placed, however long ago and whatever Idempotency-Key the call carries; two confirms at the same time place one order, and the second answers with it. Every refusal of POST /orders is answered unchanged and leaves the draft open: for example 409 ordering_paused; 422 lines at_least_1 (a draft without lines), below_minimum_order_value, a line''s product_id not_found, product_discontinued or not_offered_to_you, a line''s offer_id offer_not_valid_today. `expected_total` is optional: the total you showed the person. When the order would come to another total, nothing is placed and the answer is 409 draft_changed, whose `errors` give today''s total (expected_total: total_differs, or no_total when a line has no price) and each line''s price today (lines[n]: price_today or no_price). A draft stores no price, so the answer cannot say what a price was. Without `expected_total` the order is placed at today''s prices, as POST /orders does. 409 draft_changed also when `version` is not the draft''s current version; 409 invalid_state when the draft is discarded or expired; 422 expected_total.currency must_match_draft_currency. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).'
+      tags:
+        - Commerce
+      security:
+        - oauth2:
+            - orders:write
+      parameters:
+        - name: order_draft_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderDraftConfirm'
+      responses:
+        '200':
+          description: The draft was already placed. This is its order.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '201':
+          description: Placed, with status `submitted`. The draft is now `committed`.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /shipments:
     get:
       operationId: listShipments
@@ -25979,6 +26379,241 @@ components:
           type: string
           minLength: 1
           maxLength: 500
+    OrderDraftLine:
+      type: object
+      description: One line of a draft. It names what to order and how much; it never holds a price.
+      required:
+        - line_id
+        - product_id
+        - quantity
+      properties:
+        line_id:
+          x-tubebe-class: C2
+          type: string
+          maxLength: 20
+          description: Line number or the caller's line key; no two lines of a draft share one.
+          examples:
+            - '1'
+        product_id:
+          x-tubebe-class: C2
+          type: string
+        offer_id:
+          x-tubebe-class: C2
+          type: string
+          description: The offer to price the line from when the order is placed. Without it the best offer the supplier makes you is taken, as POST /orders does.
+        quantity:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Quantity'
+    OrderDraft:
+      type: object
+      description: 'An order a buyer has saved and not placed. It belongs to the buying organisation: every member who may read orders sees it, and every member who may write orders may change, confirm or discard it. The supplier never sees it. A draft is not an order: it has no number and no price, nothing is reserved and no event is emitted. The order is priced when the draft is confirmed.'
+      required:
+        - id
+        - object
+        - buyer_id
+        - supplier_id
+        - ship_to_location_id
+        - currency
+        - requested_delivery_date
+        - lines
+        - version
+        - state
+        - order_id
+        - origin
+        - created_by
+        - updated_by
+        - expires_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^odr_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: order_draft
+        buyer_id:
+          x-tubebe-class: C2
+          type: string
+          readOnly: true
+          description: Your organisation.
+        supplier_id:
+          x-tubebe-class: C2
+          type: string
+        ship_to_location_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The outlet of yours the order is for; null when none is chosen.
+        currency:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[A-Z]{3}$
+        requested_delivery_date:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date
+        lines:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/OrderDraftLine'
+        version:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 1
+          readOnly: true
+          description: Raised by every change. Send it back with a change or a confirm.
+        state:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - open
+            - committed
+            - discarded
+            - expired
+          readOnly: true
+          description: 'open: it can be changed, confirmed or discarded. committed: it was placed as the order in order_id. discarded: someone discarded it. expired: it passed expires_at without a change; it can only be discarded. Clients must tolerate new values.'
+        order_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          pattern: ^ord_[0-9A-HJKMNP-TV-Z]{26}$
+          readOnly: true
+          description: The order the draft was placed as; null until it is committed.
+        origin:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - workspace
+            - api
+          readOnly: true
+          description: 'Where the draft was started: workspace (a person signed in to Tubebe) or api (a machine client). Derived from the caller, never from the request body. Clients must tolerate new values.'
+        created_by:
+          x-tubebe-class: C2
+          type: string
+          readOnly: true
+          description: 'Who started the draft: the membership ID of the person in your organisation, or client:<id> for a machine client.'
+        updated_by:
+          x-tubebe-class: C2
+          type: string
+          readOnly: true
+          description: Who last changed, confirmed or discarded it, as created_by.
+        expires_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+          description: 14 days after the last change. Past it, an open draft is expired.
+        created_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          readOnly: true
+    OrderDraftList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderDraft'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    OrderDraftCreate:
+      type: object
+      required:
+        - supplier_id
+        - currency
+      properties:
+        supplier_id:
+          x-tubebe-class: C2
+          type: string
+          description: Supplier organisation ID.
+        currency:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[A-Z]{3}$
+        ship_to_location_id:
+          x-tubebe-class: C2
+          type: string
+          description: An outlet of your own.
+        requested_delivery_date:
+          x-tubebe-class: C2
+          type: string
+          format: date
+        lines:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/OrderDraftLine'
+          description: May be empty or left out.
+    OrderDraftUpdate:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 1
+          description: The version you read.
+        lines:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/OrderDraftLine'
+          description: Replaces every line.
+        ship_to_location_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: An outlet of your own, or null for none.
+        requested_delivery_date:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date
+    OrderDraftConfirm:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 1
+          description: The version you read.
+        expected_total:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+          description: The order total you showed the person, in the draft's currency. When the order would come to another total, nothing is placed (409 draft_changed).
     OrderReference:
       type: object
       readOnly: true

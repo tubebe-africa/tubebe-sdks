@@ -623,6 +623,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/order-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your saved order drafts
+         * @description The drafts of your organisation in one state: open unless `state` says otherwise. A draft belongs to the business, not to one person: every member who may read orders sees every draft, with who started it and who last changed it. A supplier never sees a draft. Without `sort` the list is in ID order, oldest first; with `sort=-updated_at` the draft changed last comes first. An open draft that has passed `expires_at` is reported as `expired`. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["listOrderDrafts"];
+        put?: never;
+        /**
+         * Save an order you have not placed yet
+         * @description Saves a draft for one supplier and one outlet of yours. Nothing is ordered, priced, reserved or charged, the supplier is told nothing and no event is emitted: an order exists only once the draft is confirmed. `lines` may be empty. Whether a product can still be ordered is checked when the draft is confirmed, not here. There is one open draft for a supplier and outlet (a draft without an outlet counts as one outlet). When one already exists, this operation answers 200 with THAT draft, unchanged: the lines in this request are not saved. Change it with PATCH. A new draft answers 201. At most 20 open drafts for an outlet: 409 order_draft_limit_reached. A draft expires 14 days after its last change. 422: supplier_id cannot_be_yourself or not_found; ship_to_location_id must_be_your_location; lines at_most_500; a line's line_id duplicate; a line's batch or expiry_date unknown_field (a draft line has neither). While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["createOrderDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/order-drafts/{order_draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_draft_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A saved order draft
+         * @description An open draft that has passed `expires_at` is reported as `expired`. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        get: operations["getOrderDraft"];
+        put?: never;
+        post?: never;
+        /**
+         * Discard a draft
+         * @description The draft goes to state `discarded` and can no longer be changed or confirmed. An open or an expired draft can be discarded; discarding a discarded draft answers 204 again. 409 invalid_state for a committed draft: it was placed as an order, which is cancelled as an order. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        delete: operations["discardOrderDraft"];
+        options?: never;
+        head?: never;
+        /**
+         * Change an open draft's lines, outlet or delivery date
+         * @description Send `version`, the version you read, and what changes: `lines` replaces every line; `ship_to_location_id` and `requested_delivery_date` take a value, or null to clear them; a field left out stays as it is. The supplier and the currency of a draft never change: start another draft. Every change raises `version`, sets `updated_by` and moves `expires_at` to 14 days from now. 409 draft_changed when `version` is not the draft's current version (someone else changed it: read it again); 409 invalid_state when the draft is not open; 409 order_draft_exists when the new outlet already has an open draft for this supplier; 409 order_draft_limit_reached when the new outlet already has 20 open drafts. 422 as for saving a draft. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        patch: operations["updateOrderDraft"];
+        trace?: never;
+    };
+    "/order-drafts/{order_draft_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Place a draft as an order (emits order.created)
+         * @description Places the order the draft describes, by the same rules as POST /orders: the order is priced from the offers in force now, the supplier's trading terms apply, and it is created with status `submitted`. The draft goes to state `committed` with `order_id`, in the same transaction. Send `version`, the version you read. One draft places one order. Confirming a draft that is already committed answers 200 with the order it placed, however long ago and whatever Idempotency-Key the call carries; two confirms at the same time place one order, and the second answers with it. Every refusal of POST /orders is answered unchanged and leaves the draft open: for example 409 ordering_paused; 422 lines at_least_1 (a draft without lines), below_minimum_order_value, a line's product_id not_found, product_discontinued or not_offered_to_you, a line's offer_id offer_not_valid_today. `expected_total` is optional: the total you showed the person. When the order would come to another total, nothing is placed and the answer is 409 draft_changed, whose `errors` give today's total (expected_total: total_differs, or no_total when a line has no price) and each line's price today (lines[n]: price_today or no_price). A draft stores no price, so the answer cannot say what a price was. Without `expected_total` the order is placed at today's prices, as POST /orders does. 409 draft_changed also when `version` is not the draft's current version; 409 invalid_state when the draft is discarded or expired; 422 expected_total.currency must_match_draft_currency. While order_drafts is off for your organisation (sandbox on, production off) this operation answers 404 exactly as an unknown path (text, not a problem).
+         */
+        post: operations["confirmOrderDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shipments": {
         parameters: {
             query?: never;
@@ -7601,6 +7675,92 @@ export interface components {
             /** @enum {string} */
             reason: "supplier_delay" | "buyer_request" | "transport" | "other";
             note?: string;
+        };
+        /** @description One line of a draft. It names what to order and how much; it never holds a price. */
+        OrderDraftLine: {
+            /**
+             * @description Line number or the caller's line key; no two lines of a draft share one.
+             * @example 1
+             */
+            line_id: string;
+            product_id: string;
+            /** @description The offer to price the line from when the order is placed. Without it the best offer the supplier makes you is taken, as POST /orders does. */
+            offer_id?: string;
+            quantity: components["schemas"]["Quantity"];
+        };
+        /** @description An order a buyer has saved and not placed. It belongs to the buying organisation: every member who may read orders sees it, and every member who may write orders may change, confirm or discard it. The supplier never sees it. A draft is not an order: it has no number and no price, nothing is reserved and no event is emitted. The order is priced when the draft is confirmed. */
+        OrderDraft: {
+            readonly id: string;
+            /** @constant */
+            object: "order_draft";
+            /** @description Your organisation. */
+            readonly buyer_id: string;
+            supplier_id: string;
+            /** @description The outlet of yours the order is for; null when none is chosen. */
+            ship_to_location_id: string | null;
+            currency: string;
+            /** Format: date */
+            requested_delivery_date: string | null;
+            lines: components["schemas"]["OrderDraftLine"][];
+            /** @description Raised by every change. Send it back with a change or a confirm. */
+            readonly version: number;
+            /**
+             * @description open: it can be changed, confirmed or discarded. committed: it was placed as the order in order_id. discarded: someone discarded it. expired: it passed expires_at without a change; it can only be discarded. Clients must tolerate new values.
+             * @enum {string}
+             */
+            readonly state: "open" | "committed" | "discarded" | "expired";
+            /** @description The order the draft was placed as; null until it is committed. */
+            readonly order_id: string | null;
+            /**
+             * @description Where the draft was started: workspace (a person signed in to Tubebe) or api (a machine client). Derived from the caller, never from the request body. Clients must tolerate new values.
+             * @enum {string}
+             */
+            readonly origin: "workspace" | "api";
+            /** @description Who started the draft: the membership ID of the person in your organisation, or client:<id> for a machine client. */
+            readonly created_by: string;
+            /** @description Who last changed, confirmed or discarded it, as created_by. */
+            readonly updated_by: string;
+            /**
+             * Format: date-time
+             * @description 14 days after the last change. Past it, an open draft is expired.
+             */
+            readonly expires_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        OrderDraftList: {
+            data: components["schemas"]["OrderDraft"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        OrderDraftCreate: {
+            /** @description Supplier organisation ID. */
+            supplier_id: string;
+            currency: string;
+            /** @description An outlet of your own. */
+            ship_to_location_id?: string;
+            /** Format: date */
+            requested_delivery_date?: string;
+            /** @description May be empty or left out. */
+            lines?: components["schemas"]["OrderDraftLine"][];
+        };
+        OrderDraftUpdate: {
+            /** @description The version you read. */
+            version: number;
+            /** @description Replaces every line. */
+            lines?: components["schemas"]["OrderDraftLine"][];
+            /** @description An outlet of your own, or null for none. */
+            ship_to_location_id?: string | null;
+            /** Format: date */
+            requested_delivery_date?: string | null;
+        };
+        OrderDraftConfirm: {
+            /** @description The version you read. */
+            version: number;
+            /** @description The order total you showed the person, in the draft's currency. When the order would come to another total, nothing is placed (409 draft_changed). */
+            expected_total?: components["schemas"]["Money"];
         };
         /** @description An order as a shipment names it (UBL DespatchAdvice OrderReference): its ID and the buyer's PO number, when the buyer gave one. Every party to the shipment sees it, the carrier included, which never reads the order itself. */
         OrderReference: {
@@ -18245,6 +18405,288 @@ export interface operations {
                 headers: {
                     "X-Correlation-Id": components["headers"]["CorrelationId"];
                     "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listOrderDrafts: {
+        parameters: {
+            query?: {
+                /** @description Only drafts in this state. Default open. */
+                state?: "open" | "committed" | "discarded" | "expired";
+                /** @description Only drafts for this outlet of yours (their ship_to_location_id). */
+                location_id?: string;
+                /** @description Order of the list, `-` for the draft changed last first; the ID breaks ties. A cursor is valid only with the sort it came from. */
+                sort?: "updated_at" | "-updated_at";
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of drafts. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDraftList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createOrderDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderDraftCreate"];
+            };
+        };
+        responses: {
+            /** @description You already have an open draft for this supplier and outlet. This is it, unchanged. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDraft"];
+                };
+            };
+            /** @description Saved, with state `open` and version 1. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDraft"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOrderDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                order_draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDraft"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    discardOrderDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                order_draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded. */
+            204: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateOrderDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                order_draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderDraftUpdate"];
+            };
+        };
+        responses: {
+            /** @description Changed. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDraft"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    confirmOrderDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                order_draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderDraftConfirm"];
+            };
+        };
+        responses: {
+            /** @description The draft was already placed. This is its order. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description Placed, with status `submitted`. The draft is now `committed`. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
                     ETag: components["headers"]["ETag"];
                     "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
                     "RateLimit-Limit": components["headers"]["RateLimitLimit"];

@@ -1245,6 +1245,167 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listOrderDrafts",
+   "method": "GET",
+   "path": "/order-drafts",
+   "tag": "Commerce",
+   "params": {
+    "path": {},
+    "query": {
+     "state": "open",
+     "location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "sort": "updated_at",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "createOrderDraft",
+   "method": "POST",
+   "path": "/order-drafts",
+   "tag": "Commerce",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "supplier_id": "org_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "currency": "KES",
+    "ship_to_location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "requested_delivery_date": "2026-10-01",
+    "lines": [
+     {
+      "line_id": "1",
+      "product_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+      "offer_id": "ofr_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+      "quantity": {
+       "value": "12",
+       "unit": "EA"
+      }
+     }
+    ]
+   },
+   "success": [
+    200,
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getOrderDraft",
+   "method": "GET",
+   "path": "/order-drafts/{order_draft_id}",
+   "tag": "Commerce",
+   "params": {
+    "path": {
+     "order_draft_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "updateOrderDraft",
+   "method": "PATCH",
+   "path": "/order-drafts/{order_draft_id}",
+   "tag": "Commerce",
+   "params": {
+    "path": {
+     "order_draft_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "version": 1,
+    "lines": [
+     {
+      "line_id": "1",
+      "product_id": "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+      "offer_id": "ofr_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+      "quantity": {
+       "value": "12",
+       "unit": "EA"
+      }
+     }
+    ],
+    "ship_to_location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "requested_delivery_date": "2026-10-01"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "discardOrderDraft",
+   "method": "DELETE",
+   "path": "/order-drafts/{order_draft_id}",
+   "tag": "Commerce",
+   "params": {
+    "path": {
+     "order_draft_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    204
+   ],
+   "responseContentType": null
+  },
+  {
+   "operationId": "confirmOrderDraft",
+   "method": "POST",
+   "path": "/order-drafts/{order_draft_id}/confirm",
+   "tag": "Commerce",
+   "params": {
+    "path": {
+     "order_draft_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "version": 1,
+    "expected_total": {
+     "amount": "1250.00",
+     "currency": "KES"
+    }
+   },
+   "success": [
+    200,
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listShipments",
    "method": "GET",
    "path": "/shipments",
