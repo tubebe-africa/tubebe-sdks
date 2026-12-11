@@ -1291,6 +1291,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invoices/{invoice_id}/ubl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the invoice as a UBL 2.1 document, with its eTIMS references (export, Network Rulebook NR-13.1)
+         * @description The issued invoice as a UBL 2.1 `Invoice`, or the credit note as a `CreditNote`, as an XML attachment. It is rendered by the same template and renderer as the connectors' `invoice.issued` documents (the newest stable `ubl-2.1/Invoice/out` or `ubl-2.1/CreditNote/out` in GET /mapping-templates; mapping in the developer docs, UBL 2.1), schema-valid against OASIS UBL 2.1, with `cbc:CustomizationID` `urn:tubebe.africa:ubl-2.1:<document>:1.0` (not validated against Peppol BIS). It carries the eTIMS fiscal references as `cac:AdditionalDocumentReference` (control-unit invoice number with the KRA QR link, sdcId, rcptNo, totRcptNo, invcNo, intrlData, rcptSign, mrcNo, pmtTyCd) once KRA has validated the invoice, and both parties' PINs as the invoice was issued with them. Each party has its names and country; your own organisation also its GLN, registration number and registered address, never the other party's. Lines name their order by PO number and the product by SKU and GTIN where you can see the product. For the invoice's seller and buyer only. Export is free (NR-13.1). 409 invalid_state for a draft, a void invoice or one the tax authority rejected (not tax documents); 422 validation_failed when the template cannot carry a value of the invoice (each refusal code in `errors`); nothing is rendered in part.
+         */
+        get: operations["getInvoiceUBL"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invoices/{invoice_id}/issue": {
         parameters: {
             query?: never;
@@ -20328,6 +20348,45 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getInvoiceUBL: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The UBL 2.1 document, as an attachment named after the invoice number. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/xml": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };

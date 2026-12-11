@@ -5181,6 +5181,64 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /invoices/{invoice_id}/ubl:
+    get:
+      operationId: getInvoiceUBL
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: Download the invoice as a UBL 2.1 document, with its eTIMS references (export, Network Rulebook NR-13.1)
+      description: The issued invoice as a UBL 2.1 `Invoice`, or the credit note as a `CreditNote`, as an XML attachment. It is rendered by the same template and renderer as the connectors' `invoice.issued` documents (the newest stable `ubl-2.1/Invoice/out` or `ubl-2.1/CreditNote/out` in GET /mapping-templates; mapping in the developer docs, UBL 2.1), schema-valid against OASIS UBL 2.1, with `cbc:CustomizationID` `urn:tubebe.africa:ubl-2.1:<document>:1.0` (not validated against Peppol BIS). It carries the eTIMS fiscal references as `cac:AdditionalDocumentReference` (control-unit invoice number with the KRA QR link, sdcId, rcptNo, totRcptNo, invcNo, intrlData, rcptSign, mrcNo, pmtTyCd) once KRA has validated the invoice, and both parties' PINs as the invoice was issued with them. Each party has its names and country; your own organisation also its GLN, registration number and registered address, never the other party's. Lines name their order by PO number and the product by SKU and GTIN where you can see the product. For the invoice's seller and buyer only. Export is free (NR-13.1). 409 invalid_state for a draft, a void invoice or one the tax authority rejected (not tax documents); 422 validation_failed when the template cannot carry a value of the invoice (each refusal code in `errors`); nothing is rendered in part.
+      tags:
+        - Money
+      security:
+        - oauth2:
+            - invoices:read
+      parameters:
+        - name: invoice_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The UBL 2.1 document, as an attachment named after the invoice number.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/xml:
+              schema:
+                x-tubebe-class: C3
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /invoices/{invoice_id}/issue:
     post:
       operationId: issueInvoice

@@ -2584,6 +2584,25 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "getInvoiceUBL",
+   "method": "GET",
+   "path": "/invoices/{invoice_id}/ubl",
+   "tag": "Money",
+   "params": {
+    "path": {
+     "invoice_id": "inv_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/xml"
+  },
+  {
    "operationId": "issueInvoice",
    "method": "POST",
    "path": "/invoices/{invoice_id}/issue",
