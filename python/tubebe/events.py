@@ -491,6 +491,41 @@ class DeliveryShortEvent(TubebeEvent[Delivery]):
 
 
 @dataclass(frozen=True, kw_only=True)
+class CarriageQuoteRequestedEvent(TubebeEvent[dict[str, Any]]):
+    """carriage_quote.requested: POST /carriage-quotes (the shipper or the carrier asks; no price)"""
+
+    type: Literal["carriage_quote.requested"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class CarriageQuoteSentEvent(TubebeEvent[dict[str, Any]]):
+    """carriage_quote.sent: POST /carriage-quotes/{id}/send, or POST /carriage-quotes/{id}/revise (a new quote; data.object.supersedes_quote_id names the old one)"""
+
+    type: Literal["carriage_quote.sent"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class CarriageQuoteAcceptedEvent(TubebeEvent[dict[str, Any]]):
+    """carriage_quote.accepted: POST /carriage-quotes/{id}/accept (the shipment then has its agreed carriage price)"""
+
+    type: Literal["carriage_quote.accepted"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class CarriageQuoteDeclinedEvent(TubebeEvent[dict[str, Any]]):
+    """carriage_quote.declined: POST /carriage-quotes/{id}/decline"""
+
+    type: Literal["carriage_quote.declined"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class CarriageQuoteWithdrawnEvent(TubebeEvent[dict[str, Any]]):
+    """carriage_quote.withdrawn: POST /carriage-quotes/{id}/withdraw"""
+
+    type: Literal["carriage_quote.withdrawn"]
+
+
+@dataclass(frozen=True, kw_only=True)
 class InvoiceCreatedEvent(TubebeEvent[Invoice]):
     """invoice.created: POST /invoices"""
 
@@ -1216,6 +1251,11 @@ WebhookEvent = Union[
     DeliveryCompletedEvent,
     DeliveryFailedEvent,
     DeliveryShortEvent,
+    CarriageQuoteRequestedEvent,
+    CarriageQuoteSentEvent,
+    CarriageQuoteAcceptedEvent,
+    CarriageQuoteDeclinedEvent,
+    CarriageQuoteWithdrawnEvent,
     InvoiceCreatedEvent,
     InvoiceIssuedEvent,
     InvoiceValidatedEvent,
@@ -1376,6 +1416,11 @@ EVENT_TYPES: tuple[str, ...] = (
     "delivery.completed",
     "delivery.failed",
     "delivery.short",
+    "carriage_quote.requested",
+    "carriage_quote.sent",
+    "carriage_quote.accepted",
+    "carriage_quote.declined",
+    "carriage_quote.withdrawn",
     "invoice.created",
     "invoice.issued",
     "invoice.validated",
@@ -1535,6 +1580,11 @@ EVENTS: dict[str, EventSpec] = {
     "delivery.completed": EventSpec(DeliveryCompletedEvent, Delivery.from_dict, 1),
     "delivery.failed": EventSpec(DeliveryFailedEvent, Delivery.from_dict, 1),
     "delivery.short": EventSpec(DeliveryShortEvent, Delivery.from_dict, 1),
+    "carriage_quote.requested": EventSpec(CarriageQuoteRequestedEvent, None, 1),
+    "carriage_quote.sent": EventSpec(CarriageQuoteSentEvent, None, 1),
+    "carriage_quote.accepted": EventSpec(CarriageQuoteAcceptedEvent, None, 1),
+    "carriage_quote.declined": EventSpec(CarriageQuoteDeclinedEvent, None, 1),
+    "carriage_quote.withdrawn": EventSpec(CarriageQuoteWithdrawnEvent, None, 1),
     "invoice.created": EventSpec(InvoiceCreatedEvent, Invoice.from_dict, 1),
     "invoice.issued": EventSpec(InvoiceIssuedEvent, Invoice.from_dict, 1),
     "invoice.validated": EventSpec(InvoiceValidatedEvent, Invoice.from_dict, 1),
@@ -1701,6 +1751,11 @@ __all__ = [
     "DeliveryCompletedEvent",
     "DeliveryFailedEvent",
     "DeliveryShortEvent",
+    "CarriageQuoteRequestedEvent",
+    "CarriageQuoteSentEvent",
+    "CarriageQuoteAcceptedEvent",
+    "CarriageQuoteDeclinedEvent",
+    "CarriageQuoteWithdrawnEvent",
     "InvoiceCreatedEvent",
     "InvoiceIssuedEvent",
     "InvoiceValidatedEvent",

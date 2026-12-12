@@ -74,6 +74,11 @@ export const EVENT_TYPES = [
   "delivery.completed",
   "delivery.failed",
   "delivery.short",
+  "carriage_quote.requested",
+  "carriage_quote.sent",
+  "carriage_quote.accepted",
+  "carriage_quote.declined",
+  "carriage_quote.withdrawn",
   "invoice.created",
   "invoice.issued",
   "invoice.validated",
@@ -236,6 +241,11 @@ export const EVENT_SCHEMA_VERSIONS: Readonly<Record<EventType, number>> = {
   "delivery.completed": 1,
   "delivery.failed": 1,
   "delivery.short": 1,
+  "carriage_quote.requested": 1,
+  "carriage_quote.sent": 1,
+  "carriage_quote.accepted": 1,
+  "carriage_quote.declined": 1,
+  "carriage_quote.withdrawn": 1,
   "invoice.created": 1,
   "invoice.issued": 1,
   "invoice.validated": 1,
@@ -455,6 +465,16 @@ export interface EventObjects {
   "delivery.failed": Schemas["Delivery"];
   /** POST /deliveries (partially_completed, or a line received below what was shipped; to the shipper and the brand owner; flag delivery_short_alerts) */
   "delivery.short": Schemas["Delivery"];
+  /** POST /carriage-quotes (the shipper or the carrier asks; no price) */
+  "carriage_quote.requested": UntypedObject;
+  /** POST /carriage-quotes/{id}/send, or POST /carriage-quotes/{id}/revise (a new quote; data.object.supersedes_quote_id names the old one) */
+  "carriage_quote.sent": UntypedObject;
+  /** POST /carriage-quotes/{id}/accept (the shipment then has its agreed carriage price) */
+  "carriage_quote.accepted": UntypedObject;
+  /** POST /carriage-quotes/{id}/decline */
+  "carriage_quote.declined": UntypedObject;
+  /** POST /carriage-quotes/{id}/withdraw */
+  "carriage_quote.withdrawn": UntypedObject;
   /** POST /invoices */
   "invoice.created": Schemas["Invoice"];
   /** POST /invoices/{id}/issue */

@@ -2417,6 +2417,184 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listCarriageQuotes",
+   "method": "GET",
+   "path": "/carriage-quotes",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {
+     "shipment_id": "shp_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+     "status": "requested",
+     "role": "shipper",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "requestCarriageQuote",
+   "method": "POST",
+   "path": "/carriage-quotes",
+   "tag": "Movement",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "shipment_id": "shp_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getCarriageQuote",
+   "method": "GET",
+   "path": "/carriage-quotes/{quote_id}",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "quote_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "sendCarriageQuote",
+   "method": "POST",
+   "path": "/carriage-quotes/{quote_id}/send",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "quote_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "calculation_id": "dpc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "show_lines": [
+     "sample"
+    ],
+    "valid_until": "2026-10-01T08:30:00Z"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "reviseCarriageQuote",
+   "method": "POST",
+   "path": "/carriage-quotes/{quote_id}/revise",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "quote_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "calculation_id": "dpc_01J9Z3K8Q4W7T2M5N6P8R0S1V3",
+    "show_lines": [
+     "sample"
+    ],
+    "valid_until": "2026-10-01T08:30:00Z"
+   },
+   "success": [
+    201
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "acceptCarriageQuote",
+   "method": "POST",
+   "path": "/carriage-quotes/{quote_id}/accept",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "quote_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "declineCarriageQuote",
+   "method": "POST",
+   "path": "/carriage-quotes/{quote_id}/decline",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "quote_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "reason_code": "price"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "withdrawCarriageQuote",
+   "method": "POST",
+   "path": "/carriage-quotes/{quote_id}/withdraw",
+   "tag": "Movement",
+   "params": {
+    "path": {
+     "quote_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listInvoices",
    "method": "GET",
    "path": "/invoices",

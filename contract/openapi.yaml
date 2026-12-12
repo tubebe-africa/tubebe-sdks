@@ -4930,6 +4930,489 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /carriage-quotes:
+    get:
+      operationId: listCarriageQuotes
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: Your carriage quotes, as the shipper or the carrier
+      description: 'Newest first. Only quotes for shipments you ship or carry, and only between the shipment''s shipper and carrier: a consignee and any other organisation see none. Nothing is ranked or compared. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: shipment_id
+          in: query
+          x-tubebe-class: C2
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            $ref: '#/components/schemas/CarriageQuoteStatus'
+        - name: role
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+            enum:
+              - shipper
+              - carrier
+          description: Only the quotes where you are this party.
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of carriage quotes.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuoteList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: requestCarriageQuote
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Ask for a carriage quote for a booked shipment (no price)
+      description: The shipment's shipper or its carrier asks; the request carries no price. One open quote (requested or sent) per shipment and carrier (409 `carriage_quote_open`); none once the shipment has an agreed carriage price (409 `carriage_price_agreed`). Emits carriage_quote.requested. Admin and Dispatch roles. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarriageQuoteRequest'
+      responses:
+        '201':
+          description: Requested.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /carriage-quotes/{quote_id}:
+    get:
+      operationId: getCarriageQuote
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: One carriage quote
+      description: Its shipper and its carrier read it; anyone else gets 404. The calculation the price came from is in the carrier's response only. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:read
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The quote.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /carriage-quotes/{quote_id}/send:
+    post:
+      operationId: sendCarriageQuote
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Send a priced quote from one of your calculations (the carrier)
+      description: 'The carrier prices a requested quote from one of its own delivery price calculations: the quote copies its subtotal, VAT and its basis, and total, and the lines named in show_lines (amounts only). The card and the calculation are never shown to the shipper. Emits carriage_quote.sent. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarriageQuoteSend'
+      responses:
+        '200':
+          description: Sent.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /carriage-quotes/{quote_id}/revise:
+    post:
+      operationId: reviseCarriageQuote
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Replace a sent quote with a new one (the carrier)
+      description: The sent quote becomes superseded and a new sent quote replaces it (201; supersedes_quote_id names the old one). Accepting the old one then answers 409 `carriage_quote_superseded`. Emits carriage_quote.sent for the new quote. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarriageQuoteSend'
+      responses:
+        '201':
+          description: The new quote.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Location:
+              $ref: '#/components/headers/Location'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /carriage-quotes/{quote_id}/accept:
+    post:
+      operationId: acceptCarriageQuote
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Accept a quote, making its price the shipment's agreed carriage price (the shipper)
+      description: 'The price (subtotal, VAT and its basis, total) is stored on the shipment as agreed_carriage_price and never changes, whatever later rate card versions say. Idempotent: accepting it again answers it unchanged. 409 `carriage_quote_expired` after valid_until, `carriage_quote_superseded` after a revision, and `carriage_price_agreed` when the shipment already has an agreed price. Emits carriage_quote.accepted. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.'
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Accepted.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /carriage-quotes/{quote_id}/decline:
+    post:
+      operationId: declineCarriageQuote
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Decline a quote, or call off your request (the shipper)
+      description: With an optional reason code. Declining it again answers it unchanged. Emits carriage_quote.declined. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarriageQuoteDecline'
+      responses:
+        '200':
+          description: Declined.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /carriage-quotes/{quote_id}/withdraw:
+    post:
+      operationId: withdrawCarriageQuote
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Withdraw your quote, or turn down a request (the carrier)
+      description: Withdrawing it again answers it unchanged. Emits carriage_quote.withdrawn. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+      tags:
+        - Movement
+      security:
+        - oauth2:
+            - shipments:write
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C2
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Withdrawn.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarriageQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /invoices:
     get:
       operationId: listInvoices
@@ -27488,6 +27971,53 @@ components:
           x-tubebe-class: C2
           type: string
           format: date-time
+    DeliveryPriceVAT:
+      type: object
+      required:
+        - registered
+        - rate_percent
+        - amount
+      properties:
+        registered:
+          x-tubebe-class: C2
+          type: boolean
+        rate_percent:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          examples:
+            - '16'
+        amount:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    AgreedCarriagePrice:
+      type: object
+      required:
+        - quote_id
+        - subtotal
+        - vat
+        - total
+        - agreed_at
+      description: 'The price of the carriage quote the shipper accepted. It never changes: a later rate card version does not touch it. Shown to the shipment''s shipper and carrier only.'
+      properties:
+        quote_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^cqt_[0-9A-HJKMNP-TV-Z]{26}$
+        subtotal:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+        vat:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/DeliveryPriceVAT'
+        total:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+        agreed_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
     Shipment:
       type: object
       required:
@@ -27682,6 +28212,11 @@ components:
           type: string
           format: date-time
           readOnly: true
+        agreed_carriage_price:
+          x-tubebe-class: C2
+          readOnly: true
+          $ref: '#/components/schemas/AgreedCarriagePrice'
+          description: 'The accepted carriage quote''s price (behind flow_carrier_rate_cards): for the shipper and the carrier only, never the consignee, and never in an event. Absent until a quote is accepted.'
         custom_fields:
           x-tubebe-class: C2
           $ref: '#/components/schemas/CustomFields'
@@ -29496,26 +30031,6 @@ components:
         amount:
           x-tubebe-class: C2
           $ref: '#/components/schemas/Money'
-    DeliveryPriceVAT:
-      type: object
-      required:
-        - registered
-        - rate_percent
-        - amount
-      properties:
-        registered:
-          x-tubebe-class: C2
-          type: boolean
-        rate_percent:
-          x-tubebe-class: C2
-          type:
-            - string
-            - 'null'
-          examples:
-            - '16'
-        amount:
-          x-tubebe-class: C2
-          $ref: '#/components/schemas/Money'
     DeliveryPriceCalculation:
       type: object
       description: Your price for one delivery from your own rate card, recorded for your own audit (who, when, the inputs, the card version and the result). Only your organisation can read it.
@@ -29658,6 +30173,247 @@ components:
           type: string
           format: date-time
           description: For the night and weekend rules and the fuel adjustment's date; default now.
+    CarriageQuoteStatus:
+      type: string
+      description: requested (no price yet), sent (priced by the carrier), accepted, declined (by the shipper), withdrawn (by the carrier), superseded (the carrier sent a revision), expired (a sent quote whose valid_until has passed). Clients must tolerate new values.
+      enum:
+        - requested
+        - sent
+        - accepted
+        - declined
+        - withdrawn
+        - superseded
+        - expired
+    CarriageQuoteLine:
+      type: object
+      required:
+        - component
+        - amount
+      description: A line of the carrier's price that the carrier chose to show (its amount; never the rule behind it).
+      properties:
+        component:
+          x-tubebe-class: C2
+          type: string
+          description: Clients must tolerate new values.
+          enum:
+            - base_fee
+            - distance
+            - time
+            - weight
+            - weight_above_threshold
+            - volume
+            - volume_above_threshold
+            - extra_drops
+            - waiting
+            - minimum_charge
+            - night_surcharge
+            - weekend_surcharge
+            - fuel_adjustment
+            - rounding
+        amount:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+    CarriagePrice:
+      type: object
+      required:
+        - subtotal
+        - vat
+        - total
+        - lines
+      description: The carrier's price for carrying the shipment.
+      properties:
+        subtotal:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+          description: The carrier's price before VAT.
+        vat:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/DeliveryPriceVAT'
+        total:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/Money'
+        lines:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/CarriageQuoteLine'
+          description: Only the lines the carrier chose to show; it may show none.
+    CarriageQuoteDeclineReason:
+      type: string
+      description: The shipper's reason for declining. Clients must tolerate new values.
+      enum:
+        - price
+        - timing
+        - service
+        - no_longer_needed
+        - other
+    CarriageQuote:
+      type: object
+      description: 'A quote for carrying one shipment, between its shipper and its carrier. Only those two organisations read it: the consignee and every other organisation get 404 and an empty list.'
+      required:
+        - id
+        - object
+        - shipment_id
+        - shipper_id
+        - carrier_id
+        - status
+        - requested_by
+        - requested_at
+        - supersedes_quote_id
+        - superseded_by_quote_id
+        - price
+        - valid_until
+        - sent_at
+        - closed_at
+        - decline_reason
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^cqt_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C1
+          type: string
+          const: carriage_quote
+        shipment_id:
+          x-tubebe-class: C2
+          type: string
+        shipper_id:
+          x-tubebe-class: C2
+          type: string
+        carrier_id:
+          x-tubebe-class: C2
+          type: string
+        status:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/CarriageQuoteStatus'
+        requested_by:
+          x-tubebe-class: C2
+          type: string
+          enum:
+            - shipper
+            - carrier
+          description: Which party asked for the quote.
+        requested_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+        supersedes_quote_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The quote this revision replaced.
+        superseded_by_quote_id:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The revision that replaced this quote.
+        price:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/CarriagePrice'
+            - type: 'null'
+          description: Null until the carrier sends the quote.
+        valid_until:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Set by the carrier; the quote cannot be accepted from then on.
+        sent_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+        closed_at:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When it was accepted, declined, withdrawn, superseded or closed as expired.
+        decline_reason:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/CarriageQuoteDeclineReason'
+            - type: 'null'
+        calculation_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^dpc_[0-9A-HJKMNP-TV-Z]{26}$
+          description: 'The carrier''s calculation the price came from: in the carrier''s responses only, for its own audit. Never shown to the shipper.'
+        updated_at:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+    CarriageQuoteList:
+      type: object
+      required:
+        - data
+        - has_more
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/CarriageQuote'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    CarriageQuoteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - shipment_id
+      description: A request carries no price.
+      properties:
+        shipment_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^shp_[0-9A-HJKMNP-TV-Z]{26}$
+          description: A booked shipment you ship or carry, with a carrier other than its shipper.
+    CarriageQuoteSend:
+      type: object
+      additionalProperties: false
+      required:
+        - calculation_id
+        - valid_until
+      properties:
+        calculation_id:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^dpc_[0-9A-HJKMNP-TV-Z]{26}$
+          description: 'One of your own delivery price calculations: the quote copies its subtotal, VAT and total.'
+        show_lines:
+          x-tubebe-class: C2
+          type: array
+          maxItems: 20
+          items:
+            type: string
+          description: The components of the calculation's lines to show the shipper (the amount only, never the rule). Empty or absent shows the total only.
+        valid_until:
+          x-tubebe-class: C2
+          type: string
+          format: date-time
+          description: In the future, at most 90 days ahead.
+    CarriageQuoteDecline:
+      type: object
+      additionalProperties: false
+      properties:
+        reason_code:
+          x-tubebe-class: C2
+          $ref: '#/components/schemas/CarriageQuoteDeclineReason'
     PayeeAccount:
       type: object
       description: The seller's account to pay into (ISO 20022 CdtrAcct).

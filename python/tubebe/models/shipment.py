@@ -32,6 +32,7 @@ from ..models.shipment_status import ShipmentStatus, check_shipment_status
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.agreed_carriage_price import AgreedCarriagePrice
     from ..models.counterparty_summary import CounterpartySummary
     from ..models.custom_fields import CustomFields
     from ..models.handling_unit import HandlingUnit
@@ -136,6 +137,9 @@ class Shipment:
     """ When the goods are expected to arrive: the shipper's estimate when booking, replaced by a new one at
     dispatch and by every tracking update that gives one (estimated_arrival_at). Pairs with delivered_at. """
     delivered_at: datetime.datetime | Unset = UNSET
+    agreed_carriage_price: AgreedCarriagePrice | Unset = UNSET
+    """ The price of the carriage quote the shipper accepted. It never changes: a later rate card version does not
+    touch it. Shown to the shipment's shipper and carrier only. """
     custom_fields: CustomFields | Unset = UNSET
     """ Namespaced custom fields (`<namespace>.<field>`), typed and validated against the organisation's
     definitions. """
@@ -269,6 +273,10 @@ class Shipment:
         if not isinstance(self.delivered_at, Unset):
             delivered_at = self.delivered_at.isoformat()
 
+        agreed_carriage_price: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.agreed_carriage_price, Unset):
+            agreed_carriage_price = self.agreed_carriage_price.to_dict()
+
         custom_fields: dict[str, Any] | Unset = UNSET
         if not isinstance(self.custom_fields, Unset):
             custom_fields = self.custom_fields.to_dict()
@@ -351,6 +359,8 @@ class Shipment:
             field_dict["estimated_delivery_at"] = estimated_delivery_at
         if delivered_at is not UNSET:
             field_dict["delivered_at"] = delivered_at
+        if agreed_carriage_price is not UNSET:
+            field_dict["agreed_carriage_price"] = agreed_carriage_price
         if custom_fields is not UNSET:
             field_dict["custom_fields"] = custom_fields
         if metadata is not UNSET:
@@ -362,6 +372,7 @@ class Shipment:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.agreed_carriage_price import AgreedCarriagePrice
         from ..models.counterparty_summary import CounterpartySummary
         from ..models.custom_fields import CustomFields
         from ..models.handling_unit import HandlingUnit
@@ -586,6 +597,15 @@ class Shipment:
         else:
             delivered_at = datetime.datetime.fromisoformat(_delivered_at)
 
+        _agreed_carriage_price = d.pop("agreed_carriage_price", UNSET)
+        agreed_carriage_price: AgreedCarriagePrice | Unset
+        if isinstance(_agreed_carriage_price, Unset):
+            agreed_carriage_price = UNSET
+        else:
+            agreed_carriage_price = AgreedCarriagePrice.from_dict(
+                _agreed_carriage_price
+            )
+
         _custom_fields = d.pop("custom_fields", UNSET)
         custom_fields: CustomFields | Unset
         if isinstance(_custom_fields, Unset):
@@ -643,6 +663,7 @@ class Shipment:
             dispatched_at=dispatched_at,
             estimated_delivery_at=estimated_delivery_at,
             delivered_at=delivered_at,
+            agreed_carriage_price=agreed_carriage_price,
             custom_fields=custom_fields,
             metadata=metadata,
             updated_at=updated_at,

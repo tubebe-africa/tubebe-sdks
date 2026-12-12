@@ -1250,6 +1250,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/carriage-quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your carriage quotes, as the shipper or the carrier
+         * @description Newest first. Only quotes for shipments you ship or carry, and only between the shipment's shipper and carrier: a consignee and any other organisation see none. Nothing is ranked or compared. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        get: operations["listCarriageQuotes"];
+        put?: never;
+        /**
+         * Ask for a carriage quote for a booked shipment (no price)
+         * @description The shipment's shipper or its carrier asks; the request carries no price. One open quote (requested or sent) per shipment and carrier (409 `carriage_quote_open`); none once the shipment has an agreed carriage price (409 `carriage_price_agreed`). Emits carriage_quote.requested. Admin and Dispatch roles. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        post: operations["requestCarriageQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carriage-quotes/{quote_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One carriage quote
+         * @description Its shipper and its carrier read it; anyone else gets 404. The calculation the price came from is in the carrier's response only. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        get: operations["getCarriageQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carriage-quotes/{quote_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a priced quote from one of your calculations (the carrier)
+         * @description The carrier prices a requested quote from one of its own delivery price calculations: the quote copies its subtotal, VAT and its basis, and total, and the lines named in show_lines (amounts only). The card and the calculation are never shown to the shipper. Emits carriage_quote.sent. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        post: operations["sendCarriageQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carriage-quotes/{quote_id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace a sent quote with a new one (the carrier)
+         * @description The sent quote becomes superseded and a new sent quote replaces it (201; supersedes_quote_id names the old one). Accepting the old one then answers 409 `carriage_quote_superseded`. Emits carriage_quote.sent for the new quote. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        post: operations["reviseCarriageQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carriage-quotes/{quote_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a quote, making its price the shipment's agreed carriage price (the shipper)
+         * @description The price (subtotal, VAT and its basis, total) is stored on the shipment as agreed_carriage_price and never changes, whatever later rate card versions say. Idempotent: accepting it again answers it unchanged. 409 `carriage_quote_expired` after valid_until, `carriage_quote_superseded` after a revision, and `carriage_price_agreed` when the shipment already has an agreed price. Emits carriage_quote.accepted. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        post: operations["acceptCarriageQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carriage-quotes/{quote_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a quote, or call off your request (the shipper)
+         * @description With an optional reason code. Declining it again answers it unchanged. Emits carriage_quote.declined. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        post: operations["declineCarriageQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/carriage-quotes/{quote_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw your quote, or turn down a request (the carrier)
+         * @description Withdrawing it again answers it unchanged. Emits carriage_quote.withdrawn. Behind flow_carrier_rate_cards (404 as an unknown path while off). A person whose only role is driver gets 403 `not_permitted`.
+         */
+        post: operations["withdrawCarriageQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invoices": {
         parameters: {
             query?: never;
@@ -8068,6 +8212,21 @@ export interface components {
             /** Format: date-time */
             assigned_at: string;
         };
+        DeliveryPriceVAT: {
+            registered: boolean;
+            /** @example 16 */
+            rate_percent: string | null;
+            amount: components["schemas"]["Money"];
+        };
+        /** @description The price of the carriage quote the shipper accepted. It never changes: a later rate card version does not touch it. Shown to the shipment's shipper and carrier only. */
+        AgreedCarriagePrice: {
+            quote_id: string;
+            subtotal: components["schemas"]["Money"];
+            vat: components["schemas"]["DeliveryPriceVAT"];
+            total: components["schemas"]["Money"];
+            /** Format: date-time */
+            agreed_at: string;
+        };
         Shipment: {
             readonly id: string;
             /** @constant */
@@ -8146,6 +8305,8 @@ export interface components {
             estimated_delivery_at?: string;
             /** Format: date-time */
             readonly delivered_at?: string;
+            /** @description The accepted carriage quote's price (behind flow_carrier_rate_cards): for the shipper and the carrier only, never the consignee, and never in an event. Absent until a quote is accepted. */
+            readonly agreed_carriage_price?: components["schemas"]["AgreedCarriagePrice"];
             custom_fields?: components["schemas"]["CustomFields"];
             metadata?: components["schemas"]["Metadata"];
             /** Format: date-time */
@@ -8810,12 +8971,6 @@ export interface components {
             rule: string;
             amount: components["schemas"]["Money"];
         };
-        DeliveryPriceVAT: {
-            registered: boolean;
-            /** @example 16 */
-            rate_percent: string | null;
-            amount: components["schemas"]["Money"];
-        };
         /** @description Your price for one delivery from your own rate card, recorded for your own audit (who, when, the inputs, the card version and the result). Only your organisation can read it. */
         DeliveryPriceCalculation: {
             id: string;
@@ -8863,6 +9018,98 @@ export interface components {
              * @description For the night and weekend rules and the fuel adjustment's date; default now.
              */
             pickup_at?: string;
+        };
+        /**
+         * @description requested (no price yet), sent (priced by the carrier), accepted, declined (by the shipper), withdrawn (by the carrier), superseded (the carrier sent a revision), expired (a sent quote whose valid_until has passed). Clients must tolerate new values.
+         * @enum {string}
+         */
+        CarriageQuoteStatus: "requested" | "sent" | "accepted" | "declined" | "withdrawn" | "superseded" | "expired";
+        /** @description A line of the carrier's price that the carrier chose to show (its amount; never the rule behind it). */
+        CarriageQuoteLine: {
+            /**
+             * @description Clients must tolerate new values.
+             * @enum {string}
+             */
+            component: "base_fee" | "distance" | "time" | "weight" | "weight_above_threshold" | "volume" | "volume_above_threshold" | "extra_drops" | "waiting" | "minimum_charge" | "night_surcharge" | "weekend_surcharge" | "fuel_adjustment" | "rounding";
+            amount: components["schemas"]["Money"];
+        };
+        /** @description The carrier's price for carrying the shipment. */
+        CarriagePrice: {
+            /** @description The carrier's price before VAT. */
+            subtotal: components["schemas"]["Money"];
+            vat: components["schemas"]["DeliveryPriceVAT"];
+            total: components["schemas"]["Money"];
+            /** @description Only the lines the carrier chose to show; it may show none. */
+            lines: components["schemas"]["CarriageQuoteLine"][];
+        };
+        /**
+         * @description The shipper's reason for declining. Clients must tolerate new values.
+         * @enum {string}
+         */
+        CarriageQuoteDeclineReason: "price" | "timing" | "service" | "no_longer_needed" | "other";
+        /** @description A quote for carrying one shipment, between its shipper and its carrier. Only those two organisations read it: the consignee and every other organisation get 404 and an empty list. */
+        CarriageQuote: {
+            id: string;
+            /** @constant */
+            object: "carriage_quote";
+            shipment_id: string;
+            shipper_id: string;
+            carrier_id: string;
+            status: components["schemas"]["CarriageQuoteStatus"];
+            /**
+             * @description Which party asked for the quote.
+             * @enum {string}
+             */
+            requested_by: "shipper" | "carrier";
+            /** Format: date-time */
+            requested_at: string;
+            /** @description The quote this revision replaced. */
+            supersedes_quote_id: string | null;
+            /** @description The revision that replaced this quote. */
+            superseded_by_quote_id: string | null;
+            /** @description Null until the carrier sends the quote. */
+            price: components["schemas"]["CarriagePrice"] | null;
+            /**
+             * Format: date-time
+             * @description Set by the carrier; the quote cannot be accepted from then on.
+             */
+            valid_until: string | null;
+            /** Format: date-time */
+            sent_at: string | null;
+            /**
+             * Format: date-time
+             * @description When it was accepted, declined, withdrawn, superseded or closed as expired.
+             */
+            closed_at: string | null;
+            decline_reason: components["schemas"]["CarriageQuoteDeclineReason"] | null;
+            /** @description The carrier's calculation the price came from: in the carrier's responses only, for its own audit. Never shown to the shipper. */
+            calculation_id?: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CarriageQuoteList: {
+            data: components["schemas"]["CarriageQuote"][];
+            has_more: boolean;
+            next_cursor?: string | null;
+        };
+        /** @description A request carries no price. */
+        CarriageQuoteRequest: {
+            /** @description A booked shipment you ship or carry, with a carrier other than its shipper. */
+            shipment_id: string;
+        };
+        CarriageQuoteSend: {
+            /** @description One of your own delivery price calculations: the quote copies its subtotal, VAT and total. */
+            calculation_id: string;
+            /** @description The components of the calculation's lines to show the shipper (the amount only, never the rule). Empty or absent shows the total only. */
+            show_lines?: string[];
+            /**
+             * Format: date-time
+             * @description In the future, at most 90 days ahead.
+             */
+            valid_until: string;
+        };
+        CarriageQuoteDecline: {
+            reason_code?: components["schemas"]["CarriageQuoteDeclineReason"];
         };
         /** @description The seller's account to pay into (ISO 20022 CdtrAcct). */
         PayeeAccount: {
@@ -20621,6 +20868,347 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listCarriageQuotes: {
+        parameters: {
+            query?: {
+                shipment_id?: string;
+                status?: components["schemas"]["CarriageQuoteStatus"];
+                /** @description Only the quotes where you are this party. */
+                role?: "shipper" | "carrier";
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of carriage quotes. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuoteList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    requestCarriageQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarriageQuoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Requested. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getCarriageQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The quote. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    sendCarriageQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarriageQuoteSend"];
+            };
+        };
+        responses: {
+            /** @description Sent. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    reviseCarriageQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarriageQuoteSend"];
+            };
+        };
+        responses: {
+            /** @description The new quote. */
+            201: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    Location: components["headers"]["Location"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    acceptCarriageQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    declineCarriageQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CarriageQuoteDecline"];
+            };
+        };
+        responses: {
+            /** @description Declined. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    withdrawCarriageQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawn. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriageQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];
         };
     };

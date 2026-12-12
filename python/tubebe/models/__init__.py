@@ -12,6 +12,7 @@ from .aggregation_action import AggregationAction
 from .aggregation_create import AggregationCreate
 from .aggregation_create_action import AggregationCreateAction
 from .aggregation_create_children_item import AggregationCreateChildrenItem
+from .agreed_carriage_price import AgreedCarriagePrice
 from .alert_acknowledge import AlertAcknowledge
 from .api_key import ApiKey
 from .api_key_actor import ApiKeyActor
@@ -75,6 +76,17 @@ from .billing_exemption_reason import BillingExemptionReason
 from .biz_step import BizStep
 from .business_type import BusinessType
 from .capability import Capability
+from .carriage_price import CarriagePrice
+from .carriage_quote import CarriageQuote
+from .carriage_quote_decline import CarriageQuoteDecline
+from .carriage_quote_decline_reason import CarriageQuoteDeclineReason
+from .carriage_quote_line import CarriageQuoteLine
+from .carriage_quote_line_component import CarriageQuoteLineComponent
+from .carriage_quote_list import CarriageQuoteList
+from .carriage_quote_request import CarriageQuoteRequest
+from .carriage_quote_requested_by import CarriageQuoteRequestedBy
+from .carriage_quote_send import CarriageQuoteSend
+from .carriage_quote_status import CarriageQuoteStatus
 from .cash_declaration_create import CashDeclarationCreate
 from .cash_declaration_create_kind import CashDeclarationCreateKind
 from .certificate import Certificate
@@ -761,6 +773,7 @@ from .list_batch_problem_reports_role import ListBatchProblemReportsRole
 from .list_batch_problem_reports_status import ListBatchProblemReportsStatus
 from .list_billing_documents_kind import ListBillingDocumentsKind
 from .list_billing_documents_status import ListBillingDocumentsStatus
+from .list_carriage_quotes_role import ListCarriageQuotesRole
 from .list_cold_chain_alerts_kind import ListColdChainAlertsKind
 from .list_cold_chain_alerts_status import ListColdChainAlertsStatus
 from .list_connections_status import ListConnectionsStatus
@@ -1686,6 +1699,7 @@ __all__ = (
     "AggregationCreate",
     "AggregationCreateAction",
     "AggregationCreateChildrenItem",
+    "AgreedCarriagePrice",
     "AlertAcknowledge",
     "ApiKey",
     "ApiKeyActor",
@@ -1749,6 +1763,17 @@ __all__ = (
     "BizStep",
     "BusinessType",
     "Capability",
+    "CarriagePrice",
+    "CarriageQuote",
+    "CarriageQuoteDecline",
+    "CarriageQuoteDeclineReason",
+    "CarriageQuoteLine",
+    "CarriageQuoteLineComponent",
+    "CarriageQuoteList",
+    "CarriageQuoteRequest",
+    "CarriageQuoteRequestedBy",
+    "CarriageQuoteSend",
+    "CarriageQuoteStatus",
     "CashDeclarationCreate",
     "CashDeclarationCreateKind",
     "Certificate",
@@ -2311,6 +2336,7 @@ __all__ = (
     "ListBatchProblemReportsStatus",
     "ListBillingDocumentsKind",
     "ListBillingDocumentsStatus",
+    "ListCarriageQuotesRole",
     "ListColdChainAlertsKind",
     "ListColdChainAlertsStatus",
     "ListConnectionsStatus",
