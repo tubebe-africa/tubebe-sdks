@@ -1604,6 +1604,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/e-invoicing/stock-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your inventory movements as reported to KRA eTIMS (stock movements), oldest first
+         * @description Tubebe reports each inventory movement of an organisation with an issuing OSCU solution to KRA as a stock movement, then the item's remaining quantity. A movement that cannot be reported as it is (an outlet with no KRA branch, a product without its eTIMS item code, a service) is listed as skipped with the reason; nothing is guessed. Read-only. The sandbox answers through KRA's sandbox or the simulated twin; production has stock reporting off.
+         */
+        get: operations["listStockReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/stock-reports/{stock_report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One stock report, with KRA's code when it was refused */
+        get: operations["getStockReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/e-invoices": {
         parameters: {
             query?: never;
@@ -9541,6 +9578,69 @@ export interface components {
         };
         PaymentDestinationVersionList: {
             data: components["schemas"]["PaymentDestinationVersion"][];
+            has_more: boolean;
+            next_cursor: string | null;
+        };
+        /**
+         * @description pending: numbered and waiting to be sent; sending: sent, KRA's answer not yet received (resent with the same bytes, never renumbered); accepted: KRA answered 000; failed: KRA refused it (see failure); skipped: not reported (see skip_reason; it took no stock number).
+         * @enum {string}
+         */
+        StockReportStatus: "pending" | "sending" | "accepted" | "failed" | "skipped";
+        /**
+         * @description KRA's stock in/out type (S-01 4.15, code class 12); 01-06 add stock, 11-16 remove it.
+         * @enum {string}
+         */
+        StockKRAType: "01" | "02" | "03" | "04" | "05" | "06" | "11" | "12" | "13" | "14" | "15" | "16";
+        StockReportLine: {
+            /** @description The product's registered eTIMS item code; null when it has none (skipped). */
+            item_code: string | null;
+            name: string;
+            /** @description Exact decimal in the quantity unit, never negative: the KRA type says the direction. */
+            quantity: string;
+            quantity_unit: string;
+        };
+        StockReportFailure: {
+            /** @description KRA's result code verbatim. */
+            code: string;
+            message: string | null;
+        };
+        /**
+         * @description no_fiscal_branch: the outlet is mapped to no KRA branch; branch_not_reporting: its branch has no issuing OSCU solution; before_reporting_started; service_item (item type 3, never reported); product_not_own: another organisation's product; no_item_code, no_item_class, no_tax_code: the product is not registered for eTIMS; direction_mismatch: the stock change contradicts the movement type; not_reported_type; not_encodable.
+         * @enum {string}
+         */
+        StockSkipReason: "no_fiscal_branch" | "branch_not_reporting" | "before_reporting_started" | "service_item" | "product_not_own" | "no_item_code" | "no_item_class" | "no_tax_code" | "direction_mismatch" | "not_reported_type" | "not_encodable";
+        /** @description One inventory movement as reported to KRA (S-01 /insertStockIO). Inventory movements are the one stock ledger: a stock report derives from one movement, never from an invoice. After an accepted movement Tubebe sends the item's remaining quantity (/saveStockMaster), shown as stock_master_status. */
+        StockReport: {
+            id: string;
+            /** @enum {string} */
+            object: "stock_report";
+            status: components["schemas"]["StockReportStatus"];
+            /** @description Null when the movement maps to no KRA type. */
+            kra_type: components["schemas"]["StockKRAType"] | null;
+            kra_type_label: string | null;
+            /** @description The control unit's stock movement number; null when skipped. */
+            sar_no: number | null;
+            /**
+             * Format: date
+             * @description The movement's date in Nairobi (KRA's ocrnDt).
+             */
+            occurred_on: string;
+            /** @description The inventory movements this report covers (one today). */
+            movement_ids: string[];
+            lines: components["schemas"]["StockReportLine"][];
+            /** @description KRA's refusal, when failed. */
+            failure: components["schemas"]["StockReportFailure"] | null;
+            /** @description Why it was not reported, when skipped. */
+            skip_reason: components["schemas"]["StockSkipReason"] | null;
+            /** @enum {string} */
+            stock_master_status: "not_applicable" | "pending" | "sending" | "accepted" | "failed";
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        StockReportList: {
+            data: components["schemas"]["StockReport"][];
             has_more: boolean;
             next_cursor: string | null;
         };
@@ -21296,6 +21396,81 @@ export interface operations {
             409: components["responses"]["Conflict"];
             412: components["responses"]["PreconditionFailed"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listStockReports: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["StockReportStatus"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of your stock reports. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReportList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getStockReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                stock_report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The stock report. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
     };

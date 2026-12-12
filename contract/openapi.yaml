@@ -6400,6 +6400,105 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/stock-reports:
+    get:
+      operationId: listStockReports
+      x-tubebe-action-class: a0
+      summary: Your inventory movements as reported to KRA eTIMS (stock movements), oldest first
+      description: Tubebe reports each inventory movement of an organisation with an issuing OSCU solution to KRA as a stock movement, then the item's remaining quantity. A movement that cannot be reported as it is (an outlet with no KRA branch, a product without its eTIMS item code, a service) is listed as skipped with the reason; nothing is guessed. Read-only. The sandbox answers through KRA's sandbox or the simulated twin; production has stock reporting off.
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: status
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            $ref: '#/components/schemas/StockReportStatus'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of your stock reports.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockReportList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/stock-reports/{stock_report_id}:
+    get:
+      operationId: getStockReport
+      x-tubebe-action-class: a0
+      summary: One stock report, with KRA's code when it was refused
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: stock_report_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The stock report.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /e-invoices:
     get:
       operationId: listEInvoices
@@ -31410,6 +31509,201 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PaymentDestinationVersion'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    StockReportStatus:
+      type: string
+      enum:
+        - pending
+        - sending
+        - accepted
+        - failed
+        - skipped
+      description: 'pending: numbered and waiting to be sent; sending: sent, KRA''s answer not yet received (resent with the same bytes, never renumbered); accepted: KRA answered 000; failed: KRA refused it (see failure); skipped: not reported (see skip_reason; it took no stock number).'
+    StockKRAType:
+      type: string
+      enum:
+        - '01'
+        - '02'
+        - '03'
+        - '04'
+        - '05'
+        - '06'
+        - '11'
+        - '12'
+        - '13'
+        - '14'
+        - '15'
+        - '16'
+      description: KRA's stock in/out type (S-01 4.15, code class 12); 01-06 add stock, 11-16 remove it.
+    StockReportLine:
+      type: object
+      required:
+        - item_code
+        - name
+        - quantity
+        - quantity_unit
+      properties:
+        item_code:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The product's registered eTIMS item code; null when it has none (skipped).
+        name:
+          x-tubebe-class: C2
+          type: string
+        quantity:
+          x-tubebe-class: C2
+          type: string
+          pattern: ^[0-9]+(\.[0-9]+)?$
+          description: 'Exact decimal in the quantity unit, never negative: the KRA type says the direction.'
+        quantity_unit:
+          x-tubebe-class: C1
+          type: string
+    StockReportFailure:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          x-tubebe-class: C1
+          type: string
+          description: KRA's result code verbatim.
+        message:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+    StockSkipReason:
+      type: string
+      enum:
+        - no_fiscal_branch
+        - branch_not_reporting
+        - before_reporting_started
+        - service_item
+        - product_not_own
+        - no_item_code
+        - no_item_class
+        - no_tax_code
+        - direction_mismatch
+        - not_reported_type
+        - not_encodable
+      description: 'no_fiscal_branch: the outlet is mapped to no KRA branch; branch_not_reporting: its branch has no issuing OSCU solution; before_reporting_started; service_item (item type 3, never reported); product_not_own: another organisation''s product; no_item_code, no_item_class, no_tax_code: the product is not registered for eTIMS; direction_mismatch: the stock change contradicts the movement type; not_reported_type; not_encodable.'
+    StockReport:
+      type: object
+      description: 'One inventory movement as reported to KRA (S-01 /insertStockIO). Inventory movements are the one stock ledger: a stock report derives from one movement, never from an invoice. After an accepted movement Tubebe sends the item''s remaining quantity (/saveStockMaster), shown as stock_master_status.'
+      required:
+        - id
+        - object
+        - status
+        - kra_type
+        - kra_type_label
+        - sar_no
+        - occurred_on
+        - movement_ids
+        - lines
+        - failure
+        - skip_reason
+        - stock_master_status
+        - created_at
+        - updated_at
+      properties:
+        id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^fstk_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - stock_report
+        status:
+          x-tubebe-class: C1
+          $ref: '#/components/schemas/StockReportStatus'
+        kra_type:
+          x-tubebe-class: C1
+          oneOf:
+            - $ref: '#/components/schemas/StockKRAType'
+            - type: 'null'
+          description: Null when the movement maps to no KRA type.
+        kra_type_label:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        sar_no:
+          x-tubebe-class: C1
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          description: The control unit's stock movement number; null when skipped.
+        occurred_on:
+          x-tubebe-class: C1
+          type: string
+          format: date
+          description: The movement's date in Nairobi (KRA's ocrnDt).
+        movement_ids:
+          x-tubebe-class: C1
+          type: array
+          items:
+            type: string
+            pattern: ^mov_[0-9A-HJKMNP-TV-Z]{26}$
+          description: The inventory movements this report covers (one today).
+        lines:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/StockReportLine'
+        failure:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/StockReportFailure'
+            - type: 'null'
+          description: KRA's refusal, when failed.
+        skip_reason:
+          x-tubebe-class: C1
+          oneOf:
+            - $ref: '#/components/schemas/StockSkipReason'
+            - type: 'null'
+          description: Why it was not reported, when skipped.
+        stock_master_status:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - not_applicable
+            - pending
+            - sending
+            - accepted
+            - failed
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+        updated_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    StockReportList:
+      type: object
+      required:
+        - data
+        - has_more
+        - next_cursor
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/StockReport'
         has_more:
           x-tubebe-class: C1
           type: boolean

@@ -1467,6 +1467,7 @@ from .stock_item_create import StockItemCreate
 from .stock_item_freshness import StockItemFreshness
 from .stock_item_list import StockItemList
 from .stock_item_update import StockItemUpdate
+from .stock_kra_type import StockKRAType
 from .stock_movement import StockMovement
 from .stock_movement_batch import StockMovementBatch
 from .stock_movement_batch_result import StockMovementBatchResult
@@ -1491,6 +1492,13 @@ from .stock_of_record_config import StockOfRecordConfig
 from .stock_of_record_config_drift_tolerance import StockOfRecordConfigDriftTolerance
 from .stock_of_record_config_system_type import StockOfRecordConfigSystemType
 from .stock_receipt import StockReceipt
+from .stock_report import StockReport
+from .stock_report_failure import StockReportFailure
+from .stock_report_line import StockReportLine
+from .stock_report_list import StockReportList
+from .stock_report_object import StockReportObject
+from .stock_report_status import StockReportStatus
+from .stock_report_stock_master_status import StockReportStockMasterStatus
 from .stock_reservation import StockReservation
 from .stock_reservation_channel import StockReservationChannel
 from .stock_reservation_create import StockReservationCreate
@@ -1499,6 +1507,7 @@ from .stock_reservation_fulfil import StockReservationFulfil
 from .stock_reservation_list import StockReservationList
 from .stock_reservation_release import StockReservationRelease
 from .stock_reservation_status import StockReservationStatus
+from .stock_skip_reason import StockSkipReason
 from .stock_source import StockSource
 from .stock_source_kind import StockSourceKind
 from .stock_transfer import StockTransfer
@@ -2893,6 +2902,7 @@ __all__ = (
     "StockItemFreshness",
     "StockItemList",
     "StockItemUpdate",
+    "StockKRAType",
     "StockMovement",
     "StockMovementBatch",
     "StockMovementBatchResult",
@@ -2913,6 +2923,13 @@ __all__ = (
     "StockOfRecordConfigDriftTolerance",
     "StockOfRecordConfigSystemType",
     "StockReceipt",
+    "StockReport",
+    "StockReportFailure",
+    "StockReportLine",
+    "StockReportList",
+    "StockReportObject",
+    "StockReportStatus",
+    "StockReportStockMasterStatus",
     "StockReservation",
     "StockReservationChannel",
     "StockReservationCreate",
@@ -2921,6 +2938,7 @@ __all__ = (
     "StockReservationList",
     "StockReservationRelease",
     "StockReservationStatus",
+    "StockSkipReason",
     "StockSource",
     "StockSourceKind",
     "StockTransfer",

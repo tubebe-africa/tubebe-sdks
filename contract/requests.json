@@ -3039,6 +3039,46 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listStockReports",
+   "method": "GET",
+   "path": "/e-invoicing/stock-reports",
+   "tag": "Compliance",
+   "params": {
+    "path": {},
+    "query": {
+     "status": "pending",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getStockReport",
+   "method": "GET",
+   "path": "/e-invoicing/stock-reports/{stock_report_id}",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "stock_report_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listEInvoices",
    "method": "GET",
    "path": "/e-invoices",
