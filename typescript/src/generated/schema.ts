@@ -11231,10 +11231,10 @@ export interface components {
             gtin: string;
             quantity: number;
             /**
-             * @description alphanumeric: 12 characters of Crockford base-32; numeric: 16 digits. Both random.
+             * @description alphanumeric: 12 characters of Crockford base-32; numeric: 16 digits. Both random. external: serials imported from the brand's own line system (a signed serial import), not issued by Tubebe.
              * @enum {string}
              */
-            serial_format: "alphanumeric" | "numeric";
+            serial_format: "alphanumeric" | "numeric" | "external";
             production_order: string;
             /** @description The packaging site (one of your locations). */
             location_id: string;

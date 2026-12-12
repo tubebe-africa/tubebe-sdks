@@ -36216,7 +36216,8 @@ components:
           enum:
             - alphanumeric
             - numeric
-          description: 'alphanumeric: 12 characters of Crockford base-32; numeric: 16 digits. Both random.'
+            - external
+          description: 'alphanumeric: 12 characters of Crockford base-32; numeric: 16 digits. Both random. external: serials imported from the brand''s own line system (a signed serial import), not issued by Tubebe.'
         production_order:
           x-tubebe-class: C2
           type: string

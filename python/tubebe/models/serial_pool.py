@@ -45,7 +45,8 @@ class SerialPool:
     """ The product's GTIN as GTIN-14. """
     quantity: int
     serial_format: SerialPoolSerialFormat
-    """ alphanumeric: 12 characters of Crockford base-32; numeric: 16 digits. Both random. """
+    """ alphanumeric: 12 characters of Crockford base-32; numeric: 16 digits. Both random. external: serials
+    imported from the brand's own line system (a signed serial import), not issued by Tubebe. """
     production_order: str
     location_id: str
     """ The packaging site (one of your locations). """

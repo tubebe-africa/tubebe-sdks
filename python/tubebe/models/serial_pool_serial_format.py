@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 from typing import Literal, cast
 
-SerialPoolSerialFormat = Literal["alphanumeric", "numeric"]
+SerialPoolSerialFormat = Literal["alphanumeric", "external", "numeric"]
 
 SERIAL_POOL_SERIAL_FORMAT_VALUES: set[SerialPoolSerialFormat] = {
     "alphanumeric",
+    "external",
     "numeric",
 }
 
