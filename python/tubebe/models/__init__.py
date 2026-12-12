@@ -524,6 +524,21 @@ from .error_dictionary_error_sources_item import ErrorDictionaryErrorSourcesItem
 from .error_dictionary_error_sources_item_value import (
     ErrorDictionaryErrorSourcesItemValue,
 )
+from .etims_item import EtimsItem
+from .etims_item_blocker import EtimsItemBlocker
+from .etims_item_list import EtimsItemList
+from .etims_item_object import EtimsItemObject
+from .etims_item_registration_item import EtimsItemRegistrationItem
+from .etims_item_registration_item_outcome import EtimsItemRegistrationItemOutcome
+from .etims_item_registration_record import EtimsItemRegistrationRecord
+from .etims_item_registration_record_kind import EtimsItemRegistrationRecordKind
+from .etims_item_registration_record_mode import EtimsItemRegistrationRecordMode
+from .etims_item_registration_request import EtimsItemRegistrationRequest
+from .etims_item_registration_result import EtimsItemRegistrationResult
+from .etims_item_registration_result_answered_by import (
+    EtimsItemRegistrationResultAnsweredBy,
+)
+from .etims_item_registration_result_object import EtimsItemRegistrationResultObject
 from .event import Event
 from .event_data import EventData
 from .event_data_epcis import EventDataEpcis
@@ -561,6 +576,17 @@ from .fee_invoice_payment import FeeInvoicePayment
 from .fee_invoice_payment_channel import FeeInvoicePaymentChannel
 from .fee_invoice_payment_create import FeeInvoicePaymentCreate
 from .fee_invoice_payment_create_channel import FeeInvoicePaymentCreateChannel
+from .fiscal_branch import FiscalBranch
+from .fiscal_branch_list import FiscalBranchList
+from .fiscal_branch_location import FiscalBranchLocation
+from .fiscal_branch_object import FiscalBranchObject
+from .fiscal_branch_solution_mode_type_1 import FiscalBranchSolutionModeType1
+from .fiscal_branch_solution_mode_type_2_type_1 import (
+    FiscalBranchSolutionModeType2Type1,
+)
+from .fiscal_branch_solution_mode_type_3_type_1 import (
+    FiscalBranchSolutionModeType3Type1,
+)
 from .fiscal_data import FiscalData
 from .fiscal_rejection import FiscalRejection
 from .fiscal_rejection_source import FiscalRejectionSource
@@ -744,6 +770,7 @@ from .list_consent_grants_status import ListConsentGrantsStatus
 from .list_consignments_status import ListConsignmentsStatus
 from .list_custom_fields_object import ListCustomFieldsObject
 from .list_device_integrity_events_status import ListDeviceIntegrityEventsStatus
+from .list_etims_items_registered import ListEtimsItemsRegistered
 from .list_evidence_record_type import ListEvidenceRecordType
 from .list_import_mappings_kind import ListImportMappingsKind
 from .list_integration_exceptions_status import ListIntegrationExceptionsStatus
@@ -2085,6 +2112,19 @@ __all__ = (
     "ErrorDictionaryEntryErrorSource",
     "ErrorDictionaryErrorSourcesItem",
     "ErrorDictionaryErrorSourcesItemValue",
+    "EtimsItem",
+    "EtimsItemBlocker",
+    "EtimsItemList",
+    "EtimsItemObject",
+    "EtimsItemRegistrationItem",
+    "EtimsItemRegistrationItemOutcome",
+    "EtimsItemRegistrationRecord",
+    "EtimsItemRegistrationRecordKind",
+    "EtimsItemRegistrationRecordMode",
+    "EtimsItemRegistrationRequest",
+    "EtimsItemRegistrationResult",
+    "EtimsItemRegistrationResultAnsweredBy",
+    "EtimsItemRegistrationResultObject",
     "Event",
     "EventData",
     "EventDataEpcis",
@@ -2122,6 +2162,13 @@ __all__ = (
     "FeeInvoicePaymentChannel",
     "FeeInvoicePaymentCreate",
     "FeeInvoicePaymentCreateChannel",
+    "FiscalBranch",
+    "FiscalBranchList",
+    "FiscalBranchLocation",
+    "FiscalBranchObject",
+    "FiscalBranchSolutionModeType1",
+    "FiscalBranchSolutionModeType2Type1",
+    "FiscalBranchSolutionModeType3Type1",
     "FiscalData",
     "FiscalRejection",
     "FiscalRejectionSource",
@@ -2273,6 +2320,7 @@ __all__ = (
     "ListConsignmentsStatus",
     "ListCustomFieldsObject",
     "ListDeviceIntegrityEventsStatus",
+    "ListEtimsItemsRegistered",
     "ListEvidenceRecordType",
     "ListImportMappingsKind",
     "ListIntegrationExceptionsStatus",

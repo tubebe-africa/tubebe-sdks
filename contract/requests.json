@@ -3342,6 +3342,113 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listFiscalBranches",
+   "method": "GET",
+   "path": "/e-invoicing/branches",
+   "tag": "Compliance",
+   "params": {
+    "path": {},
+    "query": {
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getFiscalBranch",
+   "method": "GET",
+   "path": "/e-invoicing/branches/{branch_id}",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "branch_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "setFiscalBranchLocation",
+   "method": "PUT",
+   "path": "/e-invoicing/branches/{branch_id}/location",
+   "tag": "Compliance",
+   "params": {
+    "path": {
+     "branch_id": "sample"
+    },
+    "query": {},
+    "header": {
+     "If-Match": "\"7\"",
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "location_id": "loc_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "listEtimsItems",
+   "method": "GET",
+   "path": "/e-invoicing/items",
+   "tag": "Compliance",
+   "params": {
+    "path": {},
+    "query": {
+     "registered": "true",
+     "limit": 1,
+     "cursor": "eyJpZCI6Im9yZF8wMUo5WjNLOFE0VzdUMk01TjZQOFIwUzFWMyJ9"
+    },
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "registerEtimsItems",
+   "method": "POST",
+   "path": "/e-invoicing/items/register",
+   "tag": "Compliance",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "product_ids": [
+     "prd_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    ]
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "listStockItems",
    "method": "GET",
    "path": "/inventory/stock-items",

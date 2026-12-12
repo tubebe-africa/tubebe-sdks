@@ -85,7 +85,7 @@ export type Schemas = components["schemas"];
 /**
  * The Tubebe API client.
  *
- * `GET`, `POST`, `PATCH` and `DELETE` take a path of the contract and its typed parameters and body, return
+ * `GET`, `POST`, `PUT`, `PATCH` and `DELETE` take a path of the contract and its typed parameters and body, return
  * `{ data, response }`, and throw `ApiError` (RFC 9457 problem) on any 4xx or 5xx. `raw` is the underlying
  * openapi-fetch client (`{ data, error, response }`, no throwing), sharing the same auth, idempotency and retries.
  */
@@ -96,6 +96,7 @@ export class Tubebe {
 
   readonly GET: Method<"get">;
   readonly POST: Method<"post">;
+  readonly PUT: Method<"put">;
   readonly PATCH: Method<"patch">;
   readonly DELETE: Method<"delete">;
 
@@ -137,6 +138,7 @@ export class Tubebe {
     });
     this.GET = ((url: string, init?: object) => this.#call("get", url, init)) as Method<"get">;
     this.POST = ((url: string, init?: object) => this.#call("post", url, init)) as Method<"post">;
+    this.PUT = ((url: string, init?: object) => this.#call("put", url, init)) as Method<"put">;
     this.PATCH = ((url: string, init?: object) => this.#call("patch", url, init)) as Method<"patch">;
     this.DELETE = ((url: string, init?: object) => this.#call("delete", url, init)) as Method<"delete">;
   }

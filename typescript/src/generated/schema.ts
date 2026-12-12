@@ -1869,6 +1869,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/e-invoicing/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your KRA branches, each with the outlet mapped to it (KRA eTIMS)
+         * @description The KRA branches (bhfId) of your active eTIMS registration, oldest first, with the issuing OSCU solution of each and the location (outlet) mapped to it. An outlet must be mapped for its stock to be reported to KRA and for an accepted import or purchase to be received into stock (waiting_receipts counts those that wait).
+         */
+        get: operations["listFiscalBranches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/branches/{branch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One KRA branch, with the outlet mapped to it */
+        get: operations["getFiscalBranch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/branches/{branch_id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Map one of your outlets to a KRA branch (or unmap it with null)
+         * @description One location per branch, and a location in one KRA branch at most (409 etims_location_mapped_elsewhere: unmap it there first). A location that is not your own is 422 not_found. Once mapped, accepted imports and purchases waiting for an outlet (stock_receipt no_location) are received there, and the outlet's inventory movements are reported to KRA from then on; movements recorded while it was unmapped stay skipped (no_fiscal_branch): the next stock master KRA receives carries the whole quantity on hand. The same mapping again answers the branch as it stands. If-Match is optional (412 when stale). 403 etims_not_enabled while eTIMS is off for you.
+         */
+        put: operations["setFiscalBranchLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your products with their eTIMS item registration
+         * @description Every product of yours in ID order, with its eTIMS item code, KRA item class, packaging and quantity units and tax class, whether it is registered, the recorded registration with KRA's answer, and, for one not registered yet, what it lacks before it can be (blockers). Filter with registered=true or false.
+         */
+        get: operations["listEtimsItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e-invoicing/items/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register your products with eTIMS (KRA's sandbox; one action, no second approval)
+         * @description Sends KRA's /saveItem for each product (up to 20), through your issuing OSCU solution: to KRA's sandbox for a sandbox solution, to Tubebe's simulated KRA for a simulated one. The item code is recorded on the product only after KRA answered 000. Each product is answered: registered, existing (it already had a code: never changed), refused (KRA's code; nothing recorded), unknown or not_sent (the run stopped there; register it again: the same code is sent). Your own tax record, so one action: there is no second approval. Every product must carry KRA's item class, a known item type and a tax class A to E (422 with the product's index otherwise; nothing is sent). Sandbox only: 403 etims_items_sandbox_only in production; 409 etims_registration_required, etims_oscu_solution_required or etims_control_unit_not_ready when your eTIMS set-up is not ready; 403 etims_not_enabled while eTIMS is off for you.
+         */
+        post: operations["registerEtimsItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventory/stock-items": {
         parameters: {
             query?: never;
@@ -9958,6 +10055,135 @@ export interface components {
         PurchaseConfirmation: {
             /** @description Every supplier line, exactly once. */
             lines: components["schemas"]["PurchaseLineMapping"][];
+        };
+        /** @description One of your KRA branches (bhfId) and the location (outlet) mapped to it. The outlet's inventory movements are reported to KRA under this branch, and accepted imports and purchases of its solution are received there. */
+        FiscalBranch: {
+            id: string;
+            /** @enum {string} */
+            object: "fiscal_branch";
+            /** @description KRA's bhfId; 00 is the head office. */
+            kra_branch_id: string;
+            /** @description The branch name KRA holds. */
+            name: string | null;
+            is_head_office: boolean;
+            /** @description Your location mapped to this branch; null when none (its stock is not reported). */
+            location_id: string | null;
+            /** @description The branch's issuing OSCU solution; null when it has none. */
+            solution_id: string | null;
+            /**
+             * @description simulated: Tubebe's simulated KRA; sandbox: KRA's sandbox; live: KRA.
+             * @enum {string|null}
+             */
+            solution_mode: "off" | "simulated" | "sandbox" | "live" | null;
+            /** @description Whether the branch's solution reports to KRA (mode simulated, sandbox or live). */
+            reporting: boolean;
+            /** @description Accepted imports and purchases of this branch whose stock waits for a mapped outlet (stock_receipt no_location). */
+            waiting_receipts: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        FiscalBranchList: {
+            data: components["schemas"]["FiscalBranch"][];
+            has_more: boolean;
+            next_cursor: string | null;
+        };
+        FiscalBranchLocation: {
+            /** @description One of your locations, or null to unmap the branch. */
+            location_id: string | null;
+        };
+        /**
+         * @description What a product lacks before it can be registered: item_class_required (KRA's item class, classification scheme etims_item_class), unknown_item_type (goods, raw_material or service), tax_code_required (a tax class A to E).
+         * @enum {string}
+         */
+        EtimsItemBlocker: "item_class_required" | "unknown_item_type" | "tax_code_required";
+        /** @description The recorded registration of the product (the latest), with KRA's answer. */
+        EtimsItemRegistrationRecord: {
+            id: string;
+            /**
+             * @description self_service: registered by your organisation (one action); operator: by a Tubebe operator with a second person's approval.
+             * @enum {string}
+             */
+            kind: "operator" | "self_service";
+            /**
+             * @description Who answered: Tubebe's simulated KRA, or KRA's sandbox.
+             * @enum {string}
+             */
+            mode: "simulated" | "sandbox";
+            /** @description KRA's result code (000); null for a registration recorded before KRA was called (simulated item codes). */
+            kra_result_code: string | null;
+            kra_result_message: string | null;
+            /** Format: date-time */
+            registered_at: string;
+        };
+        /** @description One of your products as an eTIMS item. Registered means it carries its eTIMS item code. */
+        EtimsItem: {
+            product_id: string;
+            /** @enum {string} */
+            object: "etims_item";
+            name: string;
+            /** @description goods, raw_material or service (KRA item type 2, 1, 3). */
+            item_type: string;
+            registered: boolean;
+            /** @description The eTIMS item code (KRA's itemCd); null until registered. */
+            item_code: string | null;
+            /** @description KRA's item class (itemClsCd); null when the product has none. */
+            item_class: string | null;
+            /** @description Packaging unit (pkgUnitCd); NT is used when none is set. */
+            package_unit: string | null;
+            /** @description The product's base unit, reported as KRA's quantity unit (qtyUnitCd). */
+            quantity_unit: string;
+            /** @description The eTIMS tax class (A to E). */
+            tax_code: string | null;
+            /** @description Country of origin; KE is used when none is set. */
+            origin_country: string | null;
+            /** @description Empty when registered, or when it can be registered. */
+            blockers: components["schemas"]["EtimsItemBlocker"][];
+            /** @description Null when none is recorded (also for a code set outside Tubebe's registration). */
+            registration: components["schemas"]["EtimsItemRegistrationRecord"] | null;
+        };
+        EtimsItemList: {
+            data: components["schemas"]["EtimsItem"][];
+            has_more: boolean;
+            next_cursor: string | null;
+        };
+        EtimsItemRegistrationRequest: {
+            /** @description Your products to register, at most 20 per call. */
+            product_ids: string[];
+        };
+        EtimsItemRegistrationItem: {
+            product_id: string;
+            /**
+             * @description registered: KRA answered 000 and the code is on the product; existing: it already had a code (never changed); refused: KRA refused it (its code; nothing recorded); unknown: KRA's answer was lost (register it again: the same code is sent); not_sent: the run stopped before it.
+             * @enum {string}
+             */
+            outcome: "registered" | "existing" | "refused" | "unknown" | "not_sent";
+            /** @description The product's item code when registered or existing. */
+            item_code: string | null;
+            item_class: string | null;
+            package_unit: string | null;
+            quantity_unit: string | null;
+            /** @description The recorded registration, when registered. */
+            item_registration_id: string | null;
+            /** @description KRA's result code verbatim. */
+            kra_result_code: string | null;
+            kra_result_message: string | null;
+        };
+        EtimsItemRegistrationResult: {
+            /** @enum {string} */
+            object: "etims_item_registration";
+            /** @description The issuing OSCU solution the items are registered for. */
+            solution_id: string;
+            /**
+             * @description KRA's sandbox, or Tubebe's simulated KRA.
+             * @enum {string}
+             */
+            answered_by: "kra_sandbox" | "simulated";
+            registered: number;
+            existing: number;
+            refused: number;
+            /** @description True when an unknown outcome or the time limit stopped the run (the rest is not_sent). */
+            stopped: boolean;
+            items: components["schemas"]["EtimsItemRegistrationItem"][];
         };
         /**
          * @example 24
@@ -21968,6 +22194,208 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listFiscalBranches: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of your KRA branches. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalBranchList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getFiscalBranch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                branch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The KRA branch. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalBranch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    setFiscalBranchLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description ETag of the version being updated (optimistic concurrency). */
+                "If-Match"?: components["parameters"]["IfMatch"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path: {
+                branch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FiscalBranchLocation"];
+            };
+        };
+        responses: {
+            /** @description The KRA branch with its mapping. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    ETag: components["headers"]["ETag"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalBranch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listEtimsItems: {
+        parameters: {
+            query?: {
+                registered?: "true" | "false";
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of your products as eTIMS items. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtimsItemList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    registerEtimsItems: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Unique key per logical write (a UUID is ideal). Retrying with the same key and body replays the stored response for 24 hours; after that the key is forgotten (deleted) and may be used again. A value shown once (a webhook signing secret, an invitation's acceptance link) is never stored with the key: the replay carries `<field>_withheld: true` in its place. Optional in the SDKs: they generate one per call and keep it across retries. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description The dated API version to serve this call in, for example 2026-10-01. Optional: without it, the version pinned to your API key applies (the latest version when the key was made; upgrade it in the developer console), and a call that is not made with a key gets the latest version. A version Tubebe does not support, or a value that is not a supported date, answers 400 unsupported_version, with the supported versions in the detail. The response's Tubebe-Version header says which version served the call. Supported today: 2026-10-01. */
+                "Tubebe-Version"?: components["parameters"]["TubebeVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EtimsItemRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description What KRA answered for each product, in the order asked. */
+            200: {
+                headers: {
+                    "X-Correlation-Id": components["headers"]["CorrelationId"];
+                    "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    "Idempotent-Replayed": components["headers"]["IdempotentReplayed"];
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtimsItemRegistrationResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["TooManyRequests"];

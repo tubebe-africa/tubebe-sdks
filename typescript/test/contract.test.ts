@@ -85,7 +85,7 @@ test("every operation: request accepted by the contract mock, response parsed", 
             init.headers = { "Content-Type": "text/csv" };
             init.bodySerializer = (b: unknown) => b;
           }
-          const call = tubebe[op.method as "GET" | "POST" | "PATCH" | "DELETE"] as unknown as (p: string, i: object) => Promise<{ data: unknown; response: Response }>;
+          const call = tubebe[op.method as "GET" | "POST" | "PUT" | "PATCH" | "DELETE"] as unknown as (p: string, i: object) => Promise<{ data: unknown; response: Response }>;
           result = await call(op.path, init);
         }
       } catch (err) {

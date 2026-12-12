@@ -7195,6 +7195,278 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/branches:
+    get:
+      operationId: listFiscalBranches
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: Your KRA branches, each with the outlet mapped to it (KRA eTIMS)
+      description: The KRA branches (bhfId) of your active eTIMS registration, oldest first, with the issuing OSCU solution of each and the location (outlet) mapped to it. An outlet must be mapped for its stock to be reported to KRA and for an accepted import or purchase to be received into stock (waiting_receipts counts those that wait).
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of your KRA branches.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalBranchList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/branches/{branch_id}:
+    get:
+      operationId: getFiscalBranch
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: One KRA branch, with the outlet mapped to it
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: branch_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The KRA branch.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalBranch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/branches/{branch_id}/location:
+    put:
+      operationId: setFiscalBranchLocation
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Map one of your outlets to a KRA branch (or unmap it with null)
+      description: 'One location per branch, and a location in one KRA branch at most (409 etims_location_mapped_elsewhere: unmap it there first). A location that is not your own is 422 not_found. Once mapped, accepted imports and purchases waiting for an outlet (stock_receipt no_location) are received there, and the outlet''s inventory movements are reported to KRA from then on; movements recorded while it was unmapped stay skipped (no_fiscal_branch): the next stock master KRA receives carries the whole quantity on hand. The same mapping again answers the branch as it stands. If-Match is optional (412 when stale). 403 etims_not_enabled while eTIMS is off for you.'
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:write
+      parameters:
+        - name: branch_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FiscalBranchLocation'
+      responses:
+        '200':
+          description: The KRA branch with its mapping.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalBranch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/items:
+    get:
+      operationId: listEtimsItems
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      summary: Your products with their eTIMS item registration
+      description: Every product of yours in ID order, with its eTIMS item code, KRA item class, packaging and quantity units and tax class, whether it is registered, the recorded registration with KRA's answer, and, for one not registered yet, what it lacks before it can be (blockers). Filter with registered=true or false.
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:read
+      parameters:
+        - name: registered
+          in: query
+          x-tubebe-class: C1
+          required: false
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: A page of your products as eTIMS items.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EtimsItemList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /e-invoicing/items/register:
+    post:
+      operationId: registerEtimsItems
+      x-tubebe-action-class: a2
+      x-tubebe-ai: not_available
+      summary: Register your products with eTIMS (KRA's sandbox; one action, no second approval)
+      description: 'Sends KRA''s /saveItem for each product (up to 20), through your issuing OSCU solution: to KRA''s sandbox for a sandbox solution, to Tubebe''s simulated KRA for a simulated one. The item code is recorded on the product only after KRA answered 000. Each product is answered: registered, existing (it already had a code: never changed), refused (KRA''s code; nothing recorded), unknown or not_sent (the run stopped there; register it again: the same code is sent). Your own tax record, so one action: there is no second approval. Every product must carry KRA''s item class, a known item type and a tax class A to E (422 with the product''s index otherwise; nothing is sent). Sandbox only: 403 etims_items_sandbox_only in production; 409 etims_registration_required, etims_oscu_solution_required or etims_control_unit_not_ready when your eTIMS set-up is not ready; 403 etims_not_enabled while eTIMS is off for you.'
+      tags:
+        - Compliance
+      security:
+        - oauth2:
+            - e_invoices:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EtimsItemRegistrationRequest'
+      responses:
+        '200':
+          description: What KRA answered for each product, in the order asked.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EtimsItemRegistrationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /inventory/stock-items:
     get:
       operationId: listStockItems
@@ -32613,6 +32885,398 @@ components:
           items:
             $ref: '#/components/schemas/PurchaseLineMapping'
           description: Every supplier line, exactly once.
+    FiscalBranch:
+      type: object
+      description: One of your KRA branches (bhfId) and the location (outlet) mapped to it. The outlet's inventory movements are reported to KRA under this branch, and accepted imports and purchases of its solution are received there.
+      required:
+        - id
+        - object
+        - kra_branch_id
+        - name
+        - is_head_office
+        - location_id
+        - solution_id
+        - solution_mode
+        - reporting
+        - waiting_receipts
+        - created_at
+      properties:
+        id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^fbr_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - fiscal_branch
+        kra_branch_id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^[0-9]{2}$
+          description: KRA's bhfId; 00 is the head office.
+        name:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+          description: The branch name KRA holds.
+        is_head_office:
+          x-tubebe-class: C1
+          type: boolean
+        location_id:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          pattern: ^loc_[0-9A-HJKMNP-TV-Z]{26}$
+          description: Your location mapped to this branch; null when none (its stock is not reported).
+        solution_id:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The branch's issuing OSCU solution; null when it has none.
+        solution_mode:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          enum:
+            - 'off'
+            - simulated
+            - sandbox
+            - live
+            - null
+          description: 'simulated: Tubebe''s simulated KRA; sandbox: KRA''s sandbox; live: KRA.'
+        reporting:
+          x-tubebe-class: C1
+          type: boolean
+          description: Whether the branch's solution reports to KRA (mode simulated, sandbox or live).
+        waiting_receipts:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 0
+          description: Accepted imports and purchases of this branch whose stock waits for a mapped outlet (stock_receipt no_location).
+        created_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    FiscalBranchList:
+      type: object
+      required:
+        - data
+        - has_more
+        - next_cursor
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/FiscalBranch'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    FiscalBranchLocation:
+      type: object
+      required:
+        - location_id
+      properties:
+        location_id:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          pattern: ^loc_[0-9A-HJKMNP-TV-Z]{26}$
+          description: One of your locations, or null to unmap the branch.
+    EtimsItemBlocker:
+      type: string
+      enum:
+        - item_class_required
+        - unknown_item_type
+        - tax_code_required
+      description: 'What a product lacks before it can be registered: item_class_required (KRA''s item class, classification scheme etims_item_class), unknown_item_type (goods, raw_material or service), tax_code_required (a tax class A to E).'
+    EtimsItemRegistrationRecord:
+      type: object
+      description: The recorded registration of the product (the latest), with KRA's answer.
+      required:
+        - id
+        - kind
+        - mode
+        - kra_result_code
+        - kra_result_message
+        - registered_at
+      properties:
+        id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^fitm_[0-9A-HJKMNP-TV-Z]{26}$
+        kind:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - operator
+            - self_service
+          description: 'self_service: registered by your organisation (one action); operator: by a Tubebe operator with a second person''s approval.'
+        mode:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - simulated
+            - sandbox
+          description: 'Who answered: Tubebe''s simulated KRA, or KRA''s sandbox.'
+        kra_result_code:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: KRA's result code (000); null for a registration recorded before KRA was called (simulated item codes).
+        kra_result_message:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+        registered_at:
+          x-tubebe-class: C1
+          type: string
+          format: date-time
+    EtimsItem:
+      type: object
+      description: One of your products as an eTIMS item. Registered means it carries its eTIMS item code.
+      required:
+        - product_id
+        - object
+        - name
+        - item_type
+        - registered
+        - item_code
+        - item_class
+        - package_unit
+        - quantity_unit
+        - tax_code
+        - origin_country
+        - blockers
+        - registration
+      properties:
+        product_id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^prd_[0-9A-HJKMNP-TV-Z]{26}$
+        object:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - etims_item
+        name:
+          x-tubebe-class: C2
+          type: string
+        item_type:
+          x-tubebe-class: C1
+          type: string
+          description: goods, raw_material or service (KRA item type 2, 1, 3).
+        registered:
+          x-tubebe-class: C1
+          type: boolean
+        item_code:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The eTIMS item code (KRA's itemCd); null until registered.
+        item_class:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: KRA's item class (itemClsCd); null when the product has none.
+        package_unit:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: Packaging unit (pkgUnitCd); NT is used when none is set.
+        quantity_unit:
+          x-tubebe-class: C1
+          type: string
+          description: The product's base unit, reported as KRA's quantity unit (qtyUnitCd).
+        tax_code:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The eTIMS tax class (A to E).
+        origin_country:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: Country of origin; KE is used when none is set.
+        blockers:
+          x-tubebe-class: C1
+          type: array
+          items:
+            $ref: '#/components/schemas/EtimsItemBlocker'
+          description: Empty when registered, or when it can be registered.
+        registration:
+          x-tubebe-class: C2
+          oneOf:
+            - $ref: '#/components/schemas/EtimsItemRegistrationRecord'
+            - type: 'null'
+          description: Null when none is recorded (also for a code set outside Tubebe's registration).
+    EtimsItemList:
+      type: object
+      required:
+        - data
+        - has_more
+        - next_cursor
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/EtimsItem'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+    EtimsItemRegistrationRequest:
+      type: object
+      required:
+        - product_ids
+      properties:
+        product_ids:
+          x-tubebe-class: C1
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items:
+            type: string
+            pattern: ^prd_[0-9A-HJKMNP-TV-Z]{26}$
+          description: Your products to register, at most 20 per call.
+    EtimsItemRegistrationItem:
+      type: object
+      required:
+        - product_id
+        - outcome
+        - item_code
+        - item_class
+        - package_unit
+        - quantity_unit
+        - item_registration_id
+        - kra_result_code
+        - kra_result_message
+      properties:
+        product_id:
+          x-tubebe-class: C1
+          type: string
+          pattern: ^prd_[0-9A-HJKMNP-TV-Z]{26}$
+        outcome:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - registered
+            - existing
+            - refused
+            - unknown
+            - not_sent
+          description: 'registered: KRA answered 000 and the code is on the product; existing: it already had a code (never changed); refused: KRA refused it (its code; nothing recorded); unknown: KRA''s answer was lost (register it again: the same code is sent); not_sent: the run stopped before it.'
+        item_code:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The product's item code when registered or existing.
+        item_class:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        package_unit:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        quantity_unit:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+        item_registration_id:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: The recorded registration, when registered.
+        kra_result_code:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: KRA's result code verbatim.
+        kra_result_message:
+          x-tubebe-class: C2
+          type:
+            - string
+            - 'null'
+    EtimsItemRegistrationResult:
+      type: object
+      required:
+        - object
+        - solution_id
+        - answered_by
+        - registered
+        - existing
+        - refused
+        - stopped
+        - items
+      properties:
+        object:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - etims_item_registration
+        solution_id:
+          x-tubebe-class: C1
+          type: string
+          description: The issuing OSCU solution the items are registered for.
+        answered_by:
+          x-tubebe-class: C1
+          type: string
+          enum:
+            - kra_sandbox
+            - simulated
+          description: KRA's sandbox, or Tubebe's simulated KRA.
+        registered:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 0
+        existing:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 0
+        refused:
+          x-tubebe-class: C1
+          type: integer
+          minimum: 0
+        stopped:
+          x-tubebe-class: C1
+          type: boolean
+          description: True when an unknown outcome or the time limit stopped the run (the rest is not_sent).
+        items:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/EtimsItemRegistrationItem'
     SignedDecimal:
       x-tubebe-class: C2
       type: string
