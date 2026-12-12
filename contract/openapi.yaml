@@ -14516,6 +14516,239 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /quotes:
+    get:
+      operationId: listQuotes
+      x-tubebe-parties: The organisation the quotes were sent to only (its Join request was linked to it at onboarding)
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: quotes_enabled
+      summary: The quotes Tubebe sent your organisation (a re-quote, a renewal, an upgrade), newest first
+      description: 'The quotes of a "Join the network" request that onboarding linked to your organisation, once sent: awaiting an answer (sent), past their deadline (expired), accepted or declined. An answered or expired quote is listed for 90 days, as its e-mailed link works. Each is the quote as its link shows it (GET /quote): never a price item or anything internal. At most 100, newest first (has_more says whether there are more). While quotes_enabled is off this operation answers 404 exactly as an unknown path (production: off).'
+      tags:
+        - Billing
+      security:
+        - oauth2:
+            - billing:read
+      parameters:
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: Your organisation's quotes.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationQuoteList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /quotes/{quote_id}:
+    get:
+      operationId: getQuote
+      x-tubebe-parties: 'The organisation the quote was sent to only. Any other organisation: 404'
+      x-tubebe-action-class: a0
+      x-tubebe-ai: not_available
+      x-tubebe-flag: quotes_enabled
+      summary: One quote Tubebe sent your organisation, as its link shows it
+      description: The plan, its lines for a typical and the busiest month, the totals, the options priced apart, what is priced on the order form, the deadline, and the terms an acceptance names. 404 not_found when it is not your organisation's (or is a draft, withdrawn, or answered more than 90 days ago). While quotes_enabled is off this operation answers 404 exactly as an unknown path.
+      tags:
+        - Billing
+      security:
+        - oauth2:
+            - billing:read
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+            pattern: ^qte_[0-9A-HJKMNP-TV-Z]{26}$
+        - $ref: '#/components/parameters/TubebeVersion'
+      responses:
+        '200':
+          description: The quote.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteLink'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /quotes/{quote_id}/acceptance:
+    post:
+      operationId: acceptQuote
+      x-tubebe-parties: 'The organisation the quote was sent to only, by a person signed in as its member. Any other organisation: 404'
+      x-tubebe-action-class: a3
+      x-tubebe-ai: not_available
+      x-tubebe-flag: quotes_enabled
+      summary: Accept a quote Tubebe sent your organisation (once)
+      description: 'Accepts the quote as the person signed in (a member whose roles hold billing:write: admin or finance), with the terms_version GET /quotes/{quote_id} shows. Records the acceptance (that member, the terms version, the time), uses up the link Tubebe e-mailed for it (which then answers 409), and moves the request for information to accepted, in one transaction. Creates no contract or charge by itself: Tubebe makes the contract from the accepted quote next. 403 person_required for a machine client; 404 not_found when it is not your organisation''s; 409 quote_accepted or quote_declined when it was answered (here or on the link); 410 quote_closed past its deadline; 422 when terms_version is not the one shown. Audited as you. While quotes_enabled is off this operation answers 404 exactly as an unknown path.'
+      tags:
+        - Billing
+      security:
+        - oauth2:
+            - billing:write
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+            pattern: ^qte_[0-9A-HJKMNP-TV-Z]{26}$
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationQuoteAcceptanceCreate'
+      responses:
+        '200':
+          description: Accepted.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteLink'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /quotes/{quote_id}/decline:
+    post:
+      operationId: declineQuote
+      x-tubebe-parties: 'The organisation the quote was sent to only, by a person signed in as its member. Any other organisation: 404'
+      x-tubebe-action-class: a3
+      x-tubebe-ai: not_available
+      x-tubebe-flag: quotes_enabled
+      summary: Decline a quote Tubebe sent your organisation (once)
+      description: 'Declines the quote as the person signed in, with an optional reason in your words, under the acceptance''s rule: once, the e-mailed link used up, and the request for information moved to declined (final), in one transaction. 403 person_required for a machine client; 404 not_found when it is not your organisation''s; 409 quote_declined or quote_accepted when it was answered; 410 quote_closed past its deadline; 422 for a reason over 500 characters. Audited as you (never the reason). While quotes_enabled is off this operation answers 404 exactly as an unknown path.'
+      tags:
+        - Billing
+      security:
+        - oauth2:
+            - billing:write
+      parameters:
+        - name: quote_id
+          in: path
+          x-tubebe-class: C1
+          required: true
+          schema:
+            type: string
+            pattern: ^qte_[0-9A-HJKMNP-TV-Z]{26}$
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TubebeVersion'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationQuoteDeclineCreate'
+      responses:
+        '200':
+          description: Declined.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+            Tubebe-Version:
+              $ref: '#/components/headers/TubebeVersion'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimitPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteLink'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/Gone'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /partner-applications:
     post:
       operationId: createPartnerApplication
@@ -41492,6 +41725,47 @@ components:
           type: string
           pattern: ^[A-Za-z0-9_-]{43}$
           description: The link's token, when not sent in the Authorization header.
+    OrganizationQuoteList:
+      type: object
+      required:
+        - data
+        - has_more
+        - next_cursor
+      properties:
+        data:
+          x-tubebe-class: C2
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLink'
+        has_more:
+          x-tubebe-class: C1
+          type: boolean
+          description: More than the 100 newest quotes exist.
+        next_cursor:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          description: Always null (the list is not paged yet).
+    OrganizationQuoteAcceptanceCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - terms_version
+      properties:
+        terms_version:
+          x-tubebe-class: C0
+          type: string
+          description: The terms_version GET /quotes/{quote_id} shows (422 not_current otherwise).
+    OrganizationQuoteDeclineCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        decline_reason:
+          x-tubebe-class: C3
+          type: string
+          maxLength: 500
+          description: 'Optional: why, in your own words. Recorded with the decline for Tubebe staff; never audited.'
     CountryCode-2:
       type: string
       pattern: ^[A-Z]{2}$

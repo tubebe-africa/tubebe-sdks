@@ -6507,6 +6507,88 @@
    "responseContentType": "application/json"
   },
   {
+   "operationId": "listQuotes",
+   "method": "GET",
+   "path": "/quotes",
+   "tag": "Billing",
+   "params": {
+    "path": {},
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "getQuote",
+   "method": "GET",
+   "path": "/quotes/{quote_id}",
+   "tag": "Billing",
+   "params": {
+    "path": {
+     "quote_id": "qte_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "acceptQuote",
+   "method": "POST",
+   "path": "/quotes/{quote_id}/acceptance",
+   "tag": "Billing",
+   "params": {
+    "path": {
+     "quote_id": "qte_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "terms_version": "sample"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
+   "operationId": "declineQuote",
+   "method": "POST",
+   "path": "/quotes/{quote_id}/decline",
+   "tag": "Billing",
+   "params": {
+    "path": {
+     "quote_id": "qte_01J9Z3K8Q4W7T2M5N6P8R0S1V3"
+    },
+    "query": {},
+    "header": {
+     "Tubebe-Version": "2026-10-01"
+    }
+   },
+   "contentType": "application/json",
+   "body": {
+    "decline_reason": "sample"
+   },
+   "success": [
+    200
+   ],
+   "responseContentType": "application/json"
+  },
+  {
    "operationId": "createPartnerApplication",
    "method": "POST",
    "path": "/partner-applications",
