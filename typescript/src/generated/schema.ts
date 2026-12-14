@@ -4439,7 +4439,7 @@ export interface paths {
         put?: never;
         /**
          * A consumer's check of a pack's code (no account): what the brand published and the code's state
-         * @description Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller; with the outlet's town, and its name only if it opted in), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.
+         * @description Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand's notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller; with the outlet's town, and its name only if it opted in), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path. Language: message is in Kiswahili when the first tag of Accept-Language is sw (sw, sw-KE, any case), else in English; Content-Language says which. Only message changes with the language. The Kiswahili is a draft under review (sandbox).
          */
         post: operations["consumerVerify"];
         delete?: never;
@@ -13935,6 +13935,10 @@ export interface components {
              * @enum {string}
              */
             channel?: "qr" | "web";
+            /** @description Optional: the hidden code from under the scratch panel or inside the pack (XXXXX-XXXXX; spaces, hyphens and look-alike letters are ignored). Revealing it records it as used. At most 5 a minute and 5 wrong codes a day from one network (429). */
+            secure_code?: string;
+            /** @description Optional: the receipt this device was given at its own first reveal of this code, so a later check answers used_by_you instead of already_used. */
+            reveal_receipt?: string;
         };
         ConsumerVerification: {
             /** @constant */
@@ -13978,7 +13982,7 @@ export interface components {
             /** Format: date-time */
             first_checked_at?: string | null;
             repeat_warning: boolean;
-            /** @description Plain-language answer for the consumer (never says genuine). */
+            /** @description Plain-language answer for the consumer (never says genuine). On POST /public/verifications, in Kiswahili when Accept-Language asks for sw (Content-Language says which), else English. */
             message: string;
             /** Format: date-time */
             checked_at: string;
@@ -13988,6 +13992,22 @@ export interface components {
             report_token?: string;
             /** @description True in place of report_token on a replayed answer: the token is shown once. */
             readonly report_token_withheld?: boolean;
+            /** @description The pack carries a hidden code and none was presented, or the one presented did not match: the page offers to check it. False when the brand does not use hidden codes. */
+            secure_code_available: boolean;
+            /**
+             * @description What the hidden code showed, when one was presented (null otherwise). first: issued for this pack and not used before, now recorded as used. used_by_you: this device revealed it earlier. used_at_dispensing: the pharmacy revealed it when it dispensed the pack. already_used: revealed earlier by someone else (suspicious). mismatch: wrong code (suspicious). locked: too many wrong codes. none: the pack has no hidden code. Never says genuine.
+             * @enum {string|null}
+             */
+            secure_code: "first" | "used_by_you" | "used_at_dispensing" | "already_used" | "mismatch" | "locked" | "none" | null;
+            /**
+             * Format: date
+             * @description The date (EAT) of the first reveal, on used_by_you, used_at_dispensing and already_used; null otherwise.
+             */
+            secure_code_first_used_on: string | null;
+            /** @description Only on a first reveal: keep it on this device and send it with later checks of the same code. Opaque. */
+            reveal_receipt?: string;
+            /** @description True in place of reveal_receipt on a replayed answer: the receipt is shown once. */
+            readonly reveal_receipt_withheld?: boolean;
         };
         /** @description One step of a public form, counted into a daily aggregate (form, event, step, track, device class, UTC day). No identifier of any kind is accepted or stored: no reference, session, cookie, IP address or user agent. */
         FunnelEvent: {
@@ -28593,7 +28613,10 @@ export interface operations {
     consumerVerify: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The reader's language. Only the first tag is read: sw (any region) answers message in Kiswahili; anything else, or none, in English. Also counted, without the code or the caller, in the hourly check counts. */
+                "Accept-Language"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -28608,6 +28631,10 @@ export interface operations {
                 headers: {
                     "X-Correlation-Id": components["headers"]["CorrelationId"];
                     "Tubebe-Version": components["headers"]["TubebeVersion"];
+                    /** @description The language of message, en or sw (from Accept-Language). */
+                    "Content-Language"?: "en" | "sw";
+                    /** @description Accept-Language, because message depends on it. The answer is never cached (Cache-Control no-store). */
+                    Vary?: string;
                     [name: string]: unknown;
                 };
                 content: {

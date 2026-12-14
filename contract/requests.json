@@ -7104,12 +7104,16 @@
    "params": {
     "path": {},
     "query": {},
-    "header": {}
+    "header": {
+     "Accept-Language": "sw"
+    }
    },
    "contentType": "application/json",
    "body": {
     "code": "sample",
-    "channel": "qr"
+    "channel": "qr",
+    "secure_code": "sample",
+    "reveal_receipt": "sample"
    },
    "success": [
     200

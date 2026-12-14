@@ -9,14 +9,17 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.consumer_verification import ConsumerVerification
 from ...models.consumer_verification_request import ConsumerVerificationRequest
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
     body: ConsumerVerificationRequest,
+    accept_language: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
+    if not isinstance(accept_language, Unset):
+        headers["Accept-Language"] = accept_language
 
     _kwargs: dict[str, Any] = {
         "method": "post",
@@ -60,6 +63,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: ConsumerVerificationRequest,
+    accept_language: str | Unset = UNSET,
 ) -> Response[ConsumerVerification]:
     """A consumer's check of a pack's code (no account): what the brand published and the code's state
 
@@ -71,9 +75,12 @@ def sync_detailed(
     consumer checks). Each check is recorded for the brand (billed to the brand by channel under its
     Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is
     true once the code was checked from two or more other networks in 30 days. Limited per network (429
-    with Retry-After). Off everywhere: 404 as an unknown path.
+    with Retry-After). Off everywhere: 404 as an unknown path. Language: message is in Kiswahili when
+    the first tag of Accept-Language is sw (sw, sw-KE, any case), else in English; Content-Language says
+    which. Only message changes with the language. The Kiswahili is a draft under review (sandbox).
 
     Args:
+        accept_language (str | Unset):  Example: sw.
         body (ConsumerVerificationRequest):
 
     Raises:
@@ -86,6 +93,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         body=body,
+        accept_language=accept_language,
     )
 
     response = client.get_httpx_client().request(
@@ -99,6 +107,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: ConsumerVerificationRequest,
+    accept_language: str | Unset = UNSET,
 ) -> ConsumerVerification | None:
     """A consumer's check of a pack's code (no account): what the brand published and the code's state
 
@@ -110,9 +119,12 @@ def sync(
     consumer checks). Each check is recorded for the brand (billed to the brand by channel under its
     Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is
     true once the code was checked from two or more other networks in 30 days. Limited per network (429
-    with Retry-After). Off everywhere: 404 as an unknown path.
+    with Retry-After). Off everywhere: 404 as an unknown path. Language: message is in Kiswahili when
+    the first tag of Accept-Language is sw (sw, sw-KE, any case), else in English; Content-Language says
+    which. Only message changes with the language. The Kiswahili is a draft under review (sandbox).
 
     Args:
+        accept_language (str | Unset):  Example: sw.
         body (ConsumerVerificationRequest):
 
     Raises:
@@ -126,6 +138,7 @@ def sync(
     return sync_detailed(
         client=client,
         body=body,
+        accept_language=accept_language,
     ).parsed
 
 
@@ -133,6 +146,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: ConsumerVerificationRequest,
+    accept_language: str | Unset = UNSET,
 ) -> Response[ConsumerVerification]:
     """A consumer's check of a pack's code (no account): what the brand published and the code's state
 
@@ -144,9 +158,12 @@ async def asyncio_detailed(
     consumer checks). Each check is recorded for the brand (billed to the brand by channel under its
     Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is
     true once the code was checked from two or more other networks in 30 days. Limited per network (429
-    with Retry-After). Off everywhere: 404 as an unknown path.
+    with Retry-After). Off everywhere: 404 as an unknown path. Language: message is in Kiswahili when
+    the first tag of Accept-Language is sw (sw, sw-KE, any case), else in English; Content-Language says
+    which. Only message changes with the language. The Kiswahili is a draft under review (sandbox).
 
     Args:
+        accept_language (str | Unset):  Example: sw.
         body (ConsumerVerificationRequest):
 
     Raises:
@@ -159,6 +176,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         body=body,
+        accept_language=accept_language,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -170,6 +188,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: ConsumerVerificationRequest,
+    accept_language: str | Unset = UNSET,
 ) -> ConsumerVerification | None:
     """A consumer's check of a pack's code (no account): what the brand published and the code's state
 
@@ -181,9 +200,12 @@ async def asyncio(
     consumer checks). Each check is recorded for the brand (billed to the brand by channel under its
     Authenticity terms) with a keyed hash of the caller's network, never the address; repeat_warning is
     true once the code was checked from two or more other networks in 30 days. Limited per network (429
-    with Retry-After). Off everywhere: 404 as an unknown path.
+    with Retry-After). Off everywhere: 404 as an unknown path. Language: message is in Kiswahili when
+    the first tag of Accept-Language is sw (sw, sw-KE, any case), else in English; Content-Language says
+    which. Only message changes with the language. The Kiswahili is a draft under review (sandbox).
 
     Args:
+        accept_language (str | Unset):  Example: sw.
         body (ConsumerVerificationRequest):
 
     Raises:
@@ -198,5 +220,6 @@ async def asyncio(
         await asyncio_detailed(
             client=client,
             body=body,
+            accept_language=accept_language,
         )
     ).parsed

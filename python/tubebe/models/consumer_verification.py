@@ -16,6 +16,18 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from typing_extensions import Self
 
+from ..models.consumer_verification_secure_code_type_1 import (
+    ConsumerVerificationSecureCodeType1,
+    check_consumer_verification_secure_code_type_1,
+)
+from ..models.consumer_verification_secure_code_type_2_type_1 import (
+    ConsumerVerificationSecureCodeType2Type1,
+    check_consumer_verification_secure_code_type_2_type_1,
+)
+from ..models.consumer_verification_secure_code_type_3_type_1 import (
+    ConsumerVerificationSecureCodeType3Type1,
+    check_consumer_verification_secure_code_type_3_type_1,
+)
 from ..models.consumer_verification_status import (
     ConsumerVerificationStatus,
     check_consumer_verification_status,
@@ -55,10 +67,27 @@ class ConsumerVerification:
     previous_checks: int
     repeat_warning: bool
     message: str
-    """ Plain-language answer for the consumer (never says genuine). """
+    """ Plain-language answer for the consumer (never says genuine). On POST /public/verifications, in Kiswahili
+    when Accept-Language asks for sw (Content-Language says which), else English. """
     checked_at: datetime.datetime
     policy_version: str
     """ The trust rule set that produced the verdict. """
+    secure_code_available: bool
+    """ The pack carries a hidden code and none was presented, or the one presented did not match: the page offers
+    to check it. False when the brand does not use hidden codes. """
+    secure_code: (
+        ConsumerVerificationSecureCodeType1
+        | ConsumerVerificationSecureCodeType2Type1
+        | ConsumerVerificationSecureCodeType3Type1
+        | None
+    )
+    """ What the hidden code showed, when one was presented (null otherwise). first: issued for this pack and not
+    used before, now recorded as used. used_by_you: this device revealed it earlier. used_at_dispensing: the
+    pharmacy revealed it when it dispensed the pack. already_used: revealed earlier by someone else (suspicious).
+    mismatch: wrong code (suspicious). locked: too many wrong codes. none: the pack has no hidden code. Never says
+    genuine. """
+    secure_code_first_used_on: datetime.date | None
+    """ The date (EAT) of the first reveal, on used_by_you, used_at_dispensing and already_used; null otherwise. """
     brand: None | str | Unset = UNSET
     """ The brand's public (trading) name. """
     product: None | str | Unset = UNSET
@@ -78,6 +107,10 @@ class ConsumerVerification:
     unchanged. """
     report_token_withheld: bool | Unset = UNSET
     """ True in place of report_token on a replayed answer: the token is shown once. """
+    reveal_receipt: str | Unset = UNSET
+    """ Only on a first reveal: keep it on this device and send it with later checks of the same code. Opaque. """
+    reveal_receipt_withheld: bool | Unset = UNSET
+    """ True in place of reveal_receipt on a replayed answer: the receipt is shown once. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -109,6 +142,24 @@ class ConsumerVerification:
         checked_at = self.checked_at.isoformat()
 
         policy_version = self.policy_version
+
+        secure_code_available = self.secure_code_available
+
+        secure_code: None | str
+        if (
+            isinstance(self.secure_code, str)
+            or isinstance(self.secure_code, str)
+            or isinstance(self.secure_code, str)
+        ):
+            secure_code = self.secure_code
+        else:
+            secure_code = self.secure_code
+
+        secure_code_first_used_on: None | str
+        if isinstance(self.secure_code_first_used_on, datetime.date):
+            secure_code_first_used_on = self.secure_code_first_used_on.isoformat()
+        else:
+            secure_code_first_used_on = self.secure_code_first_used_on
 
         brand: None | str | Unset
         if isinstance(self.brand, Unset):
@@ -174,6 +225,10 @@ class ConsumerVerification:
 
         report_token_withheld = self.report_token_withheld
 
+        reveal_receipt = self.reveal_receipt
+
+        reveal_receipt_withheld = self.reveal_receipt_withheld
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -189,6 +244,9 @@ class ConsumerVerification:
                 "message": message,
                 "checked_at": checked_at,
                 "policy_version": policy_version,
+                "secure_code_available": secure_code_available,
+                "secure_code": secure_code,
+                "secure_code_first_used_on": secure_code_first_used_on,
             }
         )
         if brand is not UNSET:
@@ -213,6 +271,10 @@ class ConsumerVerification:
             field_dict["report_token"] = report_token
         if report_token_withheld is not UNSET:
             field_dict["report_token_withheld"] = report_token_withheld
+        if reveal_receipt is not UNSET:
+            field_dict["reveal_receipt"] = reveal_receipt
+        if reveal_receipt_withheld is not UNSET:
+            field_dict["reveal_receipt_withheld"] = reveal_receipt_withheld
 
         return field_dict
 
@@ -256,6 +318,75 @@ class ConsumerVerification:
         checked_at = datetime.datetime.fromisoformat(d.pop("checked_at"))
 
         policy_version = d.pop("policy_version")
+
+        secure_code_available = d.pop("secure_code_available")
+
+        def _parse_secure_code(
+            data: object,
+        ) -> (
+            ConsumerVerificationSecureCodeType1
+            | ConsumerVerificationSecureCodeType2Type1
+            | ConsumerVerificationSecureCodeType3Type1
+            | None
+        ):
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                secure_code_type_1 = check_consumer_verification_secure_code_type_1(
+                    data
+                )
+
+                return secure_code_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                secure_code_type_2_type_1 = (
+                    check_consumer_verification_secure_code_type_2_type_1(data)
+                )
+
+                return secure_code_type_2_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                secure_code_type_3_type_1 = (
+                    check_consumer_verification_secure_code_type_3_type_1(data)
+                )
+
+                return secure_code_type_3_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(
+                ConsumerVerificationSecureCodeType1
+                | ConsumerVerificationSecureCodeType2Type1
+                | ConsumerVerificationSecureCodeType3Type1
+                | None,
+                data,
+            )
+
+        secure_code = _parse_secure_code(d.pop("secure_code"))
+
+        def _parse_secure_code_first_used_on(data: object) -> datetime.date | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                secure_code_first_used_on_type_0 = datetime.date.fromisoformat(data)
+
+                return secure_code_first_used_on_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.date | None, data)
+
+        secure_code_first_used_on = _parse_secure_code_first_used_on(
+            d.pop("secure_code_first_used_on")
+        )
 
         def _parse_brand(data: object) -> None | str | Unset:
             if data is None:
@@ -368,6 +499,10 @@ class ConsumerVerification:
 
         report_token_withheld = d.pop("report_token_withheld", UNSET)
 
+        reveal_receipt = d.pop("reveal_receipt", UNSET)
+
+        reveal_receipt_withheld = d.pop("reveal_receipt_withheld", UNSET)
+
         consumer_verification = cls(
             object_=object_,
             verdict=verdict,
@@ -380,6 +515,9 @@ class ConsumerVerification:
             message=message,
             checked_at=checked_at,
             policy_version=policy_version,
+            secure_code_available=secure_code_available,
+            secure_code=secure_code,
+            secure_code_first_used_on=secure_code_first_used_on,
             brand=brand,
             product=product,
             batch=batch,
@@ -391,6 +529,8 @@ class ConsumerVerification:
             first_checked_at=first_checked_at,
             report_token=report_token,
             report_token_withheld=report_token_withheld,
+            reveal_receipt=reveal_receipt,
+            reveal_receipt_withheld=reveal_receipt_withheld,
         )
 
         consumer_verification.additional_properties = d

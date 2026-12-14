@@ -394,6 +394,15 @@ from .consumer_verification_checks_item_status import (
 from .consumer_verification_recall_type_0 import ConsumerVerificationRecallType0
 from .consumer_verification_request import ConsumerVerificationRequest
 from .consumer_verification_request_channel import ConsumerVerificationRequestChannel
+from .consumer_verification_secure_code_type_1 import (
+    ConsumerVerificationSecureCodeType1,
+)
+from .consumer_verification_secure_code_type_2_type_1 import (
+    ConsumerVerificationSecureCodeType2Type1,
+)
+from .consumer_verification_secure_code_type_3_type_1 import (
+    ConsumerVerificationSecureCodeType3Type1,
+)
 from .consumer_verification_status import ConsumerVerificationStatus
 from .consumer_verification_verdict import ConsumerVerificationVerdict
 from .contact_ref import ContactRef
@@ -2003,6 +2012,9 @@ __all__ = (
     "ConsumerVerificationRecallType0",
     "ConsumerVerificationRequest",
     "ConsumerVerificationRequestChannel",
+    "ConsumerVerificationSecureCodeType1",
+    "ConsumerVerificationSecureCodeType2Type1",
+    "ConsumerVerificationSecureCodeType3Type1",
     "ConsumerVerificationStatus",
     "ConsumerVerificationVerdict",
     "ContactRef",

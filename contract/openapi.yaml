@@ -15654,10 +15654,20 @@ paths:
       x-tubebe-ai: not_available
       x-tubebe-flag: consumer_verify_enabled
       summary: 'A consumer''s check of a pack''s code (no account): what the brand published and the code''s state'
-      description: 'Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand''s notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller; with the outlet''s town, and its name only if it opted in), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller''s network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path.'
+      description: 'Public and unauthenticated. The code is the scanned QR (a GS1 Digital Link or an element string with a serial). The answer never says genuine: a copied code reads as issued. Status issued, expired, recalled (with the brand''s notice; it decides before dispensed), dispensed (a pharmacy dispensed the pack: expected if a pharmacy or clinic gave it to the caller; with the outlet''s town, and its name only if it opted in), not_active, or unknown (not issued through Tubebe, or its brand does not offer consumer checks). Each check is recorded for the brand (billed to the brand by channel under its Authenticity terms) with a keyed hash of the caller''s network, never the address; repeat_warning is true once the code was checked from two or more other networks in 30 days. Limited per network (429 with Retry-After). Off everywhere: 404 as an unknown path. Language: message is in Kiswahili when the first tag of Accept-Language is sw (sw, sw-KE, any case), else in English; Content-Language says which. Only message changes with the language. The Kiswahili is a draft under review (sandbox).'
       tags:
         - Authenticity
       security: []
+      parameters:
+        - name: Accept-Language
+          in: header
+          x-tubebe-class: C1
+          required: false
+          description: 'The reader''s language. Only the first tag is read: sw (any region) answers message in Kiswahili; anything else, or none, in English. Also counted, without the code or the caller, in the hourly check counts.'
+          schema:
+            type: string
+            maxLength: 256
+            example: sw
       requestBody:
         required: true
         content:
@@ -15672,6 +15682,17 @@ paths:
               $ref: '#/components/headers/CorrelationId'
             Tubebe-Version:
               $ref: '#/components/headers/TubebeVersion'
+            Content-Language:
+              description: The language of message, en or sw (from Accept-Language).
+              schema:
+                type: string
+                enum:
+                  - en
+                  - sw
+            Vary:
+              description: Accept-Language, because message depends on it. The answer is never cached (Cache-Control no-store).
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -44304,6 +44325,16 @@ components:
             - qr
             - web
           description: qr (scanned, the default) or web (typed on the page).
+        secure_code:
+          x-tubebe-class: secret
+          type: string
+          maxLength: 32
+          description: 'Optional: the hidden code from under the scratch panel or inside the pack (XXXXX-XXXXX; spaces, hyphens and look-alike letters are ignored). Revealing it records it as used. At most 5 a minute and 5 wrong codes a day from one network (429).'
+        reveal_receipt:
+          x-tubebe-class: secret
+          type: string
+          maxLength: 64
+          description: 'Optional: the receipt this device was given at its own first reveal of this code, so a later check answers used_by_you instead of already_used.'
     ConsumerVerification:
       type: object
       required:
@@ -44318,6 +44349,9 @@ components:
         - message
         - checked_at
         - policy_version
+        - secure_code_available
+        - secure_code
+        - secure_code_first_used_on
       properties:
         object:
           x-tubebe-class: C0
@@ -44447,7 +44481,7 @@ components:
         message:
           x-tubebe-class: C1
           type: string
-          description: Plain-language answer for the consumer (never says genuine).
+          description: Plain-language answer for the consumer (never says genuine). On POST /public/verifications, in Kiswahili when Accept-Language asks for sw (Content-Language says which), else English.
         checked_at:
           x-tubebe-class: C1
           type: string
@@ -44466,6 +44500,42 @@ components:
           type: boolean
           readOnly: true
           description: 'True in place of report_token on a replayed answer: the token is shown once.'
+        secure_code_available:
+          x-tubebe-class: C1
+          type: boolean
+          description: 'The pack carries a hidden code and none was presented, or the one presented did not match: the page offers to check it. False when the brand does not use hidden codes.'
+        secure_code:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          enum:
+            - first
+            - used_by_you
+            - used_at_dispensing
+            - already_used
+            - mismatch
+            - locked
+            - none
+            - null
+          description: 'What the hidden code showed, when one was presented (null otherwise). first: issued for this pack and not used before, now recorded as used. used_by_you: this device revealed it earlier. used_at_dispensing: the pharmacy revealed it when it dispensed the pack. already_used: revealed earlier by someone else (suspicious). mismatch: wrong code (suspicious). locked: too many wrong codes. none: the pack has no hidden code. Never says genuine.'
+        secure_code_first_used_on:
+          x-tubebe-class: C1
+          type:
+            - string
+            - 'null'
+          format: date
+          description: The date (EAT) of the first reveal, on used_by_you, used_at_dispensing and already_used; null otherwise.
+        reveal_receipt:
+          x-tubebe-class: secret
+          type: string
+          maxLength: 64
+          description: 'Only on a first reveal: keep it on this device and send it with later checks of the same code. Opaque.'
+        reveal_receipt_withheld:
+          x-tubebe-class: C0
+          type: boolean
+          readOnly: true
+          description: 'True in place of reveal_receipt on a replayed answer: the receipt is shown once.'
     FunnelEvent:
       type: object
       additionalProperties: false
