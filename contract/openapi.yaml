@@ -38955,6 +38955,7 @@ components:
         - dispatch
         - driver
         - viewer
+        - regulator_reader
     Roles:
       type: array
       minItems: 1
@@ -39136,6 +39137,7 @@ components:
             - user_terms
             - acceptable_use
             - privacy_notice
+            - regulator_user_terms
         version:
           x-tubebe-class: C0
           type: string
@@ -39202,6 +39204,7 @@ components:
             - user_terms
             - acceptable_use
             - privacy_notice
+            - regulator_user_terms
         version:
           x-tubebe-class: C1
           type: string

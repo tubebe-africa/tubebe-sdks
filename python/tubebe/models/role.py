@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 from typing import Literal, cast
 
-Role = Literal["admin", "dispatch", "driver", "finance", "orders", "viewer"]
+Role = Literal[
+    "admin", "dispatch", "driver", "finance", "orders", "regulator_reader", "viewer"
+]
 
 ROLE_VALUES: set[Role] = {
     "admin",
@@ -10,6 +12,7 @@ ROLE_VALUES: set[Role] = {
     "driver",
     "finance",
     "orders",
+    "regulator_reader",
     "viewer",
 }
 

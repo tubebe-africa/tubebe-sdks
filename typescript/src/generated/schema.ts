@@ -12136,7 +12136,7 @@ export interface components {
          * @description A role in the organisation (the set may be extended): admin (everything, plus people and settings; webhooks and usage are the administrator's only), orders (orders and the catalogue, and inventory), finance (invoices, payments, approvals; reads orders and shipments), dispatch (shipments and deliveries; reads orders, products and inventory), driver (deliveries: read them and record proof of delivery, for the shipments assigned to them; GET /people/drivers), viewer (read only). What a person may do is their roles within what the organisation's contract entitles.
          * @enum {string}
          */
-        Role: "admin" | "orders" | "finance" | "dispatch" | "driver" | "viewer";
+        Role: "admin" | "orders" | "finance" | "dispatch" | "driver" | "viewer" | "regulator_reader";
         Roles: components["schemas"]["Role"][];
         /** @description A person in your organisation (a Tubebe ID account) with their roles. */
         Member: {
@@ -12201,7 +12201,7 @@ export interface components {
         };
         TermsDocument: {
             /** @enum {string} */
-            document: "user_terms" | "acceptable_use" | "privacy_notice";
+            document: "user_terms" | "acceptable_use" | "privacy_notice" | "regulator_user_terms";
             version: string;
             title: string;
             /**
@@ -12228,7 +12228,7 @@ export interface components {
         TermsAcceptanceMethod: "checkbox+button" | "api";
         TermsAcceptanceInput: {
             /** @enum {string} */
-            document: "user_terms" | "acceptable_use" | "privacy_notice";
+            document: "user_terms" | "acceptable_use" | "privacy_notice" | "regulator_user_terms";
             /** @description The document's current version. */
             version: string;
             /** @description Optional. The SHA-256 of the text shown; refused (not_current) when it is not the current text's. */

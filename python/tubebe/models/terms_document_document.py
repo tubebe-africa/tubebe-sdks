@@ -2,11 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 from typing import Literal, cast
 
-TermsDocumentDocument = Literal["acceptable_use", "privacy_notice", "user_terms"]
+TermsDocumentDocument = Literal[
+    "acceptable_use", "privacy_notice", "regulator_user_terms", "user_terms"
+]
 
 TERMS_DOCUMENT_DOCUMENT_VALUES: set[TermsDocumentDocument] = {
     "acceptable_use",
     "privacy_notice",
+    "regulator_user_terms",
     "user_terms",
 }
 
