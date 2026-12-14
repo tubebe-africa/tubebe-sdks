@@ -72,6 +72,12 @@ class ConsumerVerification:
     """ The outlet's trading name, only when it chose to be named. """
     recall: ConsumerVerificationRecallType0 | None | Unset = UNSET
     first_checked_at: datetime.datetime | None | Unset = UNSET
+    report_token: str | Unset = UNSET
+    """ Present only on a suspicious, invalid or do_not_use answer of a brand that accepts consumer reports (sandbox
+    only for now): lets the consumer report the product to the brand within 24 hours. Opaque; pass it back
+    unchanged. """
+    report_token_withheld: bool | Unset = UNSET
+    """ True in place of report_token on a replayed answer: the token is shown once. """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -164,6 +170,10 @@ class ConsumerVerification:
         else:
             first_checked_at = self.first_checked_at
 
+        report_token = self.report_token
+
+        report_token_withheld = self.report_token_withheld
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -199,6 +209,10 @@ class ConsumerVerification:
             field_dict["recall"] = recall
         if first_checked_at is not UNSET:
             field_dict["first_checked_at"] = first_checked_at
+        if report_token is not UNSET:
+            field_dict["report_token"] = report_token
+        if report_token_withheld is not UNSET:
+            field_dict["report_token_withheld"] = report_token_withheld
 
         return field_dict
 
@@ -350,6 +364,10 @@ class ConsumerVerification:
 
         first_checked_at = _parse_first_checked_at(d.pop("first_checked_at", UNSET))
 
+        report_token = d.pop("report_token", UNSET)
+
+        report_token_withheld = d.pop("report_token_withheld", UNSET)
+
         consumer_verification = cls(
             object_=object_,
             verdict=verdict,
@@ -371,6 +389,8 @@ class ConsumerVerification:
             dispensed_by=dispensed_by,
             recall=recall,
             first_checked_at=first_checked_at,
+            report_token=report_token,
+            report_token_withheld=report_token_withheld,
         )
 
         consumer_verification.additional_properties = d

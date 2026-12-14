@@ -44453,6 +44453,16 @@ components:
           x-tubebe-class: C1
           type: string
           description: The trust rule set that produced the verdict.
+        report_token:
+          x-tubebe-class: secret
+          type: string
+          maxLength: 1024
+          description: 'Present only on a suspicious, invalid or do_not_use answer of a brand that accepts consumer reports (sandbox only for now): lets the consumer report the product to the brand within 24 hours. Opaque; pass it back unchanged.'
+        report_token_withheld:
+          x-tubebe-class: C0
+          type: boolean
+          readOnly: true
+          description: 'True in place of report_token on a replayed answer: the token is shown once.'
     FunnelEvent:
       type: object
       additionalProperties: false

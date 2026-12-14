@@ -13984,6 +13984,10 @@ export interface components {
             checked_at: string;
             /** @description The trust rule set that produced the verdict. */
             policy_version: string;
+            /** @description Present only on a suspicious, invalid or do_not_use answer of a brand that accepts consumer reports (sandbox only for now): lets the consumer report the product to the brand within 24 hours. Opaque; pass it back unchanged. */
+            report_token?: string;
+            /** @description True in place of report_token on a replayed answer: the token is shown once. */
+            readonly report_token_withheld?: boolean;
         };
         /** @description One step of a public form, counted into a daily aggregate (form, event, step, track, device class, UTC day). No identifier of any kind is accepted or stored: no reference, session, cookie, IP address or user agent. */
         FunnelEvent: {
