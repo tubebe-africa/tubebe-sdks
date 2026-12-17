@@ -11538,8 +11538,8 @@ export interface components {
             expiry?: string | null;
             /**
              * Format: uri
-             * @description GS1 Digital Link URI on id.tubebe.africa, for the label QR code.
-             * @example https://id.tubebe.africa/01/09521207311504/10/PC12365/21/7Q2M9X4KD1RT?17=271231
+             * @description GS1 Digital Link URI on verify.tubebe.africa, for the label QR code.
+             * @example https://verify.tubebe.africa/01/09521207311504/10/PC12365/21/7Q2M9X4KD1RT?17=271231
              */
             digital_link: string;
             /** Format: date-time */

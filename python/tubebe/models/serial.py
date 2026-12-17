@@ -31,7 +31,7 @@ class Serial:
     """ A GS1 AI (10) or (21) value: 1 to 20 characters of GS1 AI encodable character set 82. """
     state: SerialState
     digital_link: str
-    """ GS1 Digital Link URI on id.tubebe.africa, for the label QR code. """
+    """ GS1 Digital Link URI on verify.tubebe.africa, for the label QR code. """
     batch: None | str | Unset = UNSET
     expiry: datetime.date | None | Unset = UNSET
     commissioned_at: datetime.datetime | None | Unset = UNSET

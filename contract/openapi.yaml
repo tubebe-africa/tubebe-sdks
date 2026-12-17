@@ -37163,9 +37163,9 @@ components:
           x-tubebe-class: C2
           type: string
           format: uri
-          description: GS1 Digital Link URI on id.tubebe.africa, for the label QR code.
+          description: GS1 Digital Link URI on verify.tubebe.africa, for the label QR code.
           examples:
-            - https://id.tubebe.africa/01/09521207311504/10/PC12365/21/7Q2M9X4KD1RT?17=271231
+            - https://verify.tubebe.africa/01/09521207311504/10/PC12365/21/7Q2M9X4KD1RT?17=271231
         commissioned_at:
           x-tubebe-class: C2
           type:
