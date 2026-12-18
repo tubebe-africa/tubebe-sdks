@@ -19,8 +19,8 @@ You need Python 3.11 or later.
 pip install tubebe
 ```
 
-Until the first release is on PyPI, install it from source as below. It is typed
-(`py.typed`), so mypy and pyright check your calls against the contract.
+It is typed (`py.typed`), so mypy and pyright check your calls against the contract. To
+install it from source instead:
 
 ### From source
 

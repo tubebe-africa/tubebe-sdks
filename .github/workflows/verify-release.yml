@@ -63,9 +63,10 @@ jobs:
       - name: Dependency licences, release rules (tools/licences.py --release)
         run: |
           (cd typescript && npm ci --no-audit --no-fund --loglevel=error)
+          (cd connect && npm ci --no-audit --no-fund --loglevel=error)
           python3 -m venv "$RUNNER_TEMP/runtime"
-          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python
-          python3 tools/licences.py check --release --python "$RUNNER_TEMP/runtime/bin/python"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python ./connect-python
+          python3 tools/licences.py check --release --only verify --python "$RUNNER_TEMP/runtime/bin/python"
       - name: The module builds, vets and passes its tests
         working-directory: verify
         run: |

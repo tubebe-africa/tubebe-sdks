@@ -14,7 +14,7 @@ from ._transport import ClientCredentials, RetryPolicy, StaticToken, TokenSource
 from .client import AuthenticatedClient
 from .exceptions import TubebeError
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 Environment = Literal["sandbox", "production"]
 

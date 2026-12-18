@@ -8,7 +8,7 @@ import { ApiError, TubebeError } from "./errors.ts";
 import type { components, paths } from "./generated/schema.ts";
 import { DEFAULT_RETRY, type RetryOptions, type TokenSource, createTransport } from "./transport.ts";
 
-export const SDK_VERSION = "0.2.0";
+export const SDK_VERSION = "0.3.0";
 
 export type Environment = "sandbox" | "production";
 

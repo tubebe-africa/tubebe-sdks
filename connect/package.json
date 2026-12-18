@@ -1,0 +1,71 @@
+{
+  "name": "@tubebe/connect",
+  "version": "0.3.0",
+  "description": "The Tubebe connector SDK: the published adapter contract, the mapping engine (tubebe.mapping/1) with its fixture runner, the sync runner, idempotency keys, the durable store interface and the tubebe-connect scaffold. Builds on @tubebe/sdk.",
+  "keywords": [
+    "tubebe",
+    "connector",
+    "erp",
+    "integration",
+    "mapping",
+    "edi",
+    "sdk"
+  ],
+  "homepage": "https://developers.tubebe.africa/build-a-connector",
+  "bugs": {
+    "url": "https://developers.tubebe.africa/help",
+    "email": "support@tubebe.africa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tubebe-africa/tubebe-sdks.git",
+    "directory": "connect"
+  },
+  "author": "Tubebe Developers <support@tubebe.africa> (https://developers.tubebe.africa)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "tubebe-connect": "./dist/cli.js"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "engines": {
+    "node": ">=24.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node --test \"test/*.test.ts\"",
+    "tubebe-connect": "node src/cli.ts"
+  },
+  "peerDependencies": {
+    "@tubebe/sdk": "^0.3.0"
+  },
+  "devDependencies": {
+    "@tubebe/sdk": "file:../typescript",
+    "@types/node": "24.19.0",
+    "typescript": "5.9.3"
+  }
+}

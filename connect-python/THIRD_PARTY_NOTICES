@@ -1,0 +1,3 @@
+THIRD-PARTY NOTICES: tubebe-connect (Python)
+
+This package has no third-party runtime dependency. The optional extra "api" installs the tubebe SDK (Apache-2.0, Tubebe), which carries its own notices.

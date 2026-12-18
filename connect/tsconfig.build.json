@@ -1,0 +1,14 @@
+{
+  // The published build (npm run build, run by npm pack): JavaScript and type declarations in dist/. Relative imports
+  // keep their .ts extension in the source and become .js here (rewriteRelativeImportExtensions).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "sourceMap": true,
+    "inlineSources": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}

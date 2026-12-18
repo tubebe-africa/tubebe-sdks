@@ -19,8 +19,8 @@ You need Node.js 20.3 or later (22.18 or later to run the TypeScript examples di
 npm install @tubebe/sdk
 ```
 
-Until the first release is on npm, install it from source as below. The package
-is ESM only and ships its own type declarations.
+The package is ESM only and ships its own type declarations. To build it from source
+instead:
 
 ### From source
 
@@ -28,9 +28,9 @@ is ESM only and ships its own type declarations.
 git clone https://github.com/tubebe-africa/tubebe-sdks.git
 cd tubebe-sdks/typescript
 npm ci
-npm pack                      # builds dist/ and writes tubebe-sdk-0.2.0.tgz
+npm pack                      # builds dist/ and writes tubebe-sdk-0.3.0.tgz
 cd /path/to/your/app
-npm install /path/to/tubebe-sdks/typescript/tubebe-sdk-0.2.0.tgz
+npm install /path/to/tubebe-sdks/typescript/tubebe-sdk-0.3.0.tgz
 ```
 
 ## Quickstart: your first call in under 5 minutes

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tubebe-connect"
+version = "0.3.0"
+description = "The Tubebe connector SDK for Python: the adapter contract, the tubebe.mapping/1 engine and fixture runner, the sync runner and the tubebe-connect command. Builds on the tubebe SDK."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
+requires-python = ">=3.11"
+authors = [{ name = "Tubebe Developers", email = "support@tubebe.africa" }]
+keywords = ["tubebe", "connector", "erp", "integration", "mapping", "edi", "sdk"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Office/Business",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# The gateway (Gateway, Runner against Tubebe) calls the API through the tubebe SDK; the mapping engine, the fixture
+# runner, the manifest check and the command line need nothing beyond the standard library.
+api = ["tubebe>=0.3,<0.4"]
+
+[project.scripts]
+tubebe-connect = "tubebe_connect.cli:main"
+
+[project.urls]
+Homepage = "https://developers.tubebe.africa/build-a-connector"
+Documentation = "https://developers.tubebe.africa/build-a-connector"
+Changelog = "https://github.com/tubebe-africa/tubebe-sdks/blob/main/connect-python/CHANGELOG.md"
+Source = "https://github.com/tubebe-africa/tubebe-sdks/tree/main/connect-python"
+Issues = "https://developers.tubebe.africa/help"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tubebe_connect"]
+
+[tool.hatch.build.targets.sdist]
+include = ["tubebe_connect", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]

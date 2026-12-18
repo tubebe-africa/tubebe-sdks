@@ -7,11 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 (`info.version` of the API contract): `MAJOR.MINOR` is the contract's, and the patch number is the SDK's own.
 Each release names the contract version it was generated from.
 
-No version has been published to PyPI yet. 0.2.0 is the first planned public release.
+0.3.0 is the first version released to PyPI. 0.2.0 was prepared and checked, but never released.
 
 ## [Unreleased]
 
-Generated from API contract 0.2.0.
+## [0.3.0] - 2026-12-16
+
+Generated from API contract 0.3.0, the first public release. It covers every public operation and event type of the
+contract as published on the developer portal (415 operations).
 
 ### Added
 

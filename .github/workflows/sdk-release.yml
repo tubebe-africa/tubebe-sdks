@@ -3,27 +3,40 @@ name: sdk-release
 # THE PUBLIC SDK REPOSITORY'S RELEASE WORKFLOW. Maintained in the Tubebe platform repository as
 # sdk/release/repo/.github/workflows/sdk-release.yml and copied here by its sdk-sync workflow: change it there.
 #
-# Publishes one SDK when its release tag is pushed:
-#   sdk-ts-v<version>   @tubebe/sdk to npm, with npm provenance
-#   sdk-py-v<version>   tubebe to PyPI, with PyPI trusted publishing (OIDC) and PEP 740 attestations
-# Each release also gets a CycloneDX SBOM, Sigstore signatures (cosign, keyless) of every artefact, SHA-256 sums and a
-# GitHub release holding all of them.
+# Publishes one package when its release tag is pushed (pushing the tag IS the publication, once the locks below are
+# open):
+#   sdk-ts-v<version>           @tubebe/sdk (typescript/) to npm
+#   sdk-py-v<version>           tubebe (python/) to PyPI
+#   sdk-connect-ts-v<version>   @tubebe/connect (connect/) to npm
+#   sdk-connect-py-v<version>   tubebe-connect (connect-python/) to PyPI
+# npm and PyPI accept only this workflow file (sdk-release.yml), in the environment `sdk-release` for the API SDKs and
+# `sdk-release-connect` for the connector SDKs (PyPI holds one pending publisher per repository, workflow and
+# environment), through trusted publishing (OIDC, `id-token: write`): npm records provenance, PyPI PEP 740 attestations. No registry token exists:
+# none is stored here and none is read (tools/release_check.py workflow fails on any secret). Each release also gets a
+# CycloneDX SBOM, Sigstore signatures (cosign, keyless) of every artefact, SHA-256 sums and a GitHub release.
 #
-# SWITCHED OFF until the founder enables it. Three locks, all the founder's:
+# SWITCHED OFF until the founder enables it. The locks, all the founder's:
 #   1. The repository variable SDK_PUBLISH_ENABLED (in this repository) must be 'true'. Otherwise every job is skipped.
-#   2. The publish jobs run in the environment `sdk-release`, which the founder creates with required reviewers: each
-#      publish waits for an approval.
-#   3. npm and PyPI accept only this workflow in that environment (trusted publishers, set up on each registry under
-#      Tubebe's accounts). No registry token is stored in this repository.
-# The package metadata also refuses: package.json keeps "private": true and pyproject.toml keeps the classifier
-# "Private :: Do Not Upload" until the founder-approved release PR removes them, and tools/release_check.py stops the
-# run while either is there, while the licence is the placeholder, or while the tag does not name the version. The
-# check job also refuses a dependency licence counsel has not approved, a source file without its licence header, a
-# blank left in the repository files, and any secret in the tagged tree.
+#   2. The publish jobs run in the environment `sdk-release` (sdk-ts-v, sdk-py-v) or `sdk-release-connect`
+#      (sdk-connect-ts-v, sdk-connect-py-v), which the founder creates with required reviewers: each publish waits for
+#      an approval.
+#   3. npm and PyPI trust only this workflow in that environment (the trusted publishers on each registry, under
+#      Tubebe's accounts).
+# tools/release_check.py stops the run while a package is still marked private, while the tag does not name the
+# version, or while the changelog has no dated section for it. The check job also refuses a dependency licence that is
+# neither allowed nor decided, a source file without its licence header, a blank left in the repository files, and any
+# secret in the tagged tree.
+#
+# A package's FIRST version on npm: npm lets a trusted publisher be added only to a package that already exists. The
+# publish job therefore stops, publishing nothing, when the package is not on npm yet, and says so. The founder then
+# publishes that first version by hand from the run's signed artefact (the exact bytes this run built and checked),
+# adds the trusted publisher, and re-runs the failed job: it finds the same bytes already on npm, publishes nothing,
+# and goes on to the GitHub release. Every later version is published here. PyPI needs no such step: its pending
+# trusted publisher creates the project on the first publish. (TUBEBE-SDKS-SETTINGS.md, section 5.)
 
 on:
   push:
-    tags: ['sdk-ts-v*', 'sdk-py-v*']
+    tags: ['sdk-ts-v*', 'sdk-py-v*', 'sdk-connect-ts-v*', 'sdk-connect-py-v*']
 
 permissions: {}
 
@@ -41,6 +54,11 @@ jobs:
       contents: read
     outputs:
       sdk: ${{ steps.which.outputs.sdk }}
+      registry: ${{ steps.which.outputs.registry }}
+      dir: ${{ steps.which.outputs.dir }}
+      package: ${{ steps.which.outputs.package }}
+      file: ${{ steps.which.outputs.file }}
+      url: ${{ steps.which.outputs.url }}
       version: ${{ steps.which.outputs.version }}
     steps:
       - uses: actions/checkout@v7
@@ -53,19 +71,25 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Which SDK
+      - name: Which package
         id: which
         run: |
           case "$GITHUB_REF_NAME" in
-            sdk-ts-v*) echo "sdk=ts" >> "$GITHUB_OUTPUT"; echo "version=${GITHUB_REF_NAME#sdk-ts-v}" >> "$GITHUB_OUTPUT" ;;
-            sdk-py-v*) echo "sdk=py" >> "$GITHUB_OUTPUT"; echo "version=${GITHUB_REF_NAME#sdk-py-v}" >> "$GITHUB_OUTPUT" ;;
+            sdk-ts-v*)         sdk=ts;  registry=npm;  dir=typescript;     package=@tubebe/sdk;     file=tubebe-sdk;     url=https://www.npmjs.com/package/@tubebe/sdk ;;
+            sdk-py-v*)         sdk=py;  registry=pypi; dir=python;         package=tubebe;          file=tubebe;         url=https://pypi.org/project/tubebe/ ;;
+            sdk-connect-ts-v*) sdk=cts; registry=npm;  dir=connect;        package=@tubebe/connect; file=tubebe-connect; url=https://www.npmjs.com/package/@tubebe/connect ;;
+            sdk-connect-py-v*) sdk=cpy; registry=pypi; dir=connect-python; package=tubebe-connect;  file=tubebe-connect; url=https://pypi.org/project/tubebe-connect/ ;;
             *) echo "::error::not a release tag: $GITHUB_REF_NAME"; exit 1 ;;
           esac
+          version="${GITHUB_REF_NAME##*-v}"
+          { echo "sdk=$sdk"; echo "registry=$registry"; echo "dir=$dir"; echo "package=$package"; echo "file=$file"
+            echo "url=$url"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
+          echo "Releasing $package $version from $dir/ to $registry."
       - name: The tagged commit is on main
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
             echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on main: tag the merge commit of the release PR."; exit 1; }
-      - name: Tag, version, contract, changelog, licence and private markers (sdk/release_check.py)
+      - name: Tag, version, contract, changelog, licence and private markers (tools/release_check.py)
         run: python3 tools/release_check.py release --tag "$GITHUB_REF_NAME"
       - name: Licence headers (tools/headers.py)
         run: python3 tools/headers.py check
@@ -74,26 +98,33 @@ jobs:
           if grep -nP '\[[A-Z][A-Z ]{4,}[A-Z](,[^]\n]*)?\](?!\()' README.md NOTICE CONTRIBUTING.md SECURITY.md; then
             echo "::error::Fill the blanks above before releasing (counsel's CONTRIBUTING text)."; exit 1
           fi
-      - name: Dependency licences, release rules (tools/licences.py --release)
+      - name: Dependency licences, release rules for this package (tools/licences.py --release --only)
+        env:
+          SDK: ${{ steps.which.outputs.sdk }}
         run: |
           (cd typescript && npm ci --no-audit --no-fund --loglevel=error)
+          (cd connect && npm ci --no-audit --no-fund --loglevel=error)
           python3 -m venv "$RUNNER_TEMP/runtime"
-          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python
-          python3 tools/licences.py check --release --python "$RUNNER_TEMP/runtime/bin/python"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python ./connect-python
+          python3 tools/licences.py check --release --only "$SDK" --python "$RUNNER_TEMP/runtime/bin/python"
       - name: Secret scan of the tagged tree and its history (gitleaks)
         run: |
           docker run --rm -v "$PWD:/repo" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
             zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner --exit-code 1
 
   typescript-build:
-    name: "@tubebe/sdk: pack, check, SBOM, sign"
+    name: "npm package: pack, check, SBOM, sign"
     needs: check
-    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.sdk == 'ts'
+    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.registry == 'npm'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       id-token: write   # cosign keyless signing (Sigstore)
+    env:
+      DIR: ${{ needs.check.outputs.dir }}
+      FILE: ${{ needs.check.outputs.file }}
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -105,17 +136,24 @@ jobs:
         with:
           python-version: "3.13"
       - uses: sigstore/cosign-installer@v4.1.3
-      - name: Pack
+      - name: "@tubebe/sdk first (@tubebe/connect builds against it, its peer dependency)"
+        if: needs.check.outputs.sdk == 'cts'
         working-directory: typescript
         run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          npm run --silent build
+      - name: Pack
+        run: |
+          cd "$DIR"
           npm ci --no-audit --no-fund --loglevel=error
           mkdir -p ../dist/release
           npm pack --json --pack-destination ../dist/release > ../dist/npm-pack.json
       - name: Package contents (release rules)
         run: python3 tools/release_check.py npm-pack --release dist/npm-pack.json
       - name: SBOM (CycloneDX, runtime dependencies)
-        working-directory: typescript
-        run: npm sbom --sbom-format cyclonedx --omit dev > "../dist/release/tubebe-sdk-${{ needs.check.outputs.version }}.cdx.json"
+        run: |
+          cd "$DIR"
+          npm sbom --sbom-format cyclonedx --omit dev > "../dist/release/$FILE-$VERSION.cdx.json"
       - name: Sign (Sigstore bundles) and sum
         working-directory: dist/release
         run: |
@@ -124,23 +162,23 @@ jobs:
           cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
-          name: sdk-release-typescript
+          name: sdk-release-npm
           path: dist/release
           if-no-files-found: error
           retention-days: 90
 
   typescript-publish:
-    name: "@tubebe/sdk: publish to npm (approval in sdk-release)"
+    name: "npm package: publish (trusted publishing; approval in sdk-release)"
     needs: [check, typescript-build]
-    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.sdk == 'ts'
+    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.registry == 'npm'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
-      name: sdk-release
-      url: https://www.npmjs.com/package/@tubebe/sdk
+      name: ${{ (needs.check.outputs.sdk == 'cts' || needs.check.outputs.sdk == 'cpy') && 'sdk-release-connect' || 'sdk-release' }}
+      url: ${{ needs.check.outputs.url }}
     permissions:
       contents: read
-      id-token: write   # npm trusted publishing and provenance
+      id-token: write   # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/setup-node@v7
         with:
@@ -148,7 +186,7 @@ jobs:
       - uses: sigstore/cosign-installer@v4.1.3
       - uses: actions/download-artifact@v8
         with:
-          name: sdk-release-typescript
+          name: sdk-release-npm
           path: release
       - name: Verify the signatures of what was built
         working-directory: release
@@ -164,41 +202,53 @@ jobs:
           v=$(npm --version)
           if [ "$(printf '%s\n' 11.5.1 "$v" | sort -V | head -1)" != 11.5.1 ]; then npm install -g npm@11.21.2; fi
           npm --version
-      - name: Publish
+      - name: Publish (trusted publishing; no token)
         working-directory: release
         env:
+          PACKAGE: ${{ needs.check.outputs.package }}
+          VERSION: ${{ needs.check.outputs.version }}
           PRIVATE_REPO: ${{ github.event.repository.private }}
-          ALLOW_NO_PROVENANCE: ${{ vars.SDK_NPM_ALLOW_NO_PROVENANCE }}
-          # Empty unless the founder stored a one-time bootstrap token in the sdk-release environment (first publish
-          # only, when npm cannot yet trust this workflow: docs/developers/sdk-release.md). Normally unset: npm
-          # exchanges this job's OIDC token instead.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+          ENVIRONMENT: ${{ (needs.check.outputs.sdk == 'cts' || needs.check.outputs.sdk == 'cpy') && 'sdk-release-connect' || 'sdk-release' }}
         run: |
-          provenance=--provenance
-          if [ "$PRIVATE_REPO" = true ]; then
-            # npm records provenance only for packages built in a public repository.
-            if [ "$ALLOW_NO_PROVENANCE" != true ]; then
-              echo "::error::npm provenance needs a public source repository. Publish from the public SDK repository, or set SDK_NPM_ALLOW_NO_PROVENANCE=true to publish without it (docs/developers/sdk-release.md)."
-              exit 1
+          set -euo pipefail
+          tgz=$(ls ./*.tgz)
+          integrity="sha512-$(openssl dgst -sha512 -binary "$tgz" | base64 -w0)"
+          # Already on npm? Then it must be these exact bytes (the founder's first publish by hand, from this run's
+          # signed artefact); nothing more is published.
+          if published=$(npm view "$PACKAGE@$VERSION" dist.integrity 2>/dev/null) && [ -n "$published" ]; then
+            if [ "$published" = "$integrity" ]; then
+              echo "$PACKAGE $VERSION is already on npm with the bytes this run built and signed: nothing to publish."
+              exit 0
             fi
-            provenance=--provenance=false
+            echo "::error::$PACKAGE $VERSION is already on npm with other bytes ($published). A version can never be replaced: release the next patch version."
+            exit 1
           fi
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > "$RUNNER_TEMP/.npmrc"
-            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc"
-            echo "::warning::publishing with the bootstrap token: delete NPM_BOOTSTRAP_TOKEN and set up the trusted publisher now."
+          # Not on npm at all: npm cannot trust this workflow before the package exists. Stop and say what to do.
+          if ! npm view "$PACKAGE" name > /dev/null 2>&1; then
+            echo "::error::$PACKAGE is not on npm yet, so npm cannot trust this workflow for it. First publish (founder, once per package): download the artifact sdk-release-npm of this run, check it (sha256sum -c SHA256SUMS), run 'npm publish $(basename "$tgz") --access public' from your own computer with your npm 2FA, add the trusted publisher on npmjs.com (repository tubebe-africa/tubebe-sdks, workflow sdk-release.yml, environment ${ENVIRONMENT}, allow npm publish), then re-run this failed job. Nothing was published."
+            exit 1
           fi
-          npm publish ./*.tgz --access public "$provenance"
+          if [ "$PRIVATE_REPO" = true ]; then
+            echo "::error::npm records provenance only for a public source repository: make tubebe-sdks public before releasing."
+            exit 1
+          fi
+          # npm exchanges this job's OIDC token for a short-lived publish credential (trusted publishing) and attaches
+          # the provenance statement. No stored credential of any kind.
+          npm publish "$tgz" --access public --provenance
 
   python-build:
-    name: "tubebe (Python): build, twine check, SBOM, sign"
+    name: "PyPI package: build, twine check, SBOM, sign"
     needs: check
-    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.sdk == 'py'
+    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.registry == 'pypi'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       id-token: write   # cosign keyless signing (Sigstore)
+    env:
+      DIR: ${{ needs.check.outputs.dir }}
+      FILE: ${{ needs.check.outputs.file }}
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -211,7 +261,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --disable-pip-version-check -r tools/requirements-release.txt
-          "$RUNNER_TEMP/tools/bin/python" -m build --outdir dist/release/python python
+          "$RUNNER_TEMP/tools/bin/python" -m build --outdir dist/release/python "$DIR"
           "$RUNNER_TEMP/tools/bin/python" -m twine check --strict dist/release/python/*
       - name: Package contents (release rules)
         run: python3 tools/release_check.py python-dist --release dist/release/python
@@ -220,8 +270,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/installed"
           "$RUNNER_TEMP/installed/bin/python" -m pip install --quiet --disable-pip-version-check dist/release/python/*.whl
           mkdir -p dist/release/meta
-          "$RUNNER_TEMP/tools/bin/cyclonedx-py" environment --pyproject python/pyproject.toml --of JSON \
-            --output-reproducible -o "dist/release/meta/tubebe-${{ needs.check.outputs.version }}.cdx.json" \
+          "$RUNNER_TEMP/tools/bin/cyclonedx-py" environment --pyproject "$DIR/pyproject.toml" --of JSON \
+            --output-reproducible -o "dist/release/meta/$FILE-$VERSION.cdx.json" \
             "$RUNNER_TEMP/installed/bin/python"
       - name: Sign (Sigstore bundles) and sum
         run: |
@@ -233,27 +283,27 @@ jobs:
           cosign sign-blob --yes --bundle dist/release/meta/SHA256SUMS.sigstore.json dist/release/meta/SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
-          name: sdk-release-python
+          name: sdk-release-pypi
           path: dist/release
           if-no-files-found: error
           retention-days: 90
 
   python-publish:
-    name: "tubebe (Python): publish to PyPI (approval in sdk-release)"
+    name: "PyPI package: publish (trusted publishing; approval in sdk-release)"
     needs: [check, python-build]
-    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.sdk == 'py'
+    if: vars.SDK_PUBLISH_ENABLED == 'true' && needs.check.outputs.registry == 'pypi'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
-      name: sdk-release
-      url: https://pypi.org/project/tubebe/
+      name: ${{ (needs.check.outputs.sdk == 'cts' || needs.check.outputs.sdk == 'cpy') && 'sdk-release-connect' || 'sdk-release' }}
+      url: ${{ needs.check.outputs.url }}
     permissions:
       id-token: write   # PyPI trusted publishing (OIDC) and PEP 740 attestations
     steps:
       - uses: sigstore/cosign-installer@v4.1.3
       - uses: actions/download-artifact@v8
         with:
-          name: sdk-release-python
+          name: sdk-release-pypi
           path: release
       - name: Verify the signatures of what was built
         working-directory: release
@@ -287,16 +337,16 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.check.outputs.sdk == 'ts' && 'sdk-release-typescript' || 'sdk-release-python' }}
+          name: ${{ needs.check.outputs.registry == 'npm' && 'sdk-release-npm' || 'sdk-release-pypi' }}
           path: release
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-          SDK: ${{ needs.check.outputs.sdk }}
+          PACKAGE: ${{ needs.check.outputs.package }}
+          DIR: ${{ needs.check.outputs.dir }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
-          if [ "$SDK" = ts ]; then name="@tubebe/sdk $VERSION"; log=typescript/CHANGELOG.md; else name="tubebe (Python) $VERSION"; log=python/CHANGELOG.md; fi
           # The changelog section of this version is the release note.
-          awk -v v="## [$VERSION]" 'index($0, v) == 1 {p=1; next} /^## \[/ {p=0} p' "$log" > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$name" --notes-file "$RUNNER_TEMP/notes.md" \
+          awk -v v="## [$VERSION]" 'index($0, v) == 1 {p=1; next} /^## \[/ {p=0} p' "$DIR/CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$PACKAGE $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
             $(find release -type f | sort)

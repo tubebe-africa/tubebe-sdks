@@ -4,7 +4,8 @@ name: checks
 # sdk/release/repo/.github/workflows/checks.yml and copied here by its sdk-sync workflow: change it there.
 #
 # Every pull request and every push to main runs: the Developer Certificate of Origin sign-off (pull requests), a
-# secret scan of the whole history, the dependency licence scan, the licence header check and the SDKs' tests. Branch
+# secret scan of the whole history, the dependency licence scan, the licence header check and the tests of the four
+# packages (@tubebe/sdk, tubebe, @tubebe/connect, tubebe-connect). Branch
 # protection requires the first four (CONTRIBUTING.md; the repository settings are in the platform repository,
 # sdk/release/TUBEBE-SDKS-SETTINGS.md). No secret is read.
 
@@ -71,11 +72,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Runtime dependencies of both SDKs against the allowed list (tools/licences.py)
+      - name: Runtime dependencies of the four SDKs against the allowed list (tools/licences.py)
         run: |
           (cd typescript && npm ci --no-audit --no-fund --loglevel=error)
+          (cd connect && npm ci --no-audit --no-fund --loglevel=error)
           python3 -m venv "$RUNNER_TEMP/runtime"
-          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --quiet --disable-pip-version-check ./python ./connect-python
           python3 tools/licences.py check --python "$RUNNER_TEMP/runtime/bin/python"
           python3 tools/licences.py report --python "$RUNNER_TEMP/runtime/bin/python" >> "$GITHUB_STEP_SUMMARY"
 
@@ -122,6 +124,15 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" -m mypy
           "$RUNNER_TEMP/venv/bin/python" -m mypy tests examples
           "$RUNNER_TEMP/venv/bin/python" -m pytest -q
+      - name: "@tubebe/connect: type check, tests, build (against @tubebe/sdk built above)"
+        working-directory: connect
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          npm run --silent typecheck
+          npm test
+          npm run --silent build
+      - name: "tubebe-connect: tests"
+        run: python3 -m unittest discover -s connect-python/tests -v
       - name: Release rules (versions, changelogs, the release workflow stays locked)
         run: |
           python3 -m venv "$RUNNER_TEMP/tools"

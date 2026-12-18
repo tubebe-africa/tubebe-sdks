@@ -1,6 +1,6 @@
 {
   "name": "@tubebe/sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Typed TypeScript client for the Tubebe API, generated from its OpenAPI 3.1 contract: tokens, idempotency, retries, pagination and problem errors handled for you.",
   "keywords": [
     "tubebe",
@@ -28,7 +28,6 @@
     "directory": "typescript"
   },
   "author": "Tubebe Developers <support@tubebe.africa> (https://developers.tubebe.africa)",
-  "private": true,
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",

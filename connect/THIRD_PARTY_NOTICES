@@ -1,0 +1,3 @@
+THIRD-PARTY NOTICES: @tubebe/connect (TypeScript)
+
+This package has no third-party runtime dependency. Its peer dependency @tubebe/sdk (Apache-2.0, Tubebe) carries its own notices.

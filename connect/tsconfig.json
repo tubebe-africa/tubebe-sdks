@@ -1,0 +1,23 @@
+{
+  // Type-checks the connector SDK and its tests (npm run typecheck). Node runs the TypeScript directly (type
+  // stripping), as @tubebe/sdk's tests do. @tubebe/sdk is the sibling package, linked by the development dependency
+  // (build ../typescript first); tsconfig.build.json emits the published dist/.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "test"]
+}
